@@ -282,3 +282,5 @@ The current implementation has been significantly extended and customized with a
 - GitHub Actions CI/CD with AWS OIDC authentication
 - Production-oriented logging and observability
 - Custom authentication and authorization workflows
+
+<!-- Branch protection verification -->
