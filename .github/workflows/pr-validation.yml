@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   validate:
-    name: Build and Test
+    name: PR Validation
     runs-on: ubuntu-latest
 
     steps:
