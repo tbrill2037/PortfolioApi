@@ -72,7 +72,6 @@ public sealed class EmailCampaignAudienceService : IEmailCampaignAudienceService
         var recipients = users.Select(user =>
             new EmailCampaignRecipientEntity
             {
-                Id = Guid.NewGuid(),
                 CampaignId = campaignId,
                 UserId = user.Id,
                 EmailAddress = user.Email!,

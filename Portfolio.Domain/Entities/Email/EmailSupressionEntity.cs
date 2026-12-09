@@ -5,10 +5,8 @@ namespace Portfolio.Domain.Entities.Email;
 /// <summary>
 /// Represents an email address that is suppressed from marketing delivery.
 /// </summary>
-public sealed class EmailSuppressionEntity
+public sealed class EmailSuppressionEntity : BaseEntity
 {
-    public Guid Id { get; set; }
-
     public required string NormalizedEmailAddress { get; set; }
 
     public EmailSuppressionReason Reason { get; set; }

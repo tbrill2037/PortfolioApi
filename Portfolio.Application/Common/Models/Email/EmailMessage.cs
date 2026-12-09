@@ -7,7 +7,7 @@ namespace Portfolio.Application.Common.Models.Email;
 /// </summary>
 public sealed class EmailMessage
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; }
 
     public Guid CorrelationId { get; set; }
 

@@ -5,9 +5,15 @@ namespace Portfolio.Domain.Entities.Email;
 /// <summary>
 /// Represents an email message and its processing lifecycle.
 /// </summary>
-public sealed class EmailMessageEntity
+public sealed class EmailMessageEntity : AuditableEntity
 {
-    public Guid Id { get; set; }
+    public EmailMessageEntity()
+    {
+    }
+
+    public EmailMessageEntity(Guid id) : base(id)
+    {
+    }
 
     public Guid CorrelationId { get; set; }
 
@@ -29,9 +35,9 @@ public sealed class EmailMessageEntity
 
     public required string TemplatePath { get; set; }
 
-    public EmailStatus Status { get; set; }
-
     public string? ProviderMessageId { get; set; }
+
+    public EmailStatus Status { get; set; }
 
     public string? ErrorMessage { get; set; }
 
@@ -40,8 +46,6 @@ public sealed class EmailMessageEntity
     public DateTime? LastAttemptUtc { get; set; }
 
     public DateTime? LastErrorUtc { get; set; }
-
-    public DateTime CreatedUtc { get; set; }
 
     public DateTime? ProcessingLockUntilUtc { get; set; }
 
@@ -53,6 +57,5 @@ public sealed class EmailMessageEntity
 
     public DateTime? DeadLetteredUtc { get; set; }
 
-    public ICollection<EmailEventEntity> Events { get; set; }
-        = new List<EmailEventEntity>();
+    public ICollection<EmailEventEntity> Events { get; set; } = [];
 }

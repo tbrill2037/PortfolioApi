@@ -5,10 +5,8 @@ namespace Portfolio.Domain.Entities.Email;
 /// <summary>
 /// Represents an event received from an email delivery provider.
 /// </summary>
-public sealed class EmailEventEntity
+public sealed class EmailEventEntity : BaseEntity
 {
-    public Guid Id { get; set; }
-
     public Guid EmailMessageId { get; set; }
 
     public EmailMessageEntity? EmailMessage { get; set; }
@@ -18,8 +16,14 @@ public sealed class EmailEventEntity
     /// </summary>
     public required string ProviderMessageId { get; set; }
 
+    /// <summary>
+    /// The identifier assigned to the event by the transport system.
+    /// </summary>
     public string? TransportMessageId { get; set; }
 
+    /// <summary>
+    /// The messaging topic through which the provider event was received.
+    /// </summary>
     public string? TransportTopic { get; set; }
 
     public EmailEventType EventType { get; set; }

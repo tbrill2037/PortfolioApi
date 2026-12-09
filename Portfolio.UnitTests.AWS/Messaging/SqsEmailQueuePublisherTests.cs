@@ -35,7 +35,6 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -122,7 +121,6 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -188,7 +186,6 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -255,7 +252,6 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {

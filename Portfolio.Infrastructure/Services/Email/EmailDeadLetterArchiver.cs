@@ -55,7 +55,6 @@ public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
 
         var entity = new EmailDeadLetterEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email?.Id,
             QueueMessageId = message.QueueMessageId,
             Payload = message.Body,

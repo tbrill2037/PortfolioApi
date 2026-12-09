@@ -3,10 +3,8 @@
 /// <summary>
 /// Represents an email message that has been moved to a dead-letter queue.
 /// </summary>
-public sealed class EmailDeadLetterEntity
+public sealed class EmailDeadLetterEntity : BaseEntity
 {
-    public Guid Id { get; set; }
-
     public Guid? EmailMessageId { get; set; }
 
     public required string QueueMessageId { get; set; }

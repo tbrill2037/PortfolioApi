@@ -3,10 +3,8 @@
 /// <summary>
 /// Represents an email request used for tracking cooldown enforcement.
 /// </summary>
-public sealed class EmailRequestEntity
+public sealed class EmailRequestEntity : BaseEntity
 {
-    public Guid Id { get; set; }
-
     public string? UserId { get; set; }
 
     public string? EmailAddress { get; set; }

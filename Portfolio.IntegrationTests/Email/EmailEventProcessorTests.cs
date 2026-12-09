@@ -374,7 +374,6 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture)
     {
         return new EmailMessageEntity
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             Recipient = "john.doe@example.com",
             RecipientName = "John Doe",
@@ -384,8 +383,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture)
             TemplatePath = "ContactMe",
             TemplateType = EmailType.Contact,
             Status = EmailStatus.Sent,
-            ProviderMessageId = providerMessageId,
-            CreatedUtc = DateTime.UtcNow
+            ProviderMessageId = providerMessageId
         };
     }
 
@@ -398,7 +396,6 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture)
 
         return new EmailEventEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = emailMessageId,
             ProviderMessageId = providerMessageId,
             TransportMessageId = transportMessageId,

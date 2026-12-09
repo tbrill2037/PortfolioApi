@@ -42,7 +42,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -200,7 +199,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -319,7 +317,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -434,7 +431,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -517,7 +513,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -601,7 +596,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -676,7 +670,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -755,7 +748,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -839,7 +831,6 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {

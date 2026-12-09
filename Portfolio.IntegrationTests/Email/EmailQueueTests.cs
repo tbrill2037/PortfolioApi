@@ -109,7 +109,6 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
 
         await setupContext.EmailOutboxes.AddAsync(new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = message.Id,
             PayloadJson = """{"existing":true}""",
             CreatedUtc = DateTime.UtcNow

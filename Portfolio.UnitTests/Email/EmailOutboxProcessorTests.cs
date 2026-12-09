@@ -24,7 +24,6 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -44,7 +43,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -121,7 +119,6 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -141,7 +138,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -213,7 +209,6 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -233,7 +228,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -307,7 +301,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = "null",
             CreatedUtc = DateTime.UtcNow,
@@ -372,7 +365,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = "{",
             CreatedUtc = DateTime.UtcNow,
@@ -437,7 +429,6 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -457,7 +448,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -547,7 +537,6 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
             RecipientEmail = new EmailAddress
             {
@@ -567,7 +556,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,

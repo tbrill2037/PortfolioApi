@@ -164,7 +164,6 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         await dbContext.EmailCampaignRecipients.AddAsync(
             new EmailCampaignRecipientEntity
             {
-                Id = Guid.NewGuid(),
                 CampaignId = campaign.Id,
                 UserId = user.Id,
                 EmailAddress = user.Email!,
@@ -454,12 +453,10 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
     {
         var campaign = new EmailCampaignEntity
         {
-            Id = Guid.NewGuid(),
             Name = $"Integration Test Campaign {Guid.NewGuid():N}",
             Status = status,
             TemplateKey = "TestTemplate",
-            Category = category,
-            CreatedUtc = DateTime.UtcNow
+            Category = category
         };
 
         await dbContext.EmailCampaigns.AddAsync(
@@ -533,7 +530,6 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
     {
         var suppression = new EmailSuppressionEntity
         {
-            Id = Guid.NewGuid(),
             NormalizedEmailAddress = email.Trim().ToUpperInvariant(),
             Reason = reason,
             CreatedUtc = DateTime.UtcNow

@@ -5,10 +5,8 @@ namespace Portfolio.Domain.Entities.Email;
 /// <summary>
 /// Represents an email campaign and its lifecycle.
 /// </summary>
-public sealed class EmailCampaignEntity
+public sealed class EmailCampaignEntity : AuditableEntity
 {
-    public Guid Id { get; set; }
-
     public required string Name { get; set; }
 
     public EmailCampaignStatus Status { get; set; }
@@ -19,8 +17,6 @@ public sealed class EmailCampaignEntity
 
     public required string TemplateKey { get; set; }
 
-    public DateTime CreatedUtc { get; set; }
-
     public DateTime? ScheduledUtc { get; set; }
 
     public DateTime? CompletedUtc { get; set; }
@@ -29,9 +25,9 @@ public sealed class EmailCampaignEntity
 
     public DateTime? ProcessingLockUntilUtc { get; set; }
 
-    public ICollection<EmailMessageEntity> EmailMessages { get; set; }
-        = new List<EmailMessageEntity>();
+    public ICollection<EmailMessageEntity> EmailMessages { get; set; } = [];
 
-    public ICollection<EmailCampaignRecipientEntity> Recipients { get; set; }
-        = new List<EmailCampaignRecipientEntity>();
+    public ICollection<EmailCampaignRecipientEntity> Recipients { get; set; } = [];
+
+    
 }

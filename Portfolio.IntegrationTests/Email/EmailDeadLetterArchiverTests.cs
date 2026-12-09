@@ -21,12 +21,10 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        var emailId = Guid.NewGuid();
         var correlationId = Guid.NewGuid();
 
         var email = new EmailMessageEntity
         {
-            Id = emailId,
             CorrelationId = correlationId,
             Recipient = "test@example.com",
             RecipientName = "Test User",
@@ -51,7 +49,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
             ReceiveCount: 3);
 
         var emailMessage = CreateEmailMessage(
-            emailId,
+            email.Id,
             correlationId,
             email.Subject,
             email.TemplateType,
@@ -75,7 +73,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
                 x => x.QueueMessageId == message.QueueMessageId,
                 cancellationToken);
 
-        deadLetter.EmailMessageId.Should().Be(emailId);
+        deadLetter.EmailMessageId.Should().Be(email.Id);
         deadLetter.Payload.Should().Be(message.Body);
         deadLetter.FailureReason.Should().Be(exception.Message);
         deadLetter.ExceptionType.Should().Be(exception.GetType().FullName);
@@ -83,7 +81,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
 
         var updatedEmail = await verificationContext.EmailMessages
             .AsNoTracking()
-            .SingleAsync(x => x.Id == emailId, cancellationToken);
+            .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
         updatedEmail.Status.Should().Be(EmailStatus.DeadLettered);
         updatedEmail.ErrorMessage.Should().Be(exception.Message);
@@ -136,7 +134,6 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        var emailId = Guid.NewGuid();
         var correlationId = Guid.NewGuid();
         const string queueMessageId = "duplicate-queue-id";
 
@@ -144,7 +141,6 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
 
         var email = new EmailMessageEntity
         {
-            Id = emailId,
             CorrelationId = correlationId,
             Recipient = "test@example.com",
             RecipientName = "Test User",
@@ -161,7 +157,6 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         await setupContext.EmailDeadLetters.AddAsync(
             new EmailDeadLetterEntity
             {
-                Id = Guid.NewGuid(),
                 QueueMessageId = queueMessageId,
                 Payload = "{}",
                 FailureReason = "Existing failure",
@@ -182,7 +177,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
             ReceiveCount: 3);
 
         var emailMessage = CreateEmailMessage(
-            emailId,
+            email.Id,
             correlationId,
             email.Subject,
             email.TemplateType,
@@ -202,7 +197,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
 
         var updatedEmail = await verificationContext.EmailMessages
             .AsNoTracking()
-            .SingleAsync(x => x.Id == emailId, cancellationToken);
+            .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
         updatedEmail.Status.Should().Be(EmailStatus.Sent);
         updatedEmail.DeadLetteredUtc.Should().BeNull();

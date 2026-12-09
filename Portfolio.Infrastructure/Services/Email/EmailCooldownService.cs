@@ -41,7 +41,6 @@ public sealed class EmailCooldownService : IEmailCooldownService
 
         await _repository.AddAsync(new EmailRequestEntity
         {
-            Id = Guid.NewGuid(),
             UserId = context.UserId,
             EmailAddress = context.EmailAddress,
             IpAddress = context.IpAddress,

@@ -483,7 +483,6 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
     {
         return new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = """{"recipient":"test@example.com"}""",
             CreatedUtc = createdUtc,

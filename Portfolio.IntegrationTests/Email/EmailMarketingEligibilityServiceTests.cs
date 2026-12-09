@@ -433,7 +433,6 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
     {
         var suppression = new EmailSuppressionEntity
         {
-            Id = Guid.NewGuid(),
             NormalizedEmailAddress = email.Trim().ToUpperInvariant(),
             Reason = reason,
             CreatedUtc = DateTime.UtcNow,

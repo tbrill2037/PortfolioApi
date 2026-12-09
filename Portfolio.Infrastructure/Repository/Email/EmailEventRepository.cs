@@ -27,7 +27,6 @@ public sealed class EmailEventRepository : IEmailEventRepository
     {
         var entity = new EmailEventEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             ProviderMessageId = emailEvent.ProviderMessageId,
             TransportMessageId = emailEvent.TransportMessageId,

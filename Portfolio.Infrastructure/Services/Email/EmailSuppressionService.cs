@@ -65,7 +65,6 @@ public sealed class EmailSuppressionService : IEmailSuppressionService
 
         var suppression = new EmailSuppressionEntity
         {
-            Id = Guid.NewGuid(),
             NormalizedEmailAddress = normalizedEmailAddress,
             Reason = reason.Value,
             CreatedUtc = DateTime.UtcNow,

@@ -87,9 +87,8 @@ public sealed class EmailQueue : IEmailQueue
                     return;
                 }
 
-                var emailEntity = new EmailMessageEntity
+                var emailEntity = new EmailMessageEntity(message.Id)
                 {
-                    Id = message.Id,
                     CorrelationId = message.CorrelationId,
                     CampaignId = message.CampaignId,
                     Recipient = message.RecipientEmail.Address,
@@ -100,15 +99,13 @@ public sealed class EmailQueue : IEmailQueue
                     TemplateType = message.TemplateType,
                     TemplatePath = message.TemplatePath,
                     Status = EmailStatus.Pending,
-                    RetryCount = 0,
-                    CreatedUtc = DateTime.UtcNow,
+                    RetryCount = 0
                 };
 
                 await _emailRepository.AddAsync(emailEntity, cancellationToken);
 
                 var outbox = new EmailOutboxEntity
                 {
-                    Id = Guid.NewGuid(),
                     EmailMessageId = message.Id,
                     PayloadJson = JsonSerializer.Serialize(message),
                     CreatedUtc = DateTime.UtcNow,
