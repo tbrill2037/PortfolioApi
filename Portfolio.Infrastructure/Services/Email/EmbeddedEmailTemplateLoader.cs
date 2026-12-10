@@ -20,7 +20,7 @@ public sealed class EmbeddedEmailTemplateLoader : IEmailTemplateLoader
     /// <summary>
     /// Loads an embedded email template by its resource path.
     /// </summary>
-    public async Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken = default)
+    public async Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken)
     {
         var resourceName = $"{ResourceRoot}.{templatePath.Replace("/", ".")}";
 

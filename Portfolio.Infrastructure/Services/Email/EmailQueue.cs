@@ -39,7 +39,7 @@ public sealed class EmailQueue : IEmailQueue
         _outboxNotifier = outboxNotifier;
     }
 
-    public async Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken = default)
+    public async Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         using var scope = _logger.BeginScope(new Dictionary<string, object?>
         {
@@ -131,7 +131,7 @@ public sealed class EmailQueue : IEmailQueue
                     "{EventName} | Failed to persist email in outbox.",
                     EmailLogEvents.Queue.PersistenceFailed);
 
-                await transaction.RollbackAsync(cancellationToken);
+                await transaction.RollbackAsync(CancellationToken.None);
 
                 throw;
             }
@@ -140,6 +140,15 @@ public sealed class EmailQueue : IEmailQueue
         try
         {
             await _outboxNotifier.NotifyAsync(message.Id, cancellationToken);
+        }
+        catch (OperationCanceledException ex)
+        {
+            _logger.LogDebug(
+                ex,
+                "Outbox notification cancelled for email {EmailId}.",
+                message.Id);
+
+            throw;
         }
         catch (Exception ex)
         {

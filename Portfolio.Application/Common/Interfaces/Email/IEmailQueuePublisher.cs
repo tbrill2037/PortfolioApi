@@ -16,5 +16,5 @@ public interface IEmailQueuePublisher
     /// <returns>The provider's queue message identifier.</returns>
     Task<string> PublishAsync(
         EmailMessage message,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }

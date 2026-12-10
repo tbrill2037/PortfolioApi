@@ -17,15 +17,15 @@ public interface IIdentityService
 
     Task<bool> SigninUserAsync(string userName, string password);
 
-    Task<string> GetUserIdAsync(string userName);
+    Task<string> GetUserIdAsync(string userName, CancellationToken cancellationToken);
 
-    Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(string userId);
+    Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(string userId, CancellationToken cancellationToken);
 
     Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsByUserNameAsync(string userName);
 
     Task<string> GetUserNameAsync(string userId);
 
-    Task<bool> DeleteUserAsync(string userId);
+    Task<bool> DeleteUserAsync(string userId, CancellationToken cancellationToken);
 
     Task<bool> IsUniqueUserNameAsync(string userName);
 
@@ -57,7 +57,8 @@ public interface IIdentityService
 
     Task<bool> AssignUserToRoleAsync(
         string userName,
-        IList<string> roles);
+        IList<string> roles,
+        CancellationToken cancellationToken);
 
     Task<bool> UpdateUserRolesAsync(
         string userName,

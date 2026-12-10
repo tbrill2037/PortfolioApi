@@ -22,7 +22,7 @@ public sealed class TurnstileValidator : ITurnstileValidator
     public async Task<bool> ValidateAsync(
         string token,
         string expectedAction,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(token))
             return false;

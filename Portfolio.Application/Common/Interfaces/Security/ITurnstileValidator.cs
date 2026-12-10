@@ -5,5 +5,5 @@ public interface ITurnstileValidator
     Task<bool> ValidateAsync(
         string token,
         string expectedAction,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }

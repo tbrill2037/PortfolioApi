@@ -29,6 +29,8 @@ public sealed class QueueContactEmailCommandHandlerTests
     [Fact]
     public async Task Handle_WhenTurnstileVerificationFails_PropagatesExceptionAndDoesNotQueueEmail()
     {
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         var command = new QueueContactEmailCommand
         {
             Name = "Test User",
@@ -37,18 +39,16 @@ public sealed class QueueContactEmailCommandHandlerTests
             TurnstileToken = "test-token"
         };
 
-        using var cancellationTokenSource = new CancellationTokenSource();
-
         _turnstileValidator
             .Setup(x => x.ValidateAsync(
                 command.TurnstileToken,
                 "contact",
-                cancellationTokenSource.Token))
+                cancellationToken))
             .ThrowsAsync(new HttpRequestException("Cloudflare is unavailable."));
 
         var act = async () => await _handler.Handle(
             command,
-            cancellationTokenSource.Token);
+            cancellationToken);
 
         await act.Should()
             .ThrowAsync<HttpRequestException>()
@@ -68,6 +68,8 @@ public sealed class QueueContactEmailCommandHandlerTests
     [Fact]
     public async Task Handle_WhenTurnstileTokenIsInvalid_ThrowsValidationExceptionAndDoesNotQueueEmail()
     {
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         var command = new QueueContactEmailCommand
         {
             Name = "Test User",
@@ -85,7 +87,7 @@ public sealed class QueueContactEmailCommandHandlerTests
 
         var act = async () => await _handler.Handle(
             command,
-            CancellationToken.None);
+            cancellationToken);
 
         var exception = await act.Should()
             .ThrowAsync<Portfolio.Application.Common.Exceptions.ValidationException>();

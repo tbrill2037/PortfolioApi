@@ -27,7 +27,7 @@ public sealed class S3EmailResourceProvider : IEmailResourceProvider
     /// <summary>
     /// Loads an email resource from Amazon S3.
     /// </summary>
-    public async Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken = default)
+    public async Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken)
     {
         using var response = await _s3.GetObjectAsync(
             new GetObjectRequest

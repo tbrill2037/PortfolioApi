@@ -38,7 +38,7 @@ public sealed class EmailDispatcher : IEmailDispatcher
     /// <summary>
     /// Creates and queues a contact request email.
     /// </summary>
-    public async Task QueueContactEmailAsync(ContactEmailRequestDTO request, CancellationToken cancellationToken = default)
+    public async Task QueueContactEmailAsync(ContactEmailRequestDTO request, CancellationToken cancellationToken)
     {
         var clientIp = _clientIpService.GetClientIp();
 
@@ -98,7 +98,7 @@ public sealed class EmailDispatcher : IEmailDispatcher
         EmailCampaignRecipientEntity recipient,
         IEmailTemplateModel templateModel,
         EmailCampaignTemplateDefinition template,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         if (templateModel is not NewsletterEmailModel newsletterModel)
             throw new InvalidOperationException($"Unexpected template model for campaign {campaign.Id}.");

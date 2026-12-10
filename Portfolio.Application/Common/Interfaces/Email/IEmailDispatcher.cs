@@ -13,7 +13,7 @@ public interface IEmailDispatcher
     /// </summary>
     /// <param name="request">The Contact Me email request.</param>
     /// <param name="cancellationToken">A token used to cancel the operation.</param>
-    Task QueueContactEmailAsync(ContactEmailRequestDTO request, CancellationToken cancellationToken = default);
+    Task QueueContactEmailAsync(ContactEmailRequestDTO request, CancellationToken cancellationToken);
 
     /// <summary>
     /// Queues a marketing campaign email for asynchronous processing.
@@ -28,5 +28,5 @@ public interface IEmailDispatcher
         EmailCampaignRecipientEntity recipient,
         IEmailTemplateModel templateModel,
         EmailCampaignTemplateDefinition template,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }

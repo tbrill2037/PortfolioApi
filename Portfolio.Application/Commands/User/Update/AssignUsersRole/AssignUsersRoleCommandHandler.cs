@@ -20,7 +20,8 @@ public sealed class AssignUsersRoleCommandHandler : IRequestHandler<AssignUsersR
         // Assign the requested roles to the user.
         var assigned = await _identityService.AssignUserToRoleAsync(
             request.UserName,
-            request.Roles);
+            request.Roles,
+            cancellationToken);
 
         return assigned ? 1 : 0;
     }

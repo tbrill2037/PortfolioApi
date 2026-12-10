@@ -12,5 +12,5 @@ public interface IEmailQueue
     /// </summary>
     /// <param name="message">The email message to enqueue.</param>
     /// <param name="cancellationToken">A token used to cancel the operation.</param>
-    Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken = default);
+    Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken);
 }

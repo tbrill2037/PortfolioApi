@@ -24,7 +24,7 @@ public sealed class SqsOutboxNotifier : IEmailOutboxNotifier
     /// <summary>
     /// Sends a notification to the configured outbox queue.
     /// </summary>
-    public async Task NotifyAsync(Guid emailId, CancellationToken cancellationToken = default)
+    public async Task NotifyAsync(Guid emailId, CancellationToken cancellationToken)
     {
         var request = new SendMessageRequest
         {

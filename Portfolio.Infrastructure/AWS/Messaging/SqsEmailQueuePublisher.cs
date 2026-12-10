@@ -30,7 +30,7 @@ public sealed class SqsEmailQueuePublisher : IEmailQueuePublisher
     /// </summary>
     public async Task<string> PublishAsync(
         EmailMessage message,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var response = await _sqs.SendMessageAsync(
             new SendMessageRequest

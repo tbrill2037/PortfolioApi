@@ -43,7 +43,7 @@ public sealed class SesEmailSender : IEmailSender
         EmailMessage message,
         string htmlBody,
         string textBody,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
 

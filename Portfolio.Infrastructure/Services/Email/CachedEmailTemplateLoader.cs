@@ -19,7 +19,7 @@ public sealed class CachedEmailTemplateLoader : IEmailTemplateLoader
     /// <summary>
     /// Loads an email template from cache or the underlying template loader.
     /// </summary>
-    public Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken = default)
+    public Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken)
     {
         var cachedTemplate = _cache.GetOrAdd(
             templatePath,

@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 using MediatR;
-using Portfolio.Application.Common.Exceptions;
+using FluentValidation.Results;
 
 namespace Portfolio.Application.Common.Behaviors;
 
@@ -29,11 +29,16 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
 
         var context = new ValidationContext<TRequest>(request);
 
-        var failures = _validators
-            .Select(v => v.Validate(context))
-            .SelectMany(result => result.Errors)
-            .Where(error => error is not null)
-            .ToList();
+        var failures = new List<ValidationFailure>();
+
+        foreach (var validator in _validators)
+        {
+            var result = await validator.ValidateAsync(
+                context,
+                cancellationToken);
+
+            failures.AddRange(result.Errors);
+        }
 
         if (failures.Count > 0)
             throw new Portfolio.Application.Common.Exceptions.ValidationException(failures);

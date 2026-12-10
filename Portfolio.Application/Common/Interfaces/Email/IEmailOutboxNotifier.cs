@@ -13,5 +13,5 @@ public interface IEmailOutboxNotifier
     /// <param name="cancellationToken">A token used to cancel the operation.</param>
     Task NotifyAsync(
         Guid emailId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }

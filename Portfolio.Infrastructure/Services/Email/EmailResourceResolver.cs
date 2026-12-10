@@ -19,7 +19,7 @@ public sealed class EmailResourceResolver : IEmailResourceResolver
     /// <summary>
     /// Resolves an email resource using the provider registered for its resource type.
     /// </summary>
-    public Task<byte[]> ResolveAsync(EmailResource resource, CancellationToken cancellationToken = default)
+    public Task<byte[]> ResolveAsync(EmailResource resource, CancellationToken cancellationToken)
     {
         if (!_providers.TryGetValue(resource.Type, out var provider))
         {

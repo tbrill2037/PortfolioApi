@@ -37,10 +37,10 @@ public sealed class AuthCommandHandler : IRequestHandler<AuthCommand, AuthRespon
         }
 
         // Retrieve the authenticated user's information.
-        var userId = await _identityService.GetUserIdAsync(request.UserName);
+        var userId = await _identityService.GetUserIdAsync(request.UserName, cancellationToken);
 
         var (_, fullName, userName, email, roles) =
-            await _identityService.GetUserDetailsAsync(userId);
+            await _identityService.GetUserDetailsAsync(userId, cancellationToken);
 
         // Generate the user's JWT.
         var token = _tokenGenerator.GenerateJWTToken((userId, userName, roles));

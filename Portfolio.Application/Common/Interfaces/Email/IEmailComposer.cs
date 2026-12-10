@@ -13,5 +13,5 @@ public interface IEmailComposer
     /// <param name="message">The email message to compose.</param>
     /// <param name="cancellationToken">A token used to cancel the operation.</param>
     /// <returns>The composed email content.</returns>
-    Task<EmailContent> ComposeAsync(EmailMessage message, CancellationToken cancellationToken = default);
+    Task<EmailContent> ComposeAsync(EmailMessage message, CancellationToken cancellationToken);
 }

@@ -20,9 +20,9 @@ public class IdentityService : IIdentityService
         _roleManager = roleManager;
     }
 
-    public async Task<bool> AssignUserToRoleAsync(string userName, IList<string> roles)
+    public async Task<bool> AssignUserToRoleAsync(string userName, IList<string> roles, CancellationToken cancellationToken)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
+        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
@@ -91,9 +91,9 @@ public class IdentityService : IIdentityService
         return result.Succeeded;
     }
 
-    public async Task<bool> DeleteUserAsync(string userId)
+    public async Task<bool> DeleteUserAsync(string userId, CancellationToken cancellationToken)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
@@ -146,9 +146,9 @@ public class IdentityService : IIdentityService
         return roles.Select(role => (role.Id, role.Name ?? string.Empty)).ToList();
     }
 
-    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(string userId)
+    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(string userId, CancellationToken cancellationToken)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
@@ -180,9 +180,9 @@ public class IdentityService : IIdentityService
             roles);
     }
 
-    public async Task<string> GetUserIdAsync(string userName)
+    public async Task<string> GetUserIdAsync(string userName, CancellationToken cancellationToken)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
+        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");

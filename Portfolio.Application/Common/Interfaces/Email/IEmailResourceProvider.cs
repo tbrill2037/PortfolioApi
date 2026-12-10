@@ -19,5 +19,5 @@ public interface IEmailResourceProvider
     /// <param name="resource">The email resource to retrieve.</param>
     /// <param name="cancellationToken">A token used to cancel the operation.</param>
     /// <returns>The resource content as a byte array.</returns>
-    Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken = default);
+    Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken);
 }

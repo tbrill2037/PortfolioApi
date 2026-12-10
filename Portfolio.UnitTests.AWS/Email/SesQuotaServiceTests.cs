@@ -17,9 +17,11 @@ public sealed class SesQuotaServiceTests
         // Arrange
         var ses = new Mock<IAmazonSimpleEmailServiceV2>();
 
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         ses.Setup(x => x.GetAccountAsync(
                 It.IsAny<GetAccountRequest>(),
-                It.IsAny<CancellationToken>()))
+                cancellationToken))
             .ReturnsAsync(new GetAccountResponse
             {
                 SendQuota = new SendQuota
@@ -42,14 +44,14 @@ public sealed class SesQuotaServiceTests
 
         // Act
         var act = async () => await service.CheckAsync(
-            TestContext.Current.CancellationToken);
+            cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
 
         ses.Verify(x => x.GetAccountAsync(
             It.IsAny<GetAccountRequest>(),
-            It.IsAny<CancellationToken>()), Times.Once);
+            cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -58,9 +60,11 @@ public sealed class SesQuotaServiceTests
         // Arrange
         var ses = new Mock<IAmazonSimpleEmailServiceV2>();
 
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         ses.Setup(x => x.GetAccountAsync(
                 It.IsAny<GetAccountRequest>(),
-                It.IsAny<CancellationToken>()))
+                cancellationToken))
             .ReturnsAsync(new GetAccountResponse
             {
                 SendQuota = new SendQuota
@@ -83,7 +87,7 @@ public sealed class SesQuotaServiceTests
 
         // Act
         var act = async () => await service.CheckAsync(
-            TestContext.Current.CancellationToken);
+            cancellationToken);
 
         // Assert
         await act.Should()
@@ -97,9 +101,11 @@ public sealed class SesQuotaServiceTests
         // Arrange
         var ses = new Mock<IAmazonSimpleEmailServiceV2>();
 
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         ses.Setup(x => x.GetAccountAsync(
                 It.IsAny<GetAccountRequest>(),
-                It.IsAny<CancellationToken>()))
+                cancellationToken))
             .ReturnsAsync(new GetAccountResponse
             {
                 SendQuota = null
@@ -118,7 +124,7 @@ public sealed class SesQuotaServiceTests
 
         // Act
         var act = async () => await service.CheckAsync(
-            TestContext.Current.CancellationToken);
+            cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
@@ -130,9 +136,11 @@ public sealed class SesQuotaServiceTests
         // Arrange
         var ses = new Mock<IAmazonSimpleEmailServiceV2>();
 
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         ses.Setup(x => x.GetAccountAsync(
                 It.IsAny<GetAccountRequest>(),
-                It.IsAny<CancellationToken>()))
+                cancellationToken))
             .ThrowsAsync(new AmazonSimpleEmailServiceV2Exception("SES unavailable"));
 
         var options = Options.Create(new SesOptions
@@ -148,7 +156,7 @@ public sealed class SesQuotaServiceTests
 
         // Act
         var act = async () => await service.CheckAsync(
-            TestContext.Current.CancellationToken);
+            cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
@@ -196,9 +204,11 @@ public sealed class SesQuotaServiceTests
         // Arrange
         var ses = new Mock<IAmazonSimpleEmailServiceV2>();
 
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         ses.Setup(x => x.GetAccountAsync(
                 It.IsAny<GetAccountRequest>(),
-                It.IsAny<CancellationToken>()))
+                cancellationToken))
             .ReturnsAsync(new GetAccountResponse
             {
                 SendQuota = new SendQuota
@@ -220,7 +230,7 @@ public sealed class SesQuotaServiceTests
         var service = new SesQuotaService(ses.Object, options, logger.Object);
 
         // Act
-        await service.CheckAsync(TestContext.Current.CancellationToken);
+        await service.CheckAsync(cancellationToken);
 
         // Assert
         logger.Verify(
@@ -240,9 +250,11 @@ public sealed class SesQuotaServiceTests
         // Arrange
         var ses = new Mock<IAmazonSimpleEmailServiceV2>();
 
+        var cancellationToken = TestContext.Current.CancellationToken;
+
         ses.Setup(x => x.GetAccountAsync(
                 It.IsAny<GetAccountRequest>(),
-                It.IsAny<CancellationToken>()))
+                cancellationToken))
             .ReturnsAsync(new GetAccountResponse
             {
                 SendQuota = new SendQuota
@@ -265,7 +277,7 @@ public sealed class SesQuotaServiceTests
 
         // Act
         var act = async () => await service.CheckAsync(
-            TestContext.Current.CancellationToken);
+            cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();

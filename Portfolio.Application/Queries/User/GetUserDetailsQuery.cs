@@ -29,7 +29,7 @@ public sealed class GetUserDetailsQueryHandler : IRequestHandler<GetUserDetailsQ
         CancellationToken cancellationToken)
     {
         var (userId, fullName, userName, email, roles) =
-            await _identityService.GetUserDetailsAsync(request.UserId);
+            await _identityService.GetUserDetailsAsync(request.UserId, cancellationToken);
 
         return new UserDetailsResponseDTO
         {

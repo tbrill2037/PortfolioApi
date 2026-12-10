@@ -18,7 +18,7 @@ public sealed class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand
     public async Task<int> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {
         // Delete the requested user.
-        var deleted = await _identityService.DeleteUserAsync(request.Id);
+        var deleted = await _identityService.DeleteUserAsync(request.Id, cancellationToken);
 
         return deleted ? 1 : 0;
     }

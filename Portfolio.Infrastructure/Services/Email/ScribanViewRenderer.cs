@@ -60,7 +60,7 @@ public sealed class ScribanViewRenderer : IEmailViewRenderer
         string bodyContent,
         string header,
         string footer,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var layoutTemplate = await LoadTemplateAsync(
             EmailTemplatePaths.Layout,
