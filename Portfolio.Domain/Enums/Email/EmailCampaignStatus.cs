@@ -1,5 +1,8 @@
 ﻿namespace Portfolio.Domain.Enums.Email;
 
+/// <summary>
+/// Represents the processing status of an email campaign.
+/// </summary>
 public enum EmailCampaignStatus
 {
     Draft = 1,

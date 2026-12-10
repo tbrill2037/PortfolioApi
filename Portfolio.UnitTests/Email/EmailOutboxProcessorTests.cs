@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Email.Configuration;
 using Portfolio.Infra.Services.Email;

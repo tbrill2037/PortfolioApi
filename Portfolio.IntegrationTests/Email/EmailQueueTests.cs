@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Repository.Email;
 using Portfolio.Infra.Services.Email;

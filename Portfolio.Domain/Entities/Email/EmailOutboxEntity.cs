@@ -1,4 +1,4 @@
-﻿namespace Portfolio.Domain.Entities;
+﻿namespace Portfolio.Domain.Entities.Email;
 
 /// <summary>
 /// Represents an email message waiting to be published to the dispatch queue.

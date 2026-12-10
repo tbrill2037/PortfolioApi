@@ -4,7 +4,7 @@ using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Application.Common.Serialization;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Infra.Email.Configuration;
 using System.Text.Json;
 

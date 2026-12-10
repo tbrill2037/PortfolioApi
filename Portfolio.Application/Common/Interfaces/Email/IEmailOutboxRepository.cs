@@ -1,4 +1,4 @@
-﻿using Portfolio.Domain.Entities;
+﻿using Portfolio.Domain.Entities.Email;
 
 namespace Portfolio.Application.Common.Interfaces.Email;
 

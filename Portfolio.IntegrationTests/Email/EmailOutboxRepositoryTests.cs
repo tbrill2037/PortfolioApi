@@ -1,6 +1,6 @@
 ﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Infra.Repository.Email;
 using Portfolio.IntegrationTests.Fixtures;
 

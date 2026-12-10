@@ -6,6 +6,7 @@ using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
+using Portfolio.Domain.Services.Email;
 using Portfolio.Infra.Data;
 
 namespace Portfolio.Infra.Services.Email;

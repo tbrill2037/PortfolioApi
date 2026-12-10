@@ -1,14 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Portfolio.Domain.Enums.Email;
 
-namespace Portfolio.Domain.Enums.Email
+/// <summary>
+/// Represents the classification of an email bounce.
+/// </summary>
+public enum EmailBounceType
 {
-    public enum EmailBounceType
-    {
-        Unknown = 0,
-        Permanent = 1,
-        Transient = 2,
-        Undetermined = 3
-    }
+    Unknown = 0,
+    Permanent = 1,
+    Transient = 2,
+    Undetermined = 3
 }

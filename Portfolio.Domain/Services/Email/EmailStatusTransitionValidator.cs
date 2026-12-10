@@ -1,4 +1,6 @@
-﻿namespace Portfolio.Domain.Enums.Email;
+﻿using Portfolio.Domain.Enums.Email;
+
+namespace Portfolio.Domain.Services.Email;
 
 /// <summary>
 /// Provides validation rules for email lifecycle state transitions.
@@ -8,11 +10,6 @@ public static class EmailStatusTransitionValidator
     /// <summary>
     /// Determines whether an email event is valid for the current email status.
     /// </summary>
-    /// <param name="currentStatus">The current email lifecycle status.</param>
-    /// <param name="eventType">The incoming email event.</param>
-    /// <returns>
-    /// <see langword="true"/> if the transition is allowed; otherwise, <see langword="false"/>.
-    /// </returns>
     public static bool CanTransition(
         EmailStatus currentStatus,
         EmailEventType eventType)

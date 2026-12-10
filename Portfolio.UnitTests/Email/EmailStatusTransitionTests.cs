@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
 using Portfolio.Domain.Enums.Email;
+using Portfolio.Domain.Services.Email;
 using Xunit;
 
 namespace Portfolio.UnitTests.Email;
