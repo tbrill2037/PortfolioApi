@@ -19,7 +19,7 @@ public sealed class EmailEventRepository : IEmailEventRepository
         _dbContext = dbContext;
     }
 
-    public async Task AddEventRecordAsync(
+    public async Task AddAsync(
         EmailMessageEntity email,
         EmailEvent emailEvent,
         EmailEventType eventType,

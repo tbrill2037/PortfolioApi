@@ -29,7 +29,7 @@ public sealed class EmailRepository : IEmailRepository
         return _dbContext.EmailMessages.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
-    public async Task<EmailMessageEventDetails?> GetEventDetailsByProviderMessageIdAsnyc(
+    public async Task<EmailMessageEventDetails?> GetEventDetailsByProviderMessageIdAsync(
         string providerMessageId,
         CancellationToken cancellationToken)
     {

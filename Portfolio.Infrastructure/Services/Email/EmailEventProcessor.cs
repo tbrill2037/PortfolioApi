@@ -82,7 +82,7 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
 
             try
             {
-                var email = await _emailRepository.GetEventDetailsByProviderMessageIdAsnyc(
+                var email = await _emailRepository.GetEventDetailsByProviderMessageIdAsync(
                     providerMessageId,
                     cancellationToken);
 
@@ -104,7 +104,7 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
                     [LoggingProperties.EmailTemplateType] = email.Email.TemplateType
                 });
 
-                await _eventRepository.AddEventRecordAsync(
+                await _eventRepository.AddAsync(
                     email.Email,
                     emailEvent,
                     eventType,

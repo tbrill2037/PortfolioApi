@@ -3,6 +3,9 @@ using Portfolio.Domain.Enums.Email;
 
 namespace Portfolio.Application.Common.Interfaces.Email;
 
+/// <summary>
+/// Provides persistence operations for managing email consent records.
+/// </summary>
 public interface IEmailConsentRepository
 {
     Task<UserEmailPreferenceEntity?> GetPreferenceAsync(
