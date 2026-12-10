@@ -15,10 +15,11 @@
     <!-- Attempt to use AutoMapper.Extensions compatible with AutoMapper 16.x if available -->
     <!-- AutoMapper.Extensions for 16.x is not available on nuget.org; remove to use manual registration -->
     <!-- Note: AutoMapper.Extensions 12.x expects AutoMapper 12.x. If runtime issues occur, consider using AutoMapper 12 or replacing extension with manual IMapper registration. -->
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.9" />
-    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.9" />
-    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.19.1" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
