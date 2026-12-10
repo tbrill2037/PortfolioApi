@@ -57,7 +57,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         outboxRepository
             .Setup(x => x.MarkPublishedAsync(
@@ -149,7 +149,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
@@ -237,7 +237,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
@@ -306,7 +306,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         var options = Options.Create(new EmailProcessingOptions
         {
@@ -367,7 +367,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         var options = Options.Create(new EmailProcessingOptions
         {
@@ -447,7 +447,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
@@ -552,7 +552,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
