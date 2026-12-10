@@ -82,7 +82,7 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
 
             try
             {
-                var email = await _emailRepository.GetByProviderMessageIdAsync(
+                var email = await _emailRepository.GetEventDetailsByProviderMessageIdAsnyc(
                     providerMessageId,
                     cancellationToken);
 
@@ -97,34 +97,35 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
 
                 using var emailScope = _logger.BeginScope(new Dictionary<string, object?>
                 {
-                    [LoggingProperties.EmailId] = email.Id,
-                    [LoggingProperties.CorrelationId] = email.CorrelationId,
-                    [LoggingProperties.CampaignId] = email.CampaignId,
-                    [LoggingProperties.EmailTemplateType] = email.TemplateType
+                    [LoggingProperties.EmailId] = email.Email.Id,
+                    [LoggingProperties.CorrelationId] = email.Email.CorrelationId,
+                    [LoggingProperties.CampaignId] = email.Email.CampaignId,
+                    [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
+                    [LoggingProperties.EmailTemplateType] = email.Email.TemplateType
                 });
 
                 await _eventRepository.AddEventRecordAsync(
-                    email,
+                    email.Email,
                     emailEvent,
                     eventType,
                     cancellationToken);
 
                 await _suppressionService.ProcessAsync(
-                    email.Recipient,
+                    email.Email.Recipient,
                     emailEvent,
                     cancellationToken);
 
-                var previousStatus = email.Status;
+                var previousStatus = email.Email.Status;
 
-                ApplyStatusTransition(email, eventType);
+                ApplyStatusTransition(email.Email, eventType);
 
-                if (previousStatus != email.Status)
+                if (previousStatus != email.Email.Status)
                 {
                     _logger.LogInformation(
                         "{EventName} | Email status updated. Previous={PreviousStatus}, Current={CurrentStatus}",
                         EmailLogEvents.Provider.StatusUpdated,
                         previousStatus,
-                        email.Status);
+                        email.Email.Status);
                 }
 
                 await _dbContext.SaveChangesAsync(cancellationToken);

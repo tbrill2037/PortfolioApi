@@ -24,10 +24,15 @@ public interface IEmailRepository
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Retrieves an email message by its provider message identifier.
+    /// Retrieves email message details required for event processing by provider message identifier.
     /// </summary>
     /// <param name="providerMessageId">The email provider's message identifier.</param>
-    Task<EmailMessageEntity?> GetByProviderMessageIdAsync(
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>
+    /// The email message and associated campaign recipient identifier, or <see langword="null"/>
+    /// if the email message is not found.
+    /// </returns>
+    Task<EmailMessageEventDetails?> GetEventDetailsByProviderMessageIdAsnyc(
         string providerMessageId,
         CancellationToken cancellationToken);
 

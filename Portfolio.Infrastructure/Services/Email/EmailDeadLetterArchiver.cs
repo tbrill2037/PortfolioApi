@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
@@ -53,36 +54,52 @@ public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
             "{EventName} | Archiving DLQ email message.",
             EmailLogEvents.Dlq.Received);
 
-        var entity = new EmailDeadLetterEntity
-        {
-            EmailMessageId = email?.Id,
-            QueueMessageId = message.QueueMessageId,
-            Payload = message.Body,
-            FailureReason = failureReason,
-            ExceptionType = exception?.GetType().FullName,
-            ReceiveCount = message.ReceiveCount,
-            CreatedUtc = DateTime.UtcNow
-        };
-
         var strategy = _dbContext.Database.CreateExecutionStrategy();
 
-        await strategy.ExecuteAsync(async () =>
+        try
         {
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-
-            await _deadLetterRepository.AddAsync(entity, cancellationToken);
-
-            if (email is not null)
+            await strategy.ExecuteAsync(async () =>
             {
-                await _emailRepository.MarkDeadLetteredAsync(
-                    email.Id,
-                    failureReason,
-                    cancellationToken);
-            }
+                await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        });
+                var entity = new EmailDeadLetterEntity
+                {
+                    EmailMessageId = email?.Id,
+                    QueueMessageId = message.QueueMessageId,
+                    Payload = message.Body,
+                    FailureReason = failureReason,
+                    ExceptionType = exception?.GetType().FullName,
+                    ReceiveCount = message.ReceiveCount,
+                    CreatedUtc = DateTime.UtcNow
+                };
+
+                await _deadLetterRepository.AddAsync(entity, cancellationToken);
+
+                if (email is not null)
+                {
+                    var updated = await _emailRepository.MarkDeadLetteredAsync(
+                        email.Id,
+                        failureReason,
+                        cancellationToken);
+
+                    if (!updated)
+                        throw new InvalidOperationException(
+                            $"Unable to mark email '{email.Id}' as dead-lettered.");
+                }
+
+                await _dbContext.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+            });
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is PostgresException postgresException
+            && postgresException.SqlState == PostgresErrorCodes.UniqueViolation
+            && postgresException.ConstraintName == "IX_EmailDeadLetters_QueueMessageId")
+        {
+            _logger.LogInformation("{EventName} | DLQ message was already archived.", EmailLogEvents.Dlq.AlreadyDeadLettered);
+
+            return;
+        }
 
         _logger.LogWarning(
             "{EventName} | DLQ message archived. QueueMessageId={QueueMessageId}",

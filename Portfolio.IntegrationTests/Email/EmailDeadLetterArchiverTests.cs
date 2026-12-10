@@ -129,7 +129,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
     }
 
     [Fact]
-    public async Task ArchiveAsync_WhenDeadLetterInsertFails_ShouldRollbackEmailUpdate()
+    public async Task ArchiveAsync_WhenDeadLetterAlreadyExists_ShouldNotUpdateEmail()
     {
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -184,15 +184,13 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
             email.TemplatePath);
 
         // Act
-        var act = () => archiver.ArchiveAsync(
+        await archiver.ArchiveAsync(
             message,
             emailMessage,
             new Exception("Email sending failure"),
             cancellationToken);
 
         // Assert
-        await act.Should().ThrowAsync<DbUpdateException>();
-
         await using var verificationContext = fixture.CreateDbContext();
 
         var updatedEmail = await verificationContext.EmailMessages

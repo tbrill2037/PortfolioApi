@@ -29,9 +29,21 @@ public sealed class EmailRepository : IEmailRepository
         return _dbContext.EmailMessages.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
-    public async Task<EmailMessageEntity?> GetByProviderMessageIdAsync(string providerMessageId, CancellationToken cancellationToken)
+    public async Task<EmailMessageEventDetails?> GetEventDetailsByProviderMessageIdAsnyc(
+        string providerMessageId,
+        CancellationToken cancellationToken)
     {
-        return await _dbContext.EmailMessages.FirstOrDefaultAsync(x => x.ProviderMessageId == providerMessageId, cancellationToken);
+        return await _dbContext.EmailMessages
+            .Where(x => x.ProviderMessageId == providerMessageId)
+            .Select(x => new EmailMessageEventDetails(
+                x,
+                x.Campaign == null
+                    ? null
+                    : x.Campaign.Recipients
+                        .Where(r => r.EmailMessageId == x.Id)
+                        .Select(r => (Guid?)r.Id)
+                        .SingleOrDefault()))
+            .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<ProcessingLockResult> TryAcquireProcessingLockAsync(

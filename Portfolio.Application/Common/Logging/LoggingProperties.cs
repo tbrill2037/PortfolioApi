@@ -12,6 +12,7 @@ public static class LoggingProperties
     public const string CorrelationId = nameof(CorrelationId);
     public const string EmailId = nameof(EmailId);
     public const string CampaignId = nameof(CampaignId);
+    public const string CampaignRecipientId = nameof(CampaignRecipientId);
     public const string ProviderMessageId = nameof(ProviderMessageId);
     public const string ProviderRequestId = nameof(ProviderRequestId);
     public const string Worker = nameof(Worker);

@@ -76,10 +76,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -164,10 +161,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -255,10 +249,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -321,10 +312,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -385,10 +373,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -481,10 +466,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -582,10 +564,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(

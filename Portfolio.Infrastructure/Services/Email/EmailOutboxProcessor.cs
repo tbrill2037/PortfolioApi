@@ -85,6 +85,7 @@ public sealed class EmailOutboxProcessor : IEmailOutboxProcessor
                 {
                     [LoggingProperties.CorrelationId] = email.CorrelationId,
                     [LoggingProperties.CampaignId] = email.CampaignId,
+                    [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
                     [LoggingProperties.EmailId] = email.Id,
                     [LoggingProperties.EmailTemplateType] = email.TemplateType,
                 });
