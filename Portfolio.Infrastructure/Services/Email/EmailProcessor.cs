@@ -11,35 +11,17 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Processes email messages through composition, throttling, provider delivery, and status tracking.
 /// </summary>
-public sealed class EmailProcessor : IEmailProcessor
+public sealed class EmailProcessor(
+    IEmailRepository emailRepository,
+    IEmailComposer composer,
+    IEmailSender sender,
+    IEmailQuotaService quotaService,
+    IEmailRateLimiter rateLimiter,
+    IEmailProviderRateLimiter providerRateLimiter,
+    ILogger<EmailProcessor> logger)
+    : IEmailProcessor
 {
-    private readonly IEmailRepository _emailRepository;
-    private readonly IEmailComposer _composer;
-    private readonly IEmailSender _sender;
-    private readonly IEmailQuotaService _quotaService;
-    private readonly IEmailRateLimiter _rateLimiter;
-    private readonly IEmailProviderRateLimiter _providerRateLimiter;
-    private readonly ILogger<EmailProcessor> _logger;
-
     private static readonly TimeSpan ProcessingLockDuration = TimeSpan.FromMinutes(5);
-
-    public EmailProcessor(
-        IEmailRepository emailRepository,
-        IEmailComposer composer,
-        IEmailSender sender,
-        IEmailQuotaService quotaService,
-        IEmailRateLimiter rateLimiter,
-        IEmailProviderRateLimiter providerRateLimiter,
-        ILogger<EmailProcessor> logger)
-    {
-        _emailRepository = emailRepository;
-        _composer = composer;
-        _sender = sender;
-        _quotaService = quotaService;
-        _rateLimiter = rateLimiter;
-        _providerRateLimiter = providerRateLimiter;
-        _logger = logger;
-    }
 
     /// <summary>
     /// Processes an email message and updates its delivery status.
@@ -50,12 +32,12 @@ public sealed class EmailProcessor : IEmailProcessor
     {
         var stopwatch = Stopwatch.StartNew();
 
-        using var scope = _logger.BeginScope(new Dictionary<string, object>
+        using var scope = logger.BeginScope(new Dictionary<string, object>
         {
             [LoggingProperties.Operation] = LoggingOperations.ProcessEmail
         });
 
-        var lockResult = await _emailRepository.TryAcquireProcessingLockAsync(
+        var lockResult = await emailRepository.TryAcquireProcessingLockAsync(
             email.Id,
             DateTime.UtcNow.Add(ProcessingLockDuration),
             cancellationToken);
@@ -66,7 +48,7 @@ public sealed class EmailProcessor : IEmailProcessor
             {
                 case ProcessingLockFailureReason.AlreadyLocked:
 
-                    _logger.LogInformation(
+                    logger.LogInformation(
                         "{EventName} | Email already processing. ExistingLockUntilUtc={ExistingLockUntilUtc}",
                         EmailLogEvents.Processor.AlreadyProcessing,
                         lockResult.ExistingLockUntilUtc);
@@ -79,7 +61,7 @@ public sealed class EmailProcessor : IEmailProcessor
 
                 case ProcessingLockFailureReason.AlreadyCompleted:
 
-                    _logger.LogInformation(
+                    logger.LogInformation(
                         "{EventName} | Email already completed.",
                         EmailLogEvents.Processor.AlreadyProcessed);
 
@@ -91,7 +73,7 @@ public sealed class EmailProcessor : IEmailProcessor
 
                 case ProcessingLockFailureReason.NotFound:
 
-                    _logger.LogInformation(
+                    logger.LogInformation(
                         "{EventName} | Email record no longer exists. EmailId={EmailId}",
                         EmailLogEvents.Processor.NotFound,
                         email.Id);
@@ -104,7 +86,7 @@ public sealed class EmailProcessor : IEmailProcessor
             }
         }
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "{EventName} | Email processing lock acquired. EmailId={EmailId}, LockDurationSeconds={LockDurationSeconds}",
             EmailLogEvents.Processor.LockAcquired,
             email.Id,
@@ -116,21 +98,21 @@ public sealed class EmailProcessor : IEmailProcessor
 
         try
         {
-            var content = await _composer.ComposeAsync(
+            var content = await composer.ComposeAsync(
                 email,
                 cancellationToken);
 
-            await _quotaService.CheckAsync(cancellationToken);
-            await _rateLimiter.WaitAsync(cancellationToken);
-            await _providerRateLimiter.WaitAsync(cancellationToken);
+            await quotaService.CheckAsync(cancellationToken);
+            await rateLimiter.WaitAsync(cancellationToken);
+            await providerRateLimiter.WaitAsync(cancellationToken);
 
-            var providerMessageId = await _sender.SendAsync(
+            var providerMessageId = await sender.SendAsync(
                 email,
                 content.HtmlBody,
                 content.TextBody,
                 cancellationToken);
 
-            var sent = await _emailRepository.MarkSentAsync(
+            var sent = await emailRepository.MarkSentAsync(
                 email.Id,
                 lockToken,
                 providerMessageId,
@@ -142,7 +124,7 @@ public sealed class EmailProcessor : IEmailProcessor
                     "Lost processing lock while marking email sent.");
             }
 
-            _logger.LogInformation(
+            logger.LogInformation(
                 "{EventName} | Email sent successfully. EmailId={EmailId}, ProviderMessageId={ProviderMessageId}",
                 EmailLogEvents.Processor.Sent,
                 email.Id,
@@ -157,7 +139,7 @@ public sealed class EmailProcessor : IEmailProcessor
         }
         catch (EmailTemplateNotFoundException ex)
         {
-            var failed = await _emailRepository.MarkFailedAsync(
+            var failed = await emailRepository.MarkFailedAsync(
                 email.Id,
                 lockToken,
                 ex.Message,
@@ -165,7 +147,7 @@ public sealed class EmailProcessor : IEmailProcessor
 
             if (!failed)
             {
-                _logger.LogWarning(
+                logger.LogWarning(
                     "{EventName} | Lost processing lock while marking email failed.",
                     EmailLogEvents.Processor.LockLost);
             }
@@ -178,7 +160,7 @@ public sealed class EmailProcessor : IEmailProcessor
         }
         catch (InvalidTemplateModelException ex)
         {
-            var failed = await _emailRepository.MarkFailedAsync(
+            var failed = await emailRepository.MarkFailedAsync(
                 email.Id,
                 lockToken,
                 ex.Message,
@@ -186,7 +168,7 @@ public sealed class EmailProcessor : IEmailProcessor
 
             if (!failed)
             {
-                _logger.LogWarning(
+                logger.LogWarning(
                     "{EventName} | Lost processing lock while marking email failed.",
                     EmailLogEvents.Processor.LockLost);
             }
@@ -199,7 +181,7 @@ public sealed class EmailProcessor : IEmailProcessor
         }
         catch (OperationCanceledException)
         {
-            await _emailRepository.ReleaseProcessingLockAsync(
+            await emailRepository.ReleaseProcessingLockAsync(
                 email.Id,
                 lockToken,
                 CancellationToken.None);
@@ -232,7 +214,7 @@ public sealed class EmailProcessor : IEmailProcessor
         }
         finally
         {
-            _logger.LogInformation(
+            logger.LogInformation(
                 "{EventName} | Email processing finished. DurationMs={DurationMs}",
                 EmailLogEvents.Processor.Completed,
                 stopwatch.ElapsedMilliseconds);
@@ -248,7 +230,7 @@ public sealed class EmailProcessor : IEmailProcessor
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var recorded = await _emailRepository.RecordFailedAttemptAsync(
+        var recorded = await emailRepository.RecordFailedAttemptAsync(
             email.Id,
             lockToken,
             exception.Message,
@@ -256,7 +238,7 @@ public sealed class EmailProcessor : IEmailProcessor
 
         if (!recorded)
         {
-            _logger.LogWarning(
+            logger.LogWarning(
                 "{EventName} | Lost processing lock while recording retry failure.",
                 EmailLogEvents.Processor.LockLost);
         }

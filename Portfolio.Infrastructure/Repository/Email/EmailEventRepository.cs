@@ -10,15 +10,8 @@ namespace Portfolio.Infra.Repository.Email;
 /// <summary>
 /// Provides persistence operations for email delivery events.
 /// </summary>
-public sealed class EmailEventRepository : IEmailEventRepository
+public sealed class EmailEventRepository(ApplicationDbContext dbContext) : IEmailEventRepository
 {
-    private readonly ApplicationDbContext _dbContext;
-
-    public EmailEventRepository(ApplicationDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public async Task AddAsync(
         EmailMessageEntity email,
         EmailEvent emailEvent,
@@ -37,14 +30,14 @@ public sealed class EmailEventRepository : IEmailEventRepository
             CreatedUtc = DateTime.UtcNow
         };
 
-        await _dbContext.EmailEvents.AddAsync(entity, cancellationToken);
+        await dbContext.EmailEvents.AddAsync(entity, cancellationToken);
     }
 
     public Task<bool> ExistsAsync(
         string transportMessageId,
         CancellationToken cancellationToken)
     {
-        return _dbContext.EmailEvents.AnyAsync(
+        return dbContext.EmailEvents.AnyAsync(
             x => x.TransportMessageId == transportMessageId,
             cancellationToken);
     }

@@ -9,15 +9,8 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Renders Scriban email templates using embedded template resources and supplied models.
 /// </summary>
-public sealed class ScribanViewRenderer : IEmailViewRenderer
+public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : IEmailViewRenderer
 {
-    private readonly IEmailTemplateLoader _templateLoader;
-
-    public ScribanViewRenderer(IEmailTemplateLoader templateLoader)
-    {
-        _templateLoader = templateLoader;
-    }
-
     /// <summary>
     /// Renders a full email template.
     /// </summary>
@@ -131,7 +124,7 @@ public sealed class ScribanViewRenderer : IEmailViewRenderer
         string templatePath,
         CancellationToken cancellationToken)
     {
-        var text = await _templateLoader.LoadAsync(
+        var text = await templateLoader.LoadAsync(
             templatePath,
             cancellationToken);
 

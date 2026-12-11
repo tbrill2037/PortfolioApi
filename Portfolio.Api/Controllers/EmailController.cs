@@ -11,15 +11,8 @@ namespace Portfolio.Api.Controllers;
 [Route("email")]
 [ApiController]
 [EnableRateLimiting("EmailRequestPolicy")]
-public sealed class EmailController : ControllerBase
+public sealed class EmailController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public EmailController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpPost("contact")]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
@@ -28,7 +21,7 @@ public sealed class EmailController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<ActionResult> QueueContactEmail([FromBody] QueueContactEmailCommand command)
     {
-        await _mediator.Send(command);
+        await mediator.Send(command);
 
         return Accepted();
     }

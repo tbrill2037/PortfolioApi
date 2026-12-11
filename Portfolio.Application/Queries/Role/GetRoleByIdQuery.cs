@@ -7,26 +7,17 @@ namespace Portfolio.Application.Queries.Role;
 /// <summary>
 /// Represents a request to retrieve a role by its identifier.
 /// </summary>
-public sealed class GetRoleByIdQuery : IRequest<RoleResponseDto>
-{
-    public required string RoleId { get; set; }
-}
+public sealed record GetRoleByIdQuery(string RoleId) : IRequest<RoleResponseDto>;
 
 /// <summary>
 /// Handles requests to retrieve a role by its identifier.
 /// </summary>
-public sealed class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, RoleResponseDto>
+public sealed class GetRoleByIdQueryHandler(IIdentityService identityService)
+    : IRequestHandler<GetRoleByIdQuery, RoleResponseDto>
 {
-    private readonly IIdentityService _identityService;
-
-    public GetRoleByIdQueryHandler(IIdentityService identityService)
-    {
-        _identityService = identityService;
-    }
-
     public async Task<RoleResponseDto> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
     {
-        var role = await _identityService.GetRoleByIdAsync(request.RoleId);
+        var role = await identityService.GetRoleByIdAsync(request.RoleId);
 
         return new RoleResponseDto
         {

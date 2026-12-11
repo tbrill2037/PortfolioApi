@@ -3,13 +3,8 @@
 /// <summary>
 /// Represents an exception thrown when an email template cannot be found.
 /// </summary>
-public sealed class EmailTemplateNotFoundException : EmailException
+public sealed class EmailTemplateNotFoundException(string templatePath, Exception innerException)
+    : EmailException($"Email template '{templatePath}' was not found.", innerException)
 {
-    public string TemplatePath { get; }
-
-    public EmailTemplateNotFoundException(string templatePath, Exception innerException)
-        : base($"Email template '{templatePath}' was not found.", innerException)
-    {
-        TemplatePath = templatePath;
-    }
+        public string TemplatePath = templatePath;
 }

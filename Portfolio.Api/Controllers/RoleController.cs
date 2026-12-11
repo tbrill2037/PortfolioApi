@@ -19,18 +19,13 @@ namespace Portfolio.Api.Controllers;
 [NonController]
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin,Management")]
 [EnableRateLimiting("ManagementPolicy")]
-public class RoleController : ControllerBase
+public class RoleController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public RoleController(IMediator mediator) =>
-        _mediator = mediator;
-
     [HttpPost("Create")]
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult> CreateRoleAsync(RoleCreateCommand command)
     {
-        await _mediator.Send(command);
+        await mediator.Send(command);
 
         return Ok(ApiResponseFactory.Success("Role was created successfully.", HttpContext.TraceIdentifier));
     }
@@ -39,7 +34,7 @@ public class RoleController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse<IList<RoleResponseDto>>))]
     public async Task<ActionResult<ApiResponse<IList<RoleResponseDto>>>> GetRoleAsync()
     {
-        var roleList = await _mediator.Send(new GetRoleQuery());
+        var roleList = await mediator.Send(new GetRoleQuery());
 
         return Ok(ApiResponseFactory.Success(roleList, "All roles retrieved successfully.", HttpContext.TraceIdentifier));
     }
@@ -48,7 +43,7 @@ public class RoleController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse<RoleResponseDto>))]
     public async Task<IActionResult> GetRoleByIdAsync(string id)
     {
-        var role = await _mediator.Send(new GetRoleByIdQuery { RoleId = id });
+        var role = await mediator.Send(new GetRoleByIdQuery(id));
 
         return Ok(ApiResponseFactory.Success(role, "Role returned successfully.", HttpContext.TraceIdentifier));
     }
@@ -57,7 +52,7 @@ public class RoleController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult<ApiResponse>> DeleteRoleAsync(string id)
     {
-        await _mediator.Send(new DeleteRoleCommand { RoleId = id });
+        await mediator.Send(new DeleteRoleCommand { RoleId = id });
 
         return Ok(ApiResponseFactory.Success("Role deleted successfully.", HttpContext.TraceIdentifier));
     }
@@ -66,7 +61,7 @@ public class RoleController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult<ApiResponse>> EditRole([FromBody] UpdateRoleCommand command)
     {
-        await _mediator.Send(command);
+        await mediator.Send(command);
 
         return Ok(ApiResponseFactory.Success("Role updated successfully.", HttpContext.TraceIdentifier));
     }

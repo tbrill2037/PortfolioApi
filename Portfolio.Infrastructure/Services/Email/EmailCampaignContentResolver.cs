@@ -6,20 +6,15 @@ using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 
-public sealed class EmailCampaignContentResolver : IEmailCampaignContentResolver
+public sealed class EmailCampaignContentResolver(
+    IEmailCampaignTemplateResolver templateResolver)
+    : IEmailCampaignContentResolver
 {
-    private readonly IEmailCampaignTemplateResolver _templateResolver;
-
-    public EmailCampaignContentResolver(IEmailCampaignTemplateResolver templateResolver)
-    {
-        _templateResolver = templateResolver;
-    }
-
     public IEmailTemplateModel Resolve(string templateKey, string templateData)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(templateData);
 
-        _templateResolver.Resolve(templateKey);
+        templateResolver.Resolve(templateKey);
 
         return templateKey switch
         {

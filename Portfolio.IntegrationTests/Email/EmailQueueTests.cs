@@ -42,12 +42,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         var notifier = new Mock<IEmailOutboxNotifier>();
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
@@ -113,12 +113,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         var notifier = new Mock<IEmailOutboxNotifier>();
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         var act = () => queue.EnqueueAsync(message, cancellationToken);
@@ -173,12 +173,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
             .ThrowsAsync(new InvalidOperationException("Notification failed."));
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         var act = () => queue.EnqueueAsync(message, cancellationToken);
@@ -242,12 +242,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
             });
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);

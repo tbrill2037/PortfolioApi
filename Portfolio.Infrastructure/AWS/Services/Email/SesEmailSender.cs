@@ -14,28 +14,14 @@ namespace Portfolio.Infra.AWS.Services.Email;
 /// <summary>
 /// Sends composed email messages through Amazon SES using raw MIME content.
 /// </summary>
-public sealed class SesEmailSender : IEmailSender
+public sealed class SesEmailSender(
+    IAmazonSimpleEmailServiceV2 ses,
+    IOptions<SesOptions> sesOptions,
+    IOptions<EmailOptions> emailOptions,
+    ILogger<SesEmailSender> logger,
+    IEmailResourceResolver resourceResolver)
+    : IEmailSender
 {
-    private readonly IAmazonSimpleEmailServiceV2 _ses;
-    private readonly SesOptions _sesOptions;
-    private readonly EmailOptions _emailOptions;
-    private readonly ILogger<SesEmailSender> _logger;
-    private readonly IEmailResourceResolver _resourceResolver;
-
-    public SesEmailSender(
-        IAmazonSimpleEmailServiceV2 ses,
-        IOptions<SesOptions> sesOptions,
-        IOptions<EmailOptions> emailOptions,
-        ILogger<SesEmailSender> logger,
-        IEmailResourceResolver resourceResolver)
-    {
-        _ses = ses;
-        _sesOptions = sesOptions.Value;
-        _emailOptions = emailOptions.Value;
-        _logger = logger;
-        _resourceResolver = resourceResolver;
-    }
-
     /// <summary>
     /// Creates a MIME email message and sends it through Amazon SES.
     /// </summary>
@@ -50,8 +36,8 @@ public sealed class SesEmailSender : IEmailSender
         var mimeMessage = new MimeMessage();
 
         mimeMessage.From.Add(new MailboxAddress(
-            _emailOptions.FromName,
-            _emailOptions.FromEmail));
+            emailOptions.Value.FromName,
+            emailOptions.Value.FromEmail));
         mimeMessage.To.Add(
             MailboxAddress.Parse(message.RecipientEmail.Address));
         mimeMessage.Subject = message.Subject;
@@ -66,7 +52,7 @@ public sealed class SesEmailSender : IEmailSender
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var content = await _resourceResolver.ResolveAsync(
+            var content = await resourceResolver.ResolveAsync(
                 resource,
                 cancellationToken);
 
@@ -121,7 +107,7 @@ public sealed class SesEmailSender : IEmailSender
             memoryStream,
             cancellationToken);
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "{EventName} | Email MIME created. SizeBytes={SizeBytes}, ResourceCount={ResourceCount}, InlineResourceCount={InlineResourceCount}",
             EmailLogEvents.Provider.EmailMimeCreated,
             memoryStream.Length,
@@ -135,8 +121,8 @@ public sealed class SesEmailSender : IEmailSender
 
         var request = new SendEmailRequest
         {
-            FromEmailAddress = _emailOptions.FromEmail,
-            ConfigurationSetName = _sesOptions.ConfigurationSet,
+            FromEmailAddress = emailOptions.Value.FromEmail,
+            ConfigurationSetName = sesOptions.Value.ConfigurationSet,
             Content = new Amazon.SimpleEmailV2.Model.EmailContent
             {
                 Raw = new RawMessage
@@ -146,7 +132,7 @@ public sealed class SesEmailSender : IEmailSender
             }
         };
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "{EventName} | Sending raw MIME email through provider. Recipient={Recipient}, TemplateType={TemplateType}, MimeSizeBytes={MimeSizeBytes}",
             EmailLogEvents.Provider.ProviderSendStarted,
             message.RecipientEmail.Address,
@@ -155,11 +141,11 @@ public sealed class SesEmailSender : IEmailSender
 
         try
         {
-            var response = await _ses.SendEmailAsync(
+            var response = await ses.SendEmailAsync(
                 request,
                 cancellationToken);
 
-            _logger.LogInformation(
+            logger.LogInformation(
                 "{EventName} | Email accepted. MessageId={MessageId}",
                 EmailLogEvents.Provider.EmailAccepted,
                 response.MessageId);
@@ -168,7 +154,7 @@ public sealed class SesEmailSender : IEmailSender
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning(
+            logger.LogWarning(
                 "{EventName} | Email send cancelled.",
                 EmailLogEvents.Provider.SendCancelled);
 
@@ -176,7 +162,7 @@ public sealed class SesEmailSender : IEmailSender
         }
         catch (AmazonSimpleEmailServiceV2Exception ex)
         {
-            _logger.LogError(
+            logger.LogError(
                 ex,
                 "{EventName} | Email rejected. ErrorCode={ErrorCode}",
                 EmailLogEvents.Provider.SendFailed,
@@ -186,7 +172,7 @@ public sealed class SesEmailSender : IEmailSender
         }
         catch (Exception ex)
         {
-            _logger.LogError(
+            logger.LogError(
                 ex,
                 "{EventName} | Unexpected email sending failure.",
                 EmailLogEvents.Provider.SendFailed);

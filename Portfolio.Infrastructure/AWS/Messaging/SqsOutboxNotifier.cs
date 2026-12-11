@@ -10,17 +10,8 @@ namespace Portfolio.Infra.AWS.Messaging;
 /// <summary>
 /// Notifies the email outbox processor that new messages are available.
 /// </summary>
-public sealed class SqsOutboxNotifier : IEmailOutboxNotifier
+public sealed class SqsOutboxNotifier(IAmazonSQS sqs, IOptions<SqsOptions> options) : IEmailOutboxNotifier
 {
-    private readonly IAmazonSQS _sqs;
-    private readonly SqsOptions _options;
-
-    public SqsOutboxNotifier(IAmazonSQS sqs, IOptions<SqsOptions> options)
-    {
-        _sqs = sqs;
-        _options = options.Value;
-    }
-
     /// <summary>
     /// Sends a notification to the configured outbox queue.
     /// </summary>
@@ -28,7 +19,7 @@ public sealed class SqsOutboxNotifier : IEmailOutboxNotifier
     {
         var request = new SendMessageRequest
         {
-            QueueUrl = _options.OutboxQueueUrl,
+            QueueUrl = options.Value.OutboxQueueUrl,
             MessageBody = JsonSerializer.Serialize(new
             {
                 EmailId = emailId,
@@ -36,6 +27,6 @@ public sealed class SqsOutboxNotifier : IEmailOutboxNotifier
             })
         };
 
-        await _sqs.SendMessageAsync(request, cancellationToken);
+        await sqs.SendMessageAsync(request, cancellationToken);
     }
 }

@@ -10,19 +10,11 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Applies marketing suppressions based on email provider events.
 /// </summary>
-public sealed class EmailSuppressionService : IEmailSuppressionService
+public sealed class EmailSuppressionService(
+    IEmailSuppressionRepository suppressionRepository,
+    ILogger<EmailSuppressionService> logger)
+    : IEmailSuppressionService
 {
-    private readonly IEmailSuppressionRepository _suppressionRepository;
-    private readonly ILogger<EmailSuppressionService> _logger;
-
-    public EmailSuppressionService(
-        IEmailSuppressionRepository suppressionRepository,
-        ILogger<EmailSuppressionService> logger)
-    {
-        _suppressionRepository = suppressionRepository;
-        _logger = logger;
-    }
-
     public async Task ProcessAsync(
         string recipientEmail,
         EmailEvent emailEvent,
@@ -47,14 +39,14 @@ public sealed class EmailSuppressionService : IEmailSuppressionService
             return;
         }
 
-        var alreadySuppressed = await _suppressionRepository.ExistsAsync(
+        var alreadySuppressed = await suppressionRepository.ExistsAsync(
             normalizedEmailAddress,
             reason.Value,
             cancellationToken);
 
         if (alreadySuppressed)
         {
-            _logger.LogInformation(
+            logger.LogInformation(
                 "{EventName} | Email address is already suppressed. Reason={SuppressionReason}, ProviderMessageId={ProviderMessageId}",
                 EmailLogEvents.Suppression.AlreadySuppressed,
                 reason.Value,
@@ -71,11 +63,11 @@ public sealed class EmailSuppressionService : IEmailSuppressionService
             ProviderMessageId = emailEvent.ProviderMessageId
         };
 
-        await _suppressionRepository.AddAsync(
+        await suppressionRepository.AddAsync(
             suppression,
             cancellationToken);
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "{EventName} | Email address added to marketing suppression list. Reason={SuppressionReason}, ProviderMessageId={ProviderMessageId}",
             EmailLogEvents.Suppression.SuppressionCreated,
             reason.Value,

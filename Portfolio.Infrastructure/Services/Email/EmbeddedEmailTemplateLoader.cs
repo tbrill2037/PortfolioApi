@@ -10,12 +10,7 @@ public sealed class EmbeddedEmailTemplateLoader : IEmailTemplateLoader
 {
     private const string ResourceRoot = "Portfolio.Infra.EmailTemplates";
 
-    private readonly Assembly _assembly;
-
-    public EmbeddedEmailTemplateLoader()
-    {
-        _assembly = typeof(EmbeddedEmailTemplateLoader).Assembly;
-    }
+    private readonly Assembly _assembly = typeof(EmbeddedEmailTemplateLoader).Assembly;
 
     /// <summary>
     /// Loads an embedded email template by its resource path.

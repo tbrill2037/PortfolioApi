@@ -9,7 +9,8 @@ namespace Portfolio.Infra.Data;
 /// <summary>
 /// Represents the application's Entity Framework database context.
 /// </summary>
-public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> dbContextOptions)
+    : IdentityDbContext<ApplicationUser>(dbContextOptions)
 {
     public DbSet<EmailMessageEntity> EmailMessages { get; set; }
     public DbSet<EmailCampaignEntity> EmailCampaigns { get; set; }
@@ -22,11 +23,6 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<EmailEventEntity> EmailEvents { get; set; }
     public DbSet<EmailOutboxEntity> EmailOutboxes { get; set; }
     public DbSet<EmailDeadLetterEntity> EmailDeadLetters { get; set; }
-
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> dbContextOptions)
-        : base(dbContextOptions)
-    {
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

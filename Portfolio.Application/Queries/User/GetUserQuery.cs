@@ -7,27 +7,18 @@ namespace Portfolio.Application.Queries.User;
 /// <summary>
 /// Represents a request to retrieve all users.
 /// </summary>
-public sealed class GetUserQuery : IRequest<List<UserResponseDto>>
-{
-}
+public sealed record GetUserQuery : IRequest<List<UserResponseDto>>;
 
 /// <summary>
 /// Handles requests to retrieve all users.
 /// </summary>
-public sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, List<UserResponseDto>>
+public sealed class GetUserQueryHandler(IIdentityService identityService) : IRequestHandler<GetUserQuery, List<UserResponseDto>>
 {
-    private readonly IIdentityService _identityService;
-
-    public GetUserQueryHandler(IIdentityService identityService)
-    {
-        _identityService = identityService;
-    }
-
     public async Task<List<UserResponseDto>> Handle(
         GetUserQuery request,
         CancellationToken cancellationToken)
     {
-        var users = await _identityService.GetAllUsersAsync();
+        var users = await identityService.GetAllUsersAsync();
 
         return users
             .Select(user => new UserResponseDto

@@ -9,27 +9,20 @@ namespace Portfolio.Infra.Repository.Email;
 /// <summary>
 /// Provides persistence operations for email cooldown tracking.
 /// </summary>
-public sealed class EmailCooldownRepository : IEmailCooldownRepository
+public sealed class EmailCooldownRepository(ApplicationDbContext dbContext) : IEmailCooldownRepository
 {
-    private readonly ApplicationDbContext _context;
-
-    public EmailCooldownRepository(ApplicationDbContext context)
+    public Task<EmailRequestEntity?> GetLastRequestAsync(EmailCooldownContext cooldownContext, CancellationToken cancellationToken)
     {
-        _context = context;
-    }
-
-    public Task<EmailRequestEntity?> GetLastRequestAsync(EmailCooldownContext context, CancellationToken cancellationToken)
-    {
-        return _context.EmailRequests
+        return dbContext.EmailRequests
             .Where(x =>
-                x.EmailAddress == context.EmailAddress &&
-                x.EmailType == context.EmailType.ToString())
+                x.EmailAddress == cooldownContext.EmailAddress &&
+                x.EmailType == cooldownContext.EmailType.ToString())
             .OrderByDescending(x => x.RequestedUtc)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task AddAsync(EmailRequestEntity request, CancellationToken cancellationToken)
     {
-        await _context.EmailRequests.AddAsync(request, cancellationToken);
+        await dbContext.EmailRequests.AddAsync(request, cancellationToken);
     }
 }

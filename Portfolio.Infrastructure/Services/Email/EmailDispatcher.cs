@@ -13,36 +13,22 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Creates and queues outbound email messages.
 /// </summary>
-public sealed class EmailDispatcher : IEmailDispatcher
+public sealed class EmailDispatcher(
+    IEmailQueue emailQueue,
+    IOptions<EmailOptions> options,
+    ICorrelationIdGenerator idGenerator,
+    IEmailCooldownService cooldownService,
+    IClientIpService clientIpService)
+    : IEmailDispatcher
 {
-    private readonly IEmailQueue _queue;
-    private readonly EmailOptions _options;
-    private readonly ICorrelationIdGenerator _idGenerator;
-    private readonly IEmailCooldownService _cooldownService;
-    private readonly IClientIpService _clientIpService;
-
-    public EmailDispatcher(
-        IEmailQueue queue,
-        IOptions<EmailOptions> options,
-        ICorrelationIdGenerator idGenerator,
-        IEmailCooldownService cooldownService,
-        IClientIpService clientIpService)
-    {
-        _queue = queue;
-        _options = options.Value;
-        _idGenerator = idGenerator;
-        _cooldownService = cooldownService;
-        _clientIpService = clientIpService;
-    }
-
     /// <summary>
     /// Creates and queues a contact request email.
     /// </summary>
     public async Task QueueContactEmailAsync(ContactEmailRequest request, CancellationToken cancellationToken)
     {
-        var clientIp = _clientIpService.GetClientIp();
+        var clientIp = clientIpService.GetClientIp();
 
-        await _cooldownService.CheckAsync(
+        await cooldownService.CheckAsync(
             new EmailCooldownContext
             {
                 EmailAddress = request.Email,
@@ -53,11 +39,11 @@ public sealed class EmailDispatcher : IEmailDispatcher
 
         var email = new EmailMessage
         {
-            CorrelationId = _idGenerator.CreateCorrelationId(),
+            CorrelationId = idGenerator.CreateCorrelationId(),
 
             RecipientEmail = new EmailAddress(
-                Address: _options.FromEmail,
-                DisplayName: _options.FromName),
+                Address: options.Value.FromEmail,
+                DisplayName: options.Value.FromName),
 
             SenderEmail = new EmailAddress(
                 Address: request.Email,
@@ -82,7 +68,7 @@ public sealed class EmailDispatcher : IEmailDispatcher
             ]
         };
 
-        await _queue.EnqueueAsync(
+        await emailQueue.EnqueueAsync(
             email,
             cancellationToken);
     }
@@ -102,15 +88,15 @@ public sealed class EmailDispatcher : IEmailDispatcher
             CampaignId = campaign.Id,
             CampaignRecipientId = recipient.Id,
 
-            CorrelationId = _idGenerator.CreateCorrelationId(),
+            CorrelationId = idGenerator.CreateCorrelationId(),
 
             RecipientEmail = new EmailAddress(
                 Address: recipient.EmailAddress,
                 DisplayName: recipient.RecipientName),
 
             SenderEmail = new EmailAddress(
-                Address: _options.FromEmail,
-                DisplayName: _options.FromName),
+                Address: options.Value.FromEmail,
+                DisplayName: options.Value.FromName),
 
             Subject = newsletterModel.Title,
             TemplateType = template.EmailType,
@@ -127,6 +113,6 @@ public sealed class EmailDispatcher : IEmailDispatcher
             ]
         };
 
-        await _queue.EnqueueAsync(email, cancellationToken);
+        await emailQueue.EnqueueAsync(email, cancellationToken);
     }
 }

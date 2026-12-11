@@ -19,12 +19,7 @@ namespace Portfolio.EmailOutboxWorker;
 /// </summary>
 public sealed class Function
 {
-    private readonly Lazy<Task<IServiceProvider>> _serviceProvider;
-
-    public Function()
-    {
-        _serviceProvider = new Lazy<Task<IServiceProvider>>(Startup.ConfigureAsync);
-    }
+    private readonly Lazy<Task<IServiceProvider>> _serviceProvider = new(Startup.ConfigureAsync);
 
     /// <summary>
     /// Processes pending email outbox records and publishes them to the email queue.

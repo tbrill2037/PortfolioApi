@@ -12,13 +12,8 @@ namespace Portfolio.Api.Controllers;
 [Route("[controller]")]
 [NonController]
 [EnableRateLimiting("AuthPolicy")]
-public class AuthController : ControllerBase
+public class AuthController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public AuthController(IMediator mediator) =>
-        _mediator = mediator;
-
     [HttpPost("Login")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK, "application/json")]
@@ -28,7 +23,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<AuthResponseDto>> Login([FromBody] AuthCommand command)
     {
-        var result = await _mediator.Send(command);
+        var result = await mediator.Send(command);
 
         return Ok(result);
     }

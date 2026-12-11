@@ -6,19 +6,11 @@ using Portfolio.Infra.Configuration.Security;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
-public sealed class TurnstileValidator : ITurnstileValidator
+public sealed class TurnstileValidator(
+    HttpClient httpClient,
+    IOptions<TurnstileOptions> options)
+    : ITurnstileValidator
 {
-    private readonly HttpClient _httpClient;
-    private readonly TurnstileOptions _options;
-
-    public TurnstileValidator(
-        HttpClient httpClient,
-        IOptions<TurnstileOptions> options)
-    {
-        _httpClient = httpClient;
-        _options = options.Value;
-    }
-
     public async Task<bool> ValidateAsync(
         string token,
         string expectedAction,
@@ -27,11 +19,11 @@ public sealed class TurnstileValidator : ITurnstileValidator
         if (string.IsNullOrWhiteSpace(token))
             return false;
 
-        var response = await _httpClient.PostAsJsonAsync(
-            _options.VerificationSite,
+        var response = await httpClient.PostAsJsonAsync(
+            options.Value.VerificationSite,
             new
             {
-                secret = _options.SecretKey,
+                secret = options.Value.SecretKey,
                 response = token
             },
             cancellationToken);
@@ -44,7 +36,7 @@ public sealed class TurnstileValidator : ITurnstileValidator
 
         return result is { Success: true }
             && result.Action == expectedAction
-            && _options.AllowedHostnames.Contains(result.Hostname, StringComparer.OrdinalIgnoreCase);
+            && options.Value.AllowedHostnames.Contains(result.Hostname, StringComparer.OrdinalIgnoreCase);
     }
 
     private sealed record TurnstileResponse

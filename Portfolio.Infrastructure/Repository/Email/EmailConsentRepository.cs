@@ -9,20 +9,13 @@ namespace Portfolio.Infra.Repository.Email;
 /// <summary>
 /// Persists user email consent preferences and consent history.
 /// </summary>
-public sealed class EmailConsentRepository : IEmailConsentRepository
+public sealed class EmailConsentRepository(ApplicationDbContext dbContext) : IEmailConsentRepository
 {
-    private readonly ApplicationDbContext _dbContext;
-
-    public EmailConsentRepository(ApplicationDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public Task<UserEmailPreferenceEntity?> GetPreferenceAsync(
         string userId,
         CancellationToken cancellationToken)
     {
-        return _dbContext.UserEmailPreferences
+        return dbContext.UserEmailPreferences
             .FirstOrDefaultAsync(
                 x => x.UserId == userId,
                 cancellationToken);
@@ -33,7 +26,7 @@ public sealed class EmailConsentRepository : IEmailConsentRepository
         EmailMarketingCategory category,
         CancellationToken cancellationToken)
     {
-        return _dbContext.UserEmailCategoryPreferences
+        return dbContext.UserEmailCategoryPreferences
             .FirstOrDefaultAsync(
                 x => x.UserId == userId && x.Category == category,
                 cancellationToken);
@@ -43,7 +36,7 @@ public sealed class EmailConsentRepository : IEmailConsentRepository
         UserEmailPreferenceEntity preference,
         CancellationToken cancellationToken)
     {
-        await _dbContext.UserEmailPreferences.AddAsync(
+        await dbContext.UserEmailPreferences.AddAsync(
             preference,
             cancellationToken);
     }
@@ -52,7 +45,7 @@ public sealed class EmailConsentRepository : IEmailConsentRepository
         UserEmailCategoryPreferenceEntity preference,
         CancellationToken cancellationToken)
     {
-        await _dbContext.UserEmailCategoryPreferences.AddAsync(
+        await dbContext.UserEmailCategoryPreferences.AddAsync(
             preference,
             cancellationToken);
     }
@@ -61,13 +54,13 @@ public sealed class EmailConsentRepository : IEmailConsentRepository
         EmailConsentHistoryEntity history,
         CancellationToken cancellationToken)
     {
-        await _dbContext.EmailConsentHistory.AddAsync(
+        await dbContext.EmailConsentHistory.AddAsync(
             history,
             cancellationToken);
     }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        return _dbContext.SaveChangesAsync(cancellationToken);
+        return dbContext.SaveChangesAsync(cancellationToken);
     }
 }

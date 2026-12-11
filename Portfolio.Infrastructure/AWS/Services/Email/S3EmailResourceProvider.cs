@@ -11,17 +11,8 @@ namespace Portfolio.Infra.AWS.Services.Email;
 /// <summary>
 /// Provides access to email resources stored in Amazon S3.
 /// </summary>
-public sealed class S3EmailResourceProvider : IEmailResourceProvider
+public sealed class S3EmailResourceProvider(IAmazonS3 s3, IOptions<S3Options> options) : IEmailResourceProvider
 {
-    private readonly IAmazonS3 _s3;
-    private readonly S3Options _options;
-
-    public S3EmailResourceProvider(IAmazonS3 s3, IOptions<S3Options> options)
-    {
-        _s3 = s3;
-        _options = options.Value;
-    }
-
     public EmailResourceType ResourceType => EmailResourceType.External;
 
     /// <summary>
@@ -29,10 +20,10 @@ public sealed class S3EmailResourceProvider : IEmailResourceProvider
     /// </summary>
     public async Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken)
     {
-        using var response = await _s3.GetObjectAsync(
+        using var response = await s3.GetObjectAsync(
             new GetObjectRequest
             {
-                BucketName = _options.BucketName,
+                BucketName = options.Value.BucketName,
                 Key = resource.ResourceKey
             },
             cancellationToken);

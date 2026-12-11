@@ -419,8 +419,8 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture)
         return new EmailEventProcessor(
             dbContext,
             emailRepository,
-            suppressionService,
             eventRepository,
+            suppressionService,
             NullLogger<EmailEventProcessor>.Instance);
     }
 }

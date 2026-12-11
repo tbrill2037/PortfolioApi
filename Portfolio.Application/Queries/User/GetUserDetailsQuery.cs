@@ -7,29 +7,20 @@ namespace Portfolio.Application.Queries.User;
 /// <summary>
 /// Represents a request to retrieve detailed user information by identifier.
 /// </summary>
-public sealed class GetUserDetailsQuery : IRequest<UserDetailsResponseDto>
-{
-    public required string UserId { get; set; }
-}
+public sealed record GetUserDetailsQuery(string UserId) : IRequest<UserDetailsResponseDto>;
 
 /// <summary>
 /// Handles requests to retrieve detailed user information by identifier.
 /// </summary>
-public sealed class GetUserDetailsQueryHandler : IRequestHandler<GetUserDetailsQuery, UserDetailsResponseDto>
+public sealed class GetUserDetailsQueryHandler(IIdentityService identityService)
+    : IRequestHandler<GetUserDetailsQuery, UserDetailsResponseDto>
 {
-    private readonly IIdentityService _identityService;
-
-    public GetUserDetailsQueryHandler(IIdentityService identityService)
-    {
-        _identityService = identityService;
-    }
-
     public async Task<UserDetailsResponseDto> Handle(
         GetUserDetailsQuery request,
         CancellationToken cancellationToken)
     {
         var (userId, fullName, userName, email, roles) =
-            await _identityService.GetUserDetailsAsync(request.UserId, cancellationToken);
+            await identityService.GetUserDetailsAsync(request.UserId, cancellationToken);
 
         return new UserDetailsResponseDto
         {

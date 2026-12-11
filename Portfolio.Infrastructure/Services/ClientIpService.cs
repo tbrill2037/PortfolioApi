@@ -6,15 +6,10 @@ namespace Portfolio.Infra.Services;
 /// <summary>
 /// Provides access to the current request client IP address.
 /// </summary>
-public sealed class ClientIpService : IClientIpService
+public sealed class ClientIpService(IHttpContextAccessor httpContextAccessor) : IClientIpService
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
-
-    public ClientIpService(IHttpContextAccessor httpContextAccessor) =>
-        _httpContextAccessor = httpContextAccessor;
-
     public string? GetClientIp()
     {
-        return _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+        return httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
     }
 }

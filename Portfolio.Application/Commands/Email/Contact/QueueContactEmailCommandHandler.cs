@@ -12,25 +12,15 @@ namespace Portfolio.Application.Commands.Email.Contact;
 /// Handles Contact Me email requests by mapping the command to the email request model
 /// and delegating processing to the email dispatcher.
 /// </summary>
-public sealed class QueueContactEmailCommandHandler : IRequestHandler<QueueContactEmailCommand>
+public sealed class QueueContactEmailCommandHandler(
+    IEmailDispatcher emailDispatcher,
+    ITurnstileValidator turnstileValidator,
+    IMapper mapper)
+    : IRequestHandler<QueueContactEmailCommand>
 {
-    private readonly IEmailDispatcher _emailDispatcher;
-    private readonly ITurnstileValidator _turnstileValidator;
-    private readonly IMapper _mapper;
-
-    public QueueContactEmailCommandHandler(
-        IEmailDispatcher emailDispatcher, 
-        ITurnstileValidator turnstileValidator,
-        IMapper mapper)
-    {
-        _emailDispatcher = emailDispatcher;
-        _turnstileValidator = turnstileValidator;
-        _mapper = mapper;
-    }
-
     public async Task Handle(QueueContactEmailCommand request, CancellationToken cancellationToken)
     {
-        var isValid = await _turnstileValidator.ValidateAsync(
+        var isValid = await turnstileValidator.ValidateAsync(
             request.TurnstileToken,
             "contact",
             cancellationToken);
@@ -46,8 +36,8 @@ public sealed class QueueContactEmailCommandHandler : IRequestHandler<QueueConta
             );
         }
 
-        var contactEmailRequest = _mapper.Map<ContactEmailRequest>(request);
+        var contactEmailRequest = mapper.Map<ContactEmailRequest>(request);
 
-        await _emailDispatcher.QueueContactEmailAsync(contactEmailRequest, cancellationToken);
+        await emailDispatcher.QueueContactEmailAsync(contactEmailRequest, cancellationToken);
     }
 }

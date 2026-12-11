@@ -6,40 +6,31 @@ using Portfolio.Infra.Data.Configuration;
 
 namespace Portfolio.Infra.Data;
 
-public sealed class PostgresConnectionStringFactory
+public sealed class PostgresConnectionStringFactory(
+    IOptions<DatabaseOptions> options,
+    IConfiguration configuration)
 {
-    private readonly DatabaseOptions _options;
-    private readonly IConfiguration _configuration;
-
-    public PostgresConnectionStringFactory(
-        IOptions<DatabaseOptions> options,
-        IConfiguration configuration)
-    {
-        _options = options.Value;
-        _configuration = configuration;
-    }
-
     public string Create()
     {
-        if (string.IsNullOrWhiteSpace(_options.Server))
+        if (string.IsNullOrWhiteSpace(options.Value.Server))
         {
             throw new InvalidOperationException(
                 "Database server is missing.");
         }
 
-        if (string.IsNullOrWhiteSpace(_options.Database))
+        if (string.IsNullOrWhiteSpace(options.Value.Database))
         {
             throw new InvalidOperationException(
                 "Database name is missing.");
         }
 
-        if (string.IsNullOrWhiteSpace(_options.UserId))
+        if (string.IsNullOrWhiteSpace(options.Value.UserId))
         {
             throw new InvalidOperationException(
                 "Database username is missing.");
         }
 
-        var password = _configuration["Database:Password"];
+        var password = configuration["Database:Password"];
 
         if (string.IsNullOrWhiteSpace(password))
         {
@@ -49,9 +40,9 @@ public sealed class PostgresConnectionStringFactory
 
         var builder = new NpgsqlConnectionStringBuilder
         {
-            Host = _options.Server,
-            Database = _options.Database,
-            Username = _options.UserId,
+            Host = options.Value.Server,
+            Database = options.Value.Database,
+            Username = options.Value.UserId,
             Password = password,
             SslMode = SslMode.Require
         };

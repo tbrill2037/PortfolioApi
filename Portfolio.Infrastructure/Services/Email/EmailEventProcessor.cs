@@ -14,28 +14,14 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Processes email provider lifecycle events and updates email status records.
 /// </summary>
-public sealed class EmailEventProcessor : IEmailEventProcessor
+public sealed class EmailEventProcessor(
+    ApplicationDbContext dbContext,
+    IEmailRepository emailRepository,
+    IEmailEventRepository eventRepository,
+    IEmailSuppressionService suppressionService,
+    ILogger<EmailEventProcessor> logger)
+    : IEmailEventProcessor
 {
-    private readonly ApplicationDbContext _dbContext;
-    private readonly IEmailRepository _emailRepository;
-    private readonly IEmailSuppressionService _suppressionService;
-    private readonly IEmailEventRepository _eventRepository;
-    private readonly ILogger<EmailEventProcessor> _logger;
-
-    public EmailEventProcessor(
-        ApplicationDbContext dbContext,
-        IEmailRepository emailRepository,
-        IEmailSuppressionService suppressionService,
-        IEmailEventRepository eventRepository,
-        ILogger<EmailEventProcessor> logger)
-    {
-        _dbContext = dbContext;
-        _emailRepository = emailRepository;
-        _suppressionService = suppressionService;
-        _eventRepository = eventRepository;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Processes an email provider event and updates the related email lifecycle state.
     /// </summary>
@@ -48,7 +34,7 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
         var providerMessageId = emailEvent.ProviderMessageId;
         var eventType = emailEvent.EventType;
 
-        using var scope = _logger.BeginScope(new Dictionary<string, object?>
+        using var scope = logger.BeginScope(new Dictionary<string, object?>
         {
             [LoggingProperties.Operation] = LoggingOperations.ProcessEmailEvent,
             [LoggingProperties.ProviderMessageId] = providerMessageId,
@@ -60,13 +46,13 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
 
         if (!string.IsNullOrWhiteSpace(transportMessageId))
         {
-            var alreadyProcessed = await _eventRepository.ExistsAsync(
+            var alreadyProcessed = await eventRepository.ExistsAsync(
                 transportMessageId,
                 cancellationToken);
 
             if (alreadyProcessed)
             {
-                _logger.LogInformation(
+                logger.LogInformation(
                     "{EventName} | Transport notification already processed. TransportMessageId={TransportMessageId}",
                     EmailLogEvents.Provider.EventAlreadyProcessed,
                     transportMessageId);
@@ -75,28 +61,28 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
             }
         }
 
-        var strategy = _dbContext.Database.CreateExecutionStrategy();
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
         await strategy.ExecuteAsync(async () =>
         {
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
             try
             {
-                var email = await _emailRepository.GetEventDetailsByProviderMessageIdAsync(
+                var email = await emailRepository.GetEventDetailsByProviderMessageIdAsync(
                     providerMessageId,
                     cancellationToken);
 
                 if (email is null)
                 {
-                    _logger.LogWarning(
+                    logger.LogWarning(
                         "{EventName} | Email record not found. Provider event ignored.",
                         EmailLogEvents.Provider.EventEmailMissing);
 
                     return;
                 }
 
-                using var emailScope = _logger.BeginScope(new Dictionary<string, object?>
+                using var emailScope = logger.BeginScope(new Dictionary<string, object?>
                 {
                     [LoggingProperties.EmailId] = email.Email.Id,
                     [LoggingProperties.CorrelationId] = email.Email.CorrelationId,
@@ -105,13 +91,13 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
                     [LoggingProperties.EmailTemplateType] = email.Email.TemplateType
                 });
 
-                await _eventRepository.AddAsync(
+                await eventRepository.AddAsync(
                     email.Email,
                     emailEvent,
                     eventType,
                     cancellationToken);
 
-                await _suppressionService.ProcessAsync(
+                await suppressionService.ProcessAsync(
                     email.Email.Recipient,
                     emailEvent,
                     cancellationToken);
@@ -122,24 +108,24 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
 
                 if (previousStatus != email.Email.Status)
                 {
-                    _logger.LogInformation(
+                    logger.LogInformation(
                         "{EventName} | Email status updated. Previous={PreviousStatus}, Current={CurrentStatus}",
                         EmailLogEvents.Provider.StatusUpdated,
                         previousStatus,
                         email.Email.Status);
                 }
 
-                await _dbContext.SaveChangesAsync(cancellationToken);
+                await dbContext.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
 
-                _logger.LogInformation(
+                logger.LogInformation(
                     "{EventName} | Provider event processed.",
                     EmailLogEvents.Provider.EventProcessed);
             }
             catch (DbUpdateException ex)
                 when (IsDuplicateTransportMessage(ex))
             {
-                _logger.LogInformation(
+                logger.LogInformation(
                     "{EventName} | Duplicate transport notification ignored. TransportMessageId={TransportMessageId}, EventType={EventType}",
                     EmailLogEvents.Provider.EventAlreadyProcessed,
                     transportMessageId,
@@ -147,7 +133,7 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
             }
             catch (OperationCanceledException ex)
             {
-                _logger.LogWarning(
+                logger.LogWarning(
                     ex,
                     "{EventName} | Provider processing cancelled.",
                     EmailLogEvents.Provider.EventCancelled);
@@ -156,7 +142,7 @@ public sealed class EmailEventProcessor : IEmailEventProcessor
             }
             catch (Exception ex)
             {
-                _logger.LogError(
+                logger.LogError(
                     ex,
                     "{EventName} | Failed processing provider event.",
                     EmailLogEvents.Provider.EventFailed);

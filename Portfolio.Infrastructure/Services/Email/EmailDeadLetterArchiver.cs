@@ -12,25 +12,13 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Archives failed email messages received from the dead letter queue.
 /// </summary>
-public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
+public sealed class EmailDeadLetterArchiver(
+    IEmailDeadLetterRepository deadLetterRepository,
+    IEmailRepository emailRepository,
+    ApplicationDbContext dbContext,
+    ILogger<EmailDeadLetterArchiver> logger)
+    : IEmailDeadLetterArchiver
 {
-    private readonly IEmailDeadLetterRepository _deadLetterRepository;
-    private readonly IEmailRepository _emailRepository;
-    private readonly ApplicationDbContext _dbContext;
-    private readonly ILogger<EmailDeadLetterArchiver> _logger;
-
-    public EmailDeadLetterArchiver(
-        IEmailDeadLetterRepository deadLetterRepository,
-        IEmailRepository emailRepository,
-        ApplicationDbContext dbContext,
-        ILogger<EmailDeadLetterArchiver> logger)
-    {
-        _deadLetterRepository = deadLetterRepository;
-        _emailRepository = emailRepository;
-        _dbContext = dbContext;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Archives a failed email message and updates its related email record.
     /// </summary>
@@ -40,7 +28,7 @@ public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
         Exception? exception,
         CancellationToken cancellationToken)
     {
-        using var scope = _logger.BeginScope(new Dictionary<string, object?>
+        using var scope = logger.BeginScope(new Dictionary<string, object?>
         {
             [LoggingProperties.Operation] = LoggingOperations.ProcessDeadLetter,
             [LoggingProperties.QueueMessageId] = message.QueueMessageId,
@@ -50,17 +38,17 @@ public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
         var failureReason = exception?.Message
             ?? "Message moved to dead letter queue after retries were exhausted.";
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "{EventName} | Archiving DLQ email message.",
             EmailLogEvents.Dlq.Received);
 
-        var strategy = _dbContext.Database.CreateExecutionStrategy();
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
         try
         {
             await strategy.ExecuteAsync(async () =>
             {
-                await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+                await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
                 var entity = new EmailDeadLetterEntity
                 {
@@ -73,11 +61,11 @@ public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
                     CreatedUtc = DateTime.UtcNow
                 };
 
-                await _deadLetterRepository.AddAsync(entity, cancellationToken);
+                await deadLetterRepository.AddAsync(entity, cancellationToken);
 
                 if (email is not null)
                 {
-                    var updated = await _emailRepository.MarkDeadLetteredAsync(
+                    var updated = await emailRepository.MarkDeadLetteredAsync(
                         email.Id,
                         failureReason,
                         cancellationToken);
@@ -87,7 +75,7 @@ public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
                             $"Unable to mark email '{email.Id}' as dead-lettered.");
                 }
 
-                await _dbContext.SaveChangesAsync(cancellationToken);
+                await dbContext.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
             });
         }
@@ -96,12 +84,12 @@ public sealed class EmailDeadLetterArchiver : IEmailDeadLetterArchiver
             && postgresException.SqlState == PostgresErrorCodes.UniqueViolation
             && postgresException.ConstraintName == "IX_EmailDeadLetters_QueueMessageId")
         {
-            _logger.LogInformation("{EventName} | DLQ message was already archived.", EmailLogEvents.Dlq.AlreadyDeadLettered);
+            logger.LogInformation("{EventName} | DLQ message was already archived.", EmailLogEvents.Dlq.AlreadyDeadLettered);
 
             return;
         }
 
-        _logger.LogWarning(
+        logger.LogWarning(
             "{EventName} | DLQ message archived. QueueMessageId={QueueMessageId}",
             EmailLogEvents.Dlq.DlqArchived,
             message.QueueMessageId);

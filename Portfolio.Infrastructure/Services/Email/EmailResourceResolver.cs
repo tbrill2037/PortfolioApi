@@ -7,14 +7,10 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Resolves email resources by selecting the registered provider for each resource type.
 /// </summary>
-public sealed class EmailResourceResolver : IEmailResourceResolver
+public sealed class EmailResourceResolver(IEnumerable<IEmailResourceProvider> providers) : IEmailResourceResolver
 {
-    private readonly Dictionary<EmailResourceType, IEmailResourceProvider> _providers;
-
-    public EmailResourceResolver(IEnumerable<IEmailResourceProvider> providers)
-    {
-        _providers = providers.ToDictionary(x => x.ResourceType);
-    }
+    private readonly Dictionary<EmailResourceType, IEmailResourceProvider> _providers =
+        providers.ToDictionary(x => x.ResourceType);
 
     /// <summary>
     /// Resolves an email resource using the provider registered for its resource type.
