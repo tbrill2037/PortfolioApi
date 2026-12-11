@@ -47,7 +47,7 @@ public sealed class TurnstileValidator : ITurnstileValidator
             && _options.AllowedHostnames.Contains(result.Hostname, StringComparer.OrdinalIgnoreCase);
     }
 
-    private sealed class TurnstileResponse
+    private sealed record TurnstileResponse
     {
         [JsonPropertyName("success")]
         public bool Success { get; init; }

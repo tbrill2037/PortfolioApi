@@ -7,14 +7,14 @@ namespace Portfolio.Application.Queries.Role;
 /// <summary>
 /// Represents a request to retrieve all roles.
 /// </summary>
-public sealed class GetRoleQuery : IRequest<IList<RoleResponseDTO>>
+public sealed class GetRoleQuery : IRequest<IList<RoleResponseDto>>
 {
 }
 
 /// <summary>
 /// Handles requests to retrieve all roles.
 /// </summary>
-public sealed class GetRoleQueryHandler : IRequestHandler<GetRoleQuery, IList<RoleResponseDTO>>
+public sealed class GetRoleQueryHandler : IRequestHandler<GetRoleQuery, IList<RoleResponseDto>>
 {
     private readonly IIdentityService _identityService;
 
@@ -23,14 +23,14 @@ public sealed class GetRoleQueryHandler : IRequestHandler<GetRoleQuery, IList<Ro
         _identityService = identityService;
     }
 
-    public async Task<IList<RoleResponseDTO>> Handle(
+    public async Task<IList<RoleResponseDto>> Handle(
         GetRoleQuery request,
         CancellationToken cancellationToken)
     {
         var roles = await _identityService.GetRolesAsync();
 
         return roles
-            .Select(role => new RoleResponseDTO
+            .Select(role => new RoleResponseDto
             {
                 Id = role.id,
                 RoleName = role.roleName

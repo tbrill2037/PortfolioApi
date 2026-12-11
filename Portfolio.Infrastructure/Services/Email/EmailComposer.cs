@@ -94,11 +94,9 @@ public sealed class EmailComposer : IEmailComposer
                 footer,
                 cancellationToken);
 
-            return new EmailContent
-            {
-                HtmlBody = html,
-                TextBody = GeneratePlainText(html)
-            };
+            return new EmailContent(
+                HtmlBody: html,
+                TextBody: GeneratePlainText(html));
         }
         catch (InvalidOperationException ex)
         {

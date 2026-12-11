@@ -35,8 +35,8 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("GetAll")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<List<UserResponseDTO>>))]
-    public async Task<ActionResult<List<UserResponseDTO>>> GetAllUserAsync()
+    [ProducesDefaultResponseType(typeof(ApiResponse<List<UserResponseDto>>))]
+    public async Task<ActionResult<List<UserResponseDto>>> GetAllUserAsync()
     {
         var userList = await _mediator.Send(new GetUserQuery());
 
@@ -53,8 +53,8 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("GetUserDetails/{userId}")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDTO>))]
-    public async Task<ActionResult<UserDetailsResponseDTO>> GetUserDetails(string userId)
+    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDto>))]
+    public async Task<ActionResult<UserDetailsResponseDto>> GetUserDetails(string userId)
     {
         var userDetails = await _mediator.Send(new GetUserDetailsQuery { UserId = userId });
 
@@ -62,8 +62,8 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("GetUserDetailsByUserName/{userName}")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDTO>))]
-    public async Task<ActionResult<UserDetailsResponseDTO>> GetUserDetailsByUserName(string userName)
+    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDto>))]
+    public async Task<ActionResult<UserDetailsResponseDto>> GetUserDetailsByUserName(string userName)
     {
         var userDetails = await _mediator.Send(new GetUserDetailsByUserNameQuery { UserName = userName });
 
@@ -89,8 +89,8 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("GetAllUserDetails")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDTO>))]
-    public async Task<ActionResult<ApiResponse<UserDetailsResponseDTO>>> GetAllUserDetails()
+    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDto>))]
+    public async Task<ActionResult<ApiResponse<UserDetailsResponseDto>>> GetAllUserDetails()
     {
         var userDetailsList = await _mediator.Send(new GetAllUsersDetailsQuery());
 

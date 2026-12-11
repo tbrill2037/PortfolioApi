@@ -1,6 +1,9 @@
 ﻿namespace Portfolio.Application.Common.Models.Email;
 
-public sealed class EmailCampaignNewsletterContent
+/// <summary>
+/// Represents the newsletter content used when rendering an email campaign.
+/// </summary>
+public sealed record EmailCampaignNewsletterContent
 {
     public required string Title { get; init; }
 

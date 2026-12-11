@@ -2,4 +2,9 @@
 
 namespace Portfolio.Application.Common.Models.Email;
 
-public sealed record EmailMessageEventDetails(EmailMessageEntity Email, Guid? CampaignRecipientId);
+/// <summary>
+/// Represents email message details associated with a provider event.
+/// </summary>
+public sealed record EmailMessageEventDetails(
+    EmailMessageEntity Email,
+    Guid? CampaignRecipientId);

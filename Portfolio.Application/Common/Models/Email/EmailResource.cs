@@ -5,7 +5,7 @@ namespace Portfolio.Application.Common.Models.Email;
 /// <summary>
 /// Represents an email resource used during message composition or delivery.
 /// </summary>
-public sealed class EmailResource
+public sealed record EmailResource
 {
     public required string FileName { get; init; }
 

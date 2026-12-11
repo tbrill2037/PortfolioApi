@@ -9,7 +9,7 @@ namespace Portfolio.Application.Commands.Auth;
 /// Handles authentication requests by validating user credentials,
 /// retrieving user information, and issuing a JWT.
 /// </summary>
-public sealed class AuthCommandHandler : IRequestHandler<AuthCommand, AuthResponseDTO>
+public sealed class AuthCommandHandler : IRequestHandler<AuthCommand, AuthResponseDto>
 {
     private readonly IIdentityService _identityService;
     private readonly ITokenGenerator _tokenGenerator;
@@ -22,7 +22,7 @@ public sealed class AuthCommandHandler : IRequestHandler<AuthCommand, AuthRespon
         _tokenGenerator = tokenGenerator;
     }
 
-    public async Task<AuthResponseDTO> Handle(
+    public async Task<AuthResponseDto> Handle(
         AuthCommand request,
         CancellationToken cancellationToken)
     {
@@ -45,7 +45,7 @@ public sealed class AuthCommandHandler : IRequestHandler<AuthCommand, AuthRespon
         // Generate the user's JWT.
         var token = _tokenGenerator.GenerateJWTToken((userId, userName, roles));
 
-        return new AuthResponseDTO
+        return new AuthResponseDto
         {
             UserId = userId,
             Name = userName,

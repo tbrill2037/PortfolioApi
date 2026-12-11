@@ -5,7 +5,7 @@ namespace Portfolio.Application.Common.Models.Email;
 /// <summary>
 /// Represents a normalized email provider event.
 /// </summary>
-public sealed class EmailEvent
+public sealed record EmailEvent
 {
     public required string ProviderMessageId { get; init; }
 
@@ -21,5 +21,5 @@ public sealed class EmailEvent
 
     public required string RawPayload { get; init; }
 
-    public DateTime ReceivedUtc { get; init; }
+    public required DateTime ReceivedUtc { get; init; }
 }

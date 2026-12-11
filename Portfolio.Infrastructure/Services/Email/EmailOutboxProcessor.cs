@@ -161,12 +161,10 @@ public sealed class EmailOutboxProcessor : IEmailOutboxProcessor
             }
         }
 
-        return new EmailOutboxProcessResultModel
-        {
-            Retrieved = total,
-            Succeeded = succeeded,
-            Failed = failed,
-        };
+        return new EmailOutboxProcessResultModel(
+            Retrieved: total,
+            Succeeded: succeeded,
+            Failed: failed);
     }
 
 /// <summary>

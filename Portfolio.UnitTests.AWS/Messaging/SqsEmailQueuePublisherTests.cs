@@ -36,16 +36,12 @@ public sealed class SqsEmailQueuePublisherTests
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -122,16 +118,12 @@ public sealed class SqsEmailQueuePublisherTests
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -187,16 +179,12 @@ public sealed class SqsEmailQueuePublisherTests
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -253,16 +241,12 @@ public sealed class SqsEmailQueuePublisherTests
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",

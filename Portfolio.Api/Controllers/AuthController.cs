@@ -21,12 +21,12 @@ public class AuthController : ControllerBase
 
     [HttpPost("Login")]
     [Consumes("application/json")]
-    [ProducesResponseType(typeof(AuthResponseDTO), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
-    public async Task<ActionResult<AuthResponseDTO>> Login([FromBody] AuthCommand command)
+    public async Task<ActionResult<AuthResponseDto>> Login([FromBody] AuthCommand command)
     {
         var result = await _mediator.Send(command);
 

@@ -25,16 +25,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -89,16 +85,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -160,16 +152,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -222,16 +210,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",

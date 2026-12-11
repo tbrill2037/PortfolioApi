@@ -46,7 +46,7 @@ public sealed class QueueContactEmailCommandHandler : IRequestHandler<QueueConta
             );
         }
 
-        var contactEmailRequest = _mapper.Map<ContactEmailRequestDTO>(request);
+        var contactEmailRequest = _mapper.Map<ContactEmailRequest>(request);
 
         await _emailDispatcher.QueueContactEmailAsync(contactEmailRequest, cancellationToken);
     }

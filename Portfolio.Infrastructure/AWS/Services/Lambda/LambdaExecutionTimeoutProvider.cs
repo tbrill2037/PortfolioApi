@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 using Portfolio.Application.Common.Interfaces.Execution;
-using Portfolio.Application.Common.Models.Execution;
+using Portfolio.Application.Common.Execution;
 using Portfolio.Infra.Configuration;
 using Portfolio.Infra.AWS.Configuration;
 

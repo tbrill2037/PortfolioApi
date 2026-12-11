@@ -1,4 +1,4 @@
-﻿using Portfolio.Application.Common.Models.Execution;
+﻿using Portfolio.Application.Common.Execution;
 
 namespace Portfolio.Application.Common.Interfaces.Execution;
 

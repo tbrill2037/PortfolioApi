@@ -36,8 +36,8 @@ public class RoleController : ControllerBase
     }
 
     [HttpGet("GetAll")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<IList<RoleResponseDTO>>))]
-    public async Task<ActionResult<ApiResponse<IList<RoleResponseDTO>>>> GetRoleAsync()
+    [ProducesDefaultResponseType(typeof(ApiResponse<IList<RoleResponseDto>>))]
+    public async Task<ActionResult<ApiResponse<IList<RoleResponseDto>>>> GetRoleAsync()
     {
         var roleList = await _mediator.Send(new GetRoleQuery());
 
@@ -45,7 +45,7 @@ public class RoleController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<RoleResponseDTO>))]
+    [ProducesDefaultResponseType(typeof(ApiResponse<RoleResponseDto>))]
     public async Task<IActionResult> GetRoleByIdAsync(string id)
     {
         var role = await _mediator.Send(new GetRoleByIdQuery { RoleId = id });

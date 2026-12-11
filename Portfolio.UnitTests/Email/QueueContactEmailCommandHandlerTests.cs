@@ -56,12 +56,12 @@ public sealed class QueueContactEmailCommandHandlerTests
 
         _emailDispatcher.Verify(
             x => x.QueueContactEmailAsync(
-                It.IsAny<ContactEmailRequestDTO>(),
+                It.IsAny<ContactEmailRequest>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
 
         _mapper.Verify(
-            x => x.Map<ContactEmailRequestDTO>(It.IsAny<QueueContactEmailCommand>()),
+            x => x.Map<ContactEmailRequest>(It.IsAny<QueueContactEmailCommand>()),
             Times.Never);
     }
 
@@ -99,7 +99,7 @@ public sealed class QueueContactEmailCommandHandlerTests
 
         _emailDispatcher.Verify(
             x => x.QueueContactEmailAsync(
-                It.IsAny<ContactEmailRequestDTO>(),
+                It.IsAny<ContactEmailRequest>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
     }

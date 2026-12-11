@@ -52,16 +52,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -129,16 +125,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -206,16 +198,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -265,16 +253,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -294,11 +278,9 @@ public sealed class EmailProcessorTests
 
         composer
             .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ReturnsAsync(new EmailContent
-            {
-                HtmlBody = "<h1>Hello</h1>",
-                TextBody = "Hello"
-            });
+            .ReturnsAsync(new EmailContent(
+                HtmlBody: "<h1>Hello</h1>",
+                TextBody: "Hello"));
 
         sender
             .Setup(x => x.SendAsync(
@@ -387,16 +369,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = templatePath,
@@ -496,16 +474,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = templatePath,
@@ -602,27 +576,21 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
             Resources = []
         };
 
-        var content = new EmailContent
-        {
-            HtmlBody = "<h1>Hello</h1>",
-            TextBody = "Hello"
-        };
+        var content = new EmailContent(
+            HtmlBody: "<h1>Hello</h1>",
+            TextBody: "Hello");
 
         var exception = new HttpRequestException("Provider unavailable.");
 
@@ -718,27 +686,21 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
             Resources = []
         };
 
-        var content = new EmailContent
-        {
-            HtmlBody = "<h1>Hello</h1>",
-            TextBody = "Hello"
-        };
+        var content = new EmailContent(
+            HtmlBody: "<h1>Hello</h1>",
+            TextBody: "Hello");
 
         var exception = new InvalidOperationException("Unexpected processing failure.");
 
@@ -828,27 +790,21 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
             Resources = []
         };
 
-        var content = new EmailContent
-        {
-            HtmlBody = "<h1>Hello</h1>",
-            TextBody = "Hello"
-        };
+        var content = new EmailContent(
+            HtmlBody: "<h1>Hello</h1>",
+            TextBody: "Hello");
 
         const string expectedError = "Lost processing lock while marking email sent.";
 
@@ -946,16 +902,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = templatePath,
@@ -1054,27 +1006,21 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
             Resources = []
         };
 
-        var content = new EmailContent
-        {
-            HtmlBody = "<h1>Hello</h1>",
-            TextBody = "Hello"
-        };
+        var content = new EmailContent(
+            HtmlBody: "<h1>Hello</h1>",
+            TextBody: "Hello");
 
         var exception = new HttpRequestException("Provider unavailable.");
 
@@ -1169,16 +1115,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -1256,16 +1198,12 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",

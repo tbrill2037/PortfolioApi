@@ -230,16 +230,12 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         {
             Id = id,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "test@example.com",
-                DisplayName = "Test User"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "test@example.com",
+                DisplayName: "Test User"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio"),
             Subject = subject,
             TemplateType = templateType,
             TemplatePath = templatePath,

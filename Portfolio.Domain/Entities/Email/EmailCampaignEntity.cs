@@ -28,6 +28,4 @@ public sealed class EmailCampaignEntity : AuditableEntity
     public ICollection<EmailMessageEntity> EmailMessages { get; set; } = [];
 
     public ICollection<EmailCampaignRecipientEntity> Recipients { get; set; } = [];
-
-    
 }

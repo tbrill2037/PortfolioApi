@@ -38,7 +38,7 @@ public sealed class EmailDispatcher : IEmailDispatcher
     /// <summary>
     /// Creates and queues a contact request email.
     /// </summary>
-    public async Task QueueContactEmailAsync(ContactEmailRequestDTO request, CancellationToken cancellationToken)
+    public async Task QueueContactEmailAsync(ContactEmailRequest request, CancellationToken cancellationToken)
     {
         var clientIp = _clientIpService.GetClientIp();
 
@@ -47,7 +47,7 @@ public sealed class EmailDispatcher : IEmailDispatcher
             {
                 EmailAddress = request.Email,
                 IpAddress = clientIp,
-                EmailType = EmailType.Contact,
+                EmailType = EmailType.Contact
             },
             cancellationToken);
 
@@ -55,28 +55,22 @@ public sealed class EmailDispatcher : IEmailDispatcher
         {
             CorrelationId = _idGenerator.CreateCorrelationId(),
 
-            RecipientEmail = new EmailAddress
-            {
-                Address = _options.FromEmail,
-                DisplayName = _options.FromName
-            },
+            RecipientEmail = new EmailAddress(
+                Address: _options.FromEmail,
+                DisplayName: _options.FromName),
 
-            SenderEmail = new EmailAddress
-            {
-                Address = request.Email,
-                DisplayName = request.Name
-            },
+            SenderEmail = new EmailAddress(
+                Address: request.Email,
+                DisplayName: request.Name),
 
             Subject = EmailTemplateSubjects.Contact,
             TemplateType = EmailType.Contact,
             TemplatePath = EmailTemplatePaths.Contact,
 
-            TemplateModel = new ContactEmailModel
-            {
-                Name = request.Name,
-                Email = request.Email,
-                Message = request.Message
-            },
+            TemplateModel = new ContactEmailModel(
+                Name: request.Name,
+                Email: request.Email,
+                Message: request.Message),
 
             Resources =
             [
@@ -110,17 +104,13 @@ public sealed class EmailDispatcher : IEmailDispatcher
 
             CorrelationId = _idGenerator.CreateCorrelationId(),
 
-            RecipientEmail = new EmailAddress
-            {
-                Address = recipient.EmailAddress,
-                DisplayName = recipient.RecipientName
-            },
+            RecipientEmail = new EmailAddress(
+                Address: recipient.EmailAddress,
+                DisplayName: recipient.RecipientName),
 
-            SenderEmail = new EmailAddress
-            {
-                Address = _options.FromEmail,
-                DisplayName = _options.FromName
-            },
+            SenderEmail = new EmailAddress(
+                Address: _options.FromEmail,
+                DisplayName: _options.FromName),
 
             Subject = newsletterModel.Title,
             TemplateType = template.EmailType,

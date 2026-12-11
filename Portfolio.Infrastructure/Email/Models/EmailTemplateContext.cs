@@ -6,20 +6,11 @@ namespace Portfolio.Infra.Email.Models;
 /// <summary>
 /// Represents the model passed to Scriban when rendering an email template.
 /// </summary>
-public sealed class EmailTemplateContext
+public sealed record EmailTemplateContext
 {
-    /// <summary>
-    /// Represents email metadata and delivery information.
-    /// </summary>
     public required EmailMessage Message { get; init; }
 
-    /// <summary>
-    /// Represents the strongly typed template-specific email model.
-    /// </summary>
     public required IEmailTemplateModel TemplateModel { get; init; }
 
-    /// <summary>
-    /// Represents shared email branding configuration.
-    /// </summary>
     public required EmailBrandingOptions Branding { get; init; }
 }
