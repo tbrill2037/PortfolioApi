@@ -19,6 +19,7 @@ if (!builder.Environment.IsDevelopment())
 builder.Services.ConfigureForwardedHeaders();
 builder.Services.AddApiControllers();
 builder.Services.AddHealthChecks();
+builder.Services.AddApiProblemDetails();
 
 builder.Services.AddOpenAPIServices(builder.Configuration, builder.Environment);
 
@@ -40,6 +41,8 @@ var app = builder.Build();
 
 // Centralized exception handling.
 app.UseMiddleware<ApiExceptionMiddleware>();
+
+app.UseStatusCodePages();
 
 app.UseForwardedHeaders();
 app.UseHttpsRedirection();

@@ -15,12 +15,9 @@ namespace Portfolio.Api.Controllers;
 /// <summary>
 /// Handles role management operations.
 /// </summary>
-[ApiExplorerSettings(IgnoreApi = true)]
 [Route("[controller]")]
-[ApiController]
-[Authorize(
-    AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme,
-    Roles = "Admin,Management")]
+[NonController]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin,Management")]
 [EnableRateLimiting("ManagementPolicy")]
 public class RoleController : ControllerBase
 {

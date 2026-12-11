@@ -33,13 +33,13 @@ public sealed class AuthCommandHandler : IRequestHandler<AuthCommand, AuthRespon
 
         if (!isAuthenticated)
         {
-            throw new BadRequestException("Invalid username or password");
+            throw new UnauthorizedAccessException("Invalid username or password.");
         }
 
         // Retrieve the authenticated user's information.
         var userId = await _identityService.GetUserIdAsync(request.UserName, cancellationToken);
 
-        var (_, fullName, userName, email, roles) =
+        var (_, _, userName, _, roles) =
             await _identityService.GetUserDetailsAsync(userId, cancellationToken);
 
         // Generate the user's JWT.

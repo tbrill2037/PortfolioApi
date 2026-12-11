@@ -2,14 +2,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Portfolio.Application.Commands.Email.Contact;
-using Portfolio.Application.Common.Responses;
 
 namespace Portfolio.Api.Controllers;
 
+/// <summary>
+/// Handles email requests.
+/// </summary>
 [Route("email")]
 [ApiController]
 [EnableRateLimiting("EmailRequestPolicy")]
-[Produces("application/json")]
 public sealed class EmailController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -19,40 +20,16 @@ public sealed class EmailController : ControllerBase
         _mediator = mediator;
     }
 
-    /// <summary>
-    /// Queues a portfolio contact message for delivery.
-    /// </summary>
-    /// <remarks>
-    /// Validates the submitted name, email address, and message,
-    /// then persists the request for asynchronous email processing.
-    /// </remarks>
-    /// <param name="command">
-    /// The contact message submitted by a portfolio visitor.
-    /// </param>
-    /// <returns>
-    /// A response indicating that the message was successfully queued.
-    /// </returns>
     [HttpPost("contact")]
     [Consumes("application/json")]
-    [ProducesResponseType(
-        typeof(ApiResponse),
-        StatusCodes.Status200OK)]
-    [ProducesResponseType(
-        typeof(ApiResponse),
-        StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(
-        typeof(ApiResponse),
-        StatusCodes.Status429TooManyRequests)]
-    [ProducesResponseType(
-        typeof(ApiResponse),
-        StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<ApiResponse>> QueueContactEmail([FromBody] QueueContactEmailCommand command)
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
+    public async Task<ActionResult> QueueContactEmail([FromBody] QueueContactEmailCommand command)
     {
         await _mediator.Send(command);
 
-        return Ok(
-            ApiResponseFactory.Success(
-                "Email was queued successfully.",
-                HttpContext.TraceIdentifier));
+        return Accepted();
     }
 }

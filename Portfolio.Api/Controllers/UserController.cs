@@ -15,9 +15,8 @@ namespace Portfolio.Api.Controllers;
 /// <summary>
 /// Handles user management operations.
 /// </summary>
-[ApiExplorerSettings(IgnoreApi = true)]
 [Route("[controller]")]
-[ApiController]
+[NonController]
 [EnableRateLimiting("ManagementPolicy")]
 public class UserController : ControllerBase
 {
