@@ -8,21 +8,8 @@ namespace Portfolio.Application.Common.Interfaces.Email;
 /// </summary>
 public interface IEmailDispatcher
 {
-    /// <summary>
-    /// Queues a Contact Me email for asynchronous processing.
-    /// </summary>
-    /// <param name="request">The Contact Me email request.</param>
-    /// <param name="cancellationToken">A token used to cancel the operation.</param>
     Task QueueContactEmailAsync(ContactEmailRequest request, CancellationToken cancellationToken);
 
-    /// <summary>
-    /// Queues a marketing campaign email for asynchronous processing.
-    /// </summary>
-    /// <param name="campaign">The email campaign.</param>
-    /// <param name="recipient">The campaign recipient.</param>
-    /// <param name="templateModel">The resolved email template model.</param>
-    /// <param name="template">The campaign email template definition.</param>
-    /// <param name="cancellationToken">A token used to cancel the operation.</param>
     Task QueueMarketingEmailAsync(
         EmailCampaignEntity campaign,
         EmailCampaignRecipientEntity recipient,

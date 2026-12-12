@@ -116,7 +116,7 @@ public static class DependencyInjection
                     Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri) &&
                     (uri.Scheme == Uri.UriSchemeHttp ||
                      uri.Scheme == Uri.UriSchemeHttps),
-                "ProblemDetails:BaseUrl must be a valid absolute HTTP or HTTPS URL.")
+                    "ProblemDetails:BaseUrl must be a valid absolute HTTP or HTTPS URL.")
             .ValidateOnStart();
 
         services.AddProblemDetails(options =>
@@ -161,67 +161,52 @@ public static class DependencyInjection
                     });
             };
 
-            options.AddPolicy(
-                "EmailRequestPolicy",
-                httpContext =>
-                {
-                    var key =
-                        httpContext.Connection.RemoteIpAddress?.ToString()
-                        ?? "anonymous";
+            options.AddPolicy("EmailRequestPolicy", httpContext =>
+            {
+                var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
-                    return RateLimitPartition.GetFixedWindowLimiter(
-                        key,
-                        _ =>
-                            new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = 3,
-                                Window = TimeSpan.FromMinutes(5),
-                                QueueLimit = 0,
-                                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                            });
-                });
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    key,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 3,
+                        Window = TimeSpan.FromMinutes(5),
+                        QueueLimit = 0,
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+                    });
+            });
 
 
-            options.AddPolicy(
-                "AuthPolicy",
-                httpContext =>
-                {
-                    var key =
-                        httpContext.Connection.RemoteIpAddress?.ToString()
-                        ?? "anonymous";
+            options.AddPolicy("AuthPolicy", httpContext =>
+            {
+                var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
-                    return RateLimitPartition.GetFixedWindowLimiter(
-                        key,
-                        _ =>
-                            new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = 5,
-                                Window = TimeSpan.FromMinutes(1),
-                                QueueLimit = 0,
-                                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                            });
-                });
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    key,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 5,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+                    });
+            });
 
 
-            options.AddPolicy(
-                "ManagementPolicy",
-                httpContext =>
-                {
-                    var key =
-                        httpContext.Connection.RemoteIpAddress?.ToString()
-                        ?? "anonymous";
+            options.AddPolicy("ManagementPolicy", httpContext =>
+            {
+                var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
-                    return RateLimitPartition.GetFixedWindowLimiter(
-                        key,
-                        _ =>
-                            new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = 30,
-                                Window = TimeSpan.FromMinutes(1),
-                                QueueLimit = 5,
-                                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                            });
-                });
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    key,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 30,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 5,
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+                    });
+            });
         });
 
         return services;

@@ -23,8 +23,7 @@ public sealed class EmailMarketingEligibilityService(
         if (preference is null || !preference.MarketingOptIn)
             return false;
 
-        var categoryPreference =
-            await consentRepository.GetCategoryPreferenceAsync(
+        var categoryPreference = await consentRepository.GetCategoryPreferenceAsync(
                 userId,
                 category,
                 cancellationToken);
@@ -60,9 +59,6 @@ public sealed class EmailMarketingEligibilityService(
         EmailMarketingCategory category,
         CancellationToken cancellationToken)
     {
-        return eligibilityRepository.GetEligibleRecipientIdsAsync(
-            campaignId,
-            category,
-            cancellationToken);
+        return eligibilityRepository.GetEligibleRecipientIdsAsync(campaignId, category, cancellationToken);
     }
 }

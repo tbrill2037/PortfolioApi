@@ -1,5 +1,4 @@
-﻿
-using Portfolio.Domain.Enums.Email;
+﻿using Portfolio.Domain.Enums.Email;
 
 namespace Portfolio.Application.Common.Interfaces.Email;
 
@@ -8,8 +7,5 @@ namespace Portfolio.Application.Common.Interfaces.Email;
 /// </summary>
 public interface IEmailTemplateModelResolver
 {
-    /// <summary>
-    /// Resolves the model type for the specified email type and template path.
-    /// </summary>
     Type Resolve(EmailType emailType, string templatePath);
 }

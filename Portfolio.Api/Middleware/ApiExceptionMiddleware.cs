@@ -48,10 +48,7 @@ public sealed class ApiExceptionMiddleware(
         var title = "An unexpected error occurred.";
         string? detail = null;
 
-        logger.LogError(
-            exception,
-            "Unhandled API exception. TraceId={TraceId}",
-            traceId);
+        logger.LogError(exception, "Unhandled API exception. TraceId={TraceId}", traceId);
 
         switch (exception)
         {

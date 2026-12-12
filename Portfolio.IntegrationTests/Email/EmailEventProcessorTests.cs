@@ -12,8 +12,7 @@ using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task ProcessAsync_ShouldPersistEventAndUpdateEmailStatus()

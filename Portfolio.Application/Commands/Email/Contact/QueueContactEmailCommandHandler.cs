@@ -29,9 +29,7 @@ public sealed class QueueContactEmailCommandHandler(
         {
             throw new ValidationException(
                 [
-                    new ValidationFailure(
-                        nameof(request.TurnstileToken),
-                        "Invalid turnstile token.")
+                    new ValidationFailure(nameof(request.TurnstileToken), "Invalid turnstile token.")
                 ]    
             );
         }

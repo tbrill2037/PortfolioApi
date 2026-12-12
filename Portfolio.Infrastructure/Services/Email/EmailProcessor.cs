@@ -23,9 +23,6 @@ public sealed class EmailProcessor(
 {
     private static readonly TimeSpan ProcessingLockDuration = TimeSpan.FromMinutes(5);
 
-    /// <summary>
-    /// Processes an email message and updates its delivery status.
-    /// </summary>
     public async Task<EmailProcessResultModel> ProcessAsync(
         EmailMessage email,
         CancellationToken cancellationToken)
@@ -93,14 +90,11 @@ public sealed class EmailProcessor(
             ProcessingLockDuration.TotalSeconds);
 
         var lockToken = lockResult.Token
-            ?? throw new InvalidOperationException(
-                "Processing lock acquired without token.");
+            ?? throw new InvalidOperationException("Processing lock acquired without token.");
 
         try
         {
-            var content = await composer.ComposeAsync(
-                email,
-                cancellationToken);
+            var content = await composer.ComposeAsync(email, cancellationToken);
 
             await quotaService.CheckAsync(cancellationToken);
             await rateLimiter.WaitAsync(cancellationToken);
@@ -120,8 +114,7 @@ public sealed class EmailProcessor(
 
             if (!sent)
             {
-                throw new InvalidOperationException(
-                    "Lost processing lock while marking email sent.");
+                throw new InvalidOperationException("Lost processing lock while marking email sent.");
             }
 
             logger.LogInformation(

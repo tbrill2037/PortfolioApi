@@ -55,15 +55,18 @@ public sealed class EmailQueue(
                 {
                     if (existingEmail.CampaignId != message.CampaignId)
                     {
-                        throw new InvalidOperationException($"Email {message.Id} already exists but belongs to a different campaign.");
+                        throw new InvalidOperationException(
+                            $"Email {message.Id} already exists but belongs to a different campaign.");
                     }
 
                     if (message.CampaignRecipientId.HasValue && campaignRecipient?.EmailMessageId != message.Id)
                     {
-                        throw new InvalidOperationException($"Email {message.Id} already exists but is not associated with campaign recipient {message.CampaignRecipientId}.");
+                        throw new InvalidOperationException(
+                            $"Email {message.Id} already exists but is not associated with campaign recipient {message.CampaignRecipientId}.");
                     }
 
-                    logger.LogInformation("{EventName} | Email already exists. Skipping duplicate enqueue.", EmailLogEvents.Queue.EmailPersisted);
+                    logger.LogInformation(
+                        "{EventName} | Email already exists. Skipping duplicate enqueue.", EmailLogEvents.Queue.EmailPersisted);
 
                     await transaction.CommitAsync(cancellationToken);
 
@@ -143,34 +146,43 @@ public sealed class EmailQueue(
         }
     }
 
-    private async Task<EmailCampaignRecipientEntity?> GetCampaignRecipientAsync(EmailMessage message, CancellationToken cancellationToken)
+    private async Task<EmailCampaignRecipientEntity?> GetCampaignRecipientAsync(
+        EmailMessage message,
+        CancellationToken cancellationToken)
     {
         if (message.CampaignRecipientId is null)
             return null;
 
-        var recipient = await dbContext.EmailCampaignRecipients.SingleOrDefaultAsync(x => x.Id == message.CampaignRecipientId.Value, cancellationToken);
+        var recipient = await dbContext.EmailCampaignRecipients.SingleOrDefaultAsync(
+            x => x.Id == message.CampaignRecipientId.Value,
+            cancellationToken);
 
         switch (recipient)
         {
             case null:
-                throw new InvalidOperationException($"Campaign recipient {message.CampaignRecipientId} was not found.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {message.CampaignRecipientId} was not found.");
 
             case { CampaignId: var campaignId } when campaignId != message.CampaignId:
-                throw new InvalidOperationException($"Campaign recipient {recipient.Id} does not belong to campaign {message.CampaignId}.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {recipient.Id} does not belong to campaign {message.CampaignId}.");
 
             case { EmailMessageId: var emailId }
                 when emailId.HasValue && emailId != message.Id:
-                throw new InvalidOperationException($"Campaign recipient {recipient.Id} is already associated with another email.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {recipient.Id} is already associated with another email.");
 
             case { Status: EmailCampaignRecipientStatus.Pending }:
                 break;
 
             case { Status: EmailCampaignRecipientStatus.Queued, EmailMessageId: var emailId }
                 when emailId == message.Id:
+
                 break;
 
             default:
-                throw new InvalidOperationException($"Campaign recipient {recipient.Id} cannot be queued from status {recipient.Status}.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {recipient.Id} cannot be queued from status {recipient.Status}.");
         }
 
         return recipient;

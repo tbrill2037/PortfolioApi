@@ -10,8 +10,7 @@ using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task GetPreferenceAsync_ShouldReturnExistingPreference()
@@ -35,9 +34,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture)
         await repository.SaveChangesAsync(cancellationToken);
 
         // Act
-        var result = await repository.GetPreferenceAsync(
-            user.Id,
-            cancellationToken);
+        var result = await repository.GetPreferenceAsync(user.Id, cancellationToken);
 
         // Assert
         result.Should().NotBeNull();
@@ -71,9 +68,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture)
 
         await repository.AddPreferenceAsync(preference, cancellationToken);
 
-        await repository.AddCategoryPreferenceAsync(
-            categoryPreference,
-            cancellationToken);
+        await repository.AddCategoryPreferenceAsync(categoryPreference, cancellationToken);
 
         await repository.SaveChangesAsync(cancellationToken);
 
@@ -212,13 +207,9 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture)
 
         await repository.AddPreferenceAsync(preference, cancellationToken);
 
-        await repository.AddCategoryPreferenceAsync(
-            productUpdates,
-            cancellationToken);
+        await repository.AddCategoryPreferenceAsync(productUpdates, cancellationToken);
 
-        await repository.AddCategoryPreferenceAsync(
-            promotions,
-            cancellationToken);
+        await repository.AddCategoryPreferenceAsync(promotions, cancellationToken);
 
         await repository.SaveChangesAsync(cancellationToken);
 

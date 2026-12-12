@@ -7,7 +7,7 @@ using Portfolio.Application.Commands.User.Update.AssignUsersRole;
 using Portfolio.Application.Commands.User.Update.EditUserProfile;
 using Portfolio.Application.Commands.User.Update.UpdateUserRoles;
 using Portfolio.Application.Common.Responses;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 using Portfolio.Application.Queries.User;
 
 namespace Portfolio.Api.Controllers;

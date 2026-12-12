@@ -3,7 +3,4 @@
 /// <summary>
 /// Represents the data required to submit a contact email request.
 /// </summary>
-public sealed record ContactEmailRequest(
-    string Email,
-    string Name,
-    string Message);
+public sealed record ContactEmailRequest(string Email, string Name, string Message);

@@ -15,9 +15,7 @@ public sealed class EmailCampaignAudienceService(
     IEmailMarketingEligibilityService eligibilityService)
     : IEmailCampaignAudienceService
 {
-    public async Task<int> BuildAudienceAsync(
-        Guid campaignId,
-        CancellationToken cancellationToken)
+    public async Task<int> BuildAudienceAsync(Guid campaignId, CancellationToken cancellationToken)
     {
         var campaign = await dbContext.EmailCampaigns
             .FirstOrDefaultAsync(
@@ -25,19 +23,16 @@ public sealed class EmailCampaignAudienceService(
                 cancellationToken);
 
         if (campaign is null)
-            throw new KeyNotFoundException(
-                $"Email campaign '{campaignId}' was not found.");
+            throw new KeyNotFoundException($"Email campaign '{campaignId}' was not found.");
 
-        if (campaign.Status is not EmailCampaignStatus.Draft
-            and not EmailCampaignStatus.Scheduled)
+        if (campaign.Status is not EmailCampaignStatus.Draft and not EmailCampaignStatus.Scheduled)
         {
             throw new InvalidOperationException(
                 $"Cannot build an audience for a campaign with status '{campaign.Status}'.");
         }
 
         if (!Enum.IsDefined(campaign.Category))
-            throw new InvalidOperationException(
-                $"Campaign '{campaignId}' has an invalid marketing category.");
+            throw new InvalidOperationException($"Campaign '{campaignId}' has an invalid marketing category.");
 
         var existingUserIds = await dbContext.EmailCampaignRecipients
             .Where(x => x.CampaignId == campaignId)
@@ -72,9 +67,7 @@ public sealed class EmailCampaignAudienceService(
                 CreatedUtc = now
             }).ToList();
 
-        await dbContext.EmailCampaignRecipients.AddRangeAsync(
-            recipients,
-            cancellationToken);
+        await dbContext.EmailCampaignRecipients.AddRangeAsync(recipients, cancellationToken);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 

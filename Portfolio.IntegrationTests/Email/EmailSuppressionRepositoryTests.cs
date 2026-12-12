@@ -8,8 +8,7 @@ using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task ExistsAsync_ShouldMatchNormalizedAddressAndReason()

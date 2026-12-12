@@ -11,9 +11,6 @@ namespace Portfolio.Infra.Services.Email;
 /// </summary>
 public sealed class EmailCooldownService(IEmailCooldownRepository cooldownRepository) : IEmailCooldownService
 {
-    /// <summary>
-    /// Checks whether an email request is allowed based on cooldown rules.
-    /// </summary>
     public async Task CheckAsync(EmailCooldownContext context, CancellationToken cancellationToken)
     {
         var cooldown = GetCooldownPeriod(context.EmailType);

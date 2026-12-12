@@ -29,11 +29,9 @@ public sealed class EmailResourceResolverTests
 
         var provider = new Mock<IEmailResourceProvider>();
 
-        provider.SetupGet(x => x.ResourceType)
-            .Returns(EmailResourceType.External);
+        provider.SetupGet(x => x.ResourceType).Returns(EmailResourceType.External);
 
-        provider.Setup(x => x.GetAsync(resource, cancellationToken))
-            .ReturnsAsync(expectedContent);
+        provider.Setup(x => x.GetAsync(resource, cancellationToken)).ReturnsAsync(expectedContent);
 
         var resolver = new EmailResourceResolver([provider.Object]);
 
@@ -64,8 +62,7 @@ public sealed class EmailResourceResolverTests
 
         var provider = new Mock<IEmailResourceProvider>();
 
-        provider.SetupGet(x => x.ResourceType)
-            .Returns(EmailResourceType.Embedded);
+        provider.SetupGet(x => x.ResourceType).Returns(EmailResourceType.Embedded);
 
         var resolver = new EmailResourceResolver([provider.Object]);
 
@@ -73,8 +70,7 @@ public sealed class EmailResourceResolverTests
         var act = () => resolver.ResolveAsync(resource, cancellationToken);
 
         // Assert
-        await act.Should()
-            .ThrowAsync<NotSupportedException>();
+        await act.Should().ThrowAsync<NotSupportedException>();
 
         provider.Verify(
             x => x.GetAsync(
@@ -96,8 +92,7 @@ public sealed class EmailResourceResolverTests
             .Returns(EmailResourceType.External);
 
         // Act
-        var act = () => new EmailResourceResolver(
-            [firstProvider.Object, secondProvider.Object]);
+        var act = () => new EmailResourceResolver([firstProvider.Object, secondProvider.Object]);
 
         // Assert
         act.Should().Throw<ArgumentException>();

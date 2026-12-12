@@ -3,6 +3,4 @@
 /// <summary>
 /// Represents generated email content in HTML and plain text formats.
 /// </summary>
-public sealed record EmailContent(
-    string HtmlBody,
-    string TextBody);
+public sealed record EmailContent(string HtmlBody, string TextBody);

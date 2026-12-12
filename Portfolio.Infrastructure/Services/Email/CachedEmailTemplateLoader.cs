@@ -10,9 +10,6 @@ public sealed class CachedEmailTemplateLoader(IEmailTemplateLoader templateLoade
 {
     private readonly ConcurrentDictionary<string, Lazy<Task<string>>> _cache = new();
 
-    /// <summary>
-    /// Loads an email template from cache or the underlying template loader.
-    /// </summary>
     public Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken)
     {
         var cachedTemplate = _cache.GetOrAdd(

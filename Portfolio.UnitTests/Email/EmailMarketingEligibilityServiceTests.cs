@@ -255,10 +255,10 @@ public sealed class EmailMarketingEligibilityServiceTests
     {
         // Arrange
         var expectedUserIds = new HashSet<string>
-    {
-        "user-1",
-        "user-2"
-    };
+        {
+            "user-1",
+            "user-2"
+        };
 
         _eligibilityRepository
             .Setup(x => x.GetEligibleUserIdsAsync(

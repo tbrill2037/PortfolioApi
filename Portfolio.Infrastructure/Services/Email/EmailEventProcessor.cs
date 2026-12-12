@@ -22,12 +22,7 @@ public sealed class EmailEventProcessor(
     ILogger<EmailEventProcessor> logger)
     : IEmailEventProcessor
 {
-    /// <summary>
-    /// Processes an email provider event and updates the related email lifecycle state.
-    /// </summary>
-    public async Task ProcessAsync(
-        EmailEvent emailEvent,
-        CancellationToken cancellationToken)
+    public async Task ProcessAsync(EmailEvent emailEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(emailEvent);
 

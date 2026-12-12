@@ -11,14 +11,10 @@ namespace Portfolio.Infra.Repository.Email;
 /// </summary>
 public sealed class EmailConsentRepository(ApplicationDbContext dbContext) : IEmailConsentRepository
 {
-    public Task<UserEmailPreferenceEntity?> GetPreferenceAsync(
-        string userId,
-        CancellationToken cancellationToken)
+    public Task<UserEmailPreferenceEntity?> GetPreferenceAsync(string userId, CancellationToken cancellationToken)
     {
         return dbContext.UserEmailPreferences
-            .FirstOrDefaultAsync(
-                x => x.UserId == userId,
-                cancellationToken);
+            .FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
     }
 
     public Task<UserEmailCategoryPreferenceEntity?> GetCategoryPreferenceAsync(
@@ -27,36 +23,24 @@ public sealed class EmailConsentRepository(ApplicationDbContext dbContext) : IEm
         CancellationToken cancellationToken)
     {
         return dbContext.UserEmailCategoryPreferences
-            .FirstOrDefaultAsync(
-                x => x.UserId == userId && x.Category == category,
-                cancellationToken);
+            .FirstOrDefaultAsync(x => x.UserId == userId && x.Category == category, cancellationToken);
     }
 
-    public async Task AddPreferenceAsync(
-        UserEmailPreferenceEntity preference,
-        CancellationToken cancellationToken)
+    public async Task AddPreferenceAsync(UserEmailPreferenceEntity preference, CancellationToken cancellationToken)
     {
-        await dbContext.UserEmailPreferences.AddAsync(
-            preference,
-            cancellationToken);
+        await dbContext.UserEmailPreferences.AddAsync(preference, cancellationToken);
     }
 
     public async Task AddCategoryPreferenceAsync(
         UserEmailCategoryPreferenceEntity preference,
         CancellationToken cancellationToken)
     {
-        await dbContext.UserEmailCategoryPreferences.AddAsync(
-            preference,
-            cancellationToken);
+        await dbContext.UserEmailCategoryPreferences.AddAsync(preference, cancellationToken);
     }
 
-    public async Task AddHistoryAsync(
-        EmailConsentHistoryEntity history,
-        CancellationToken cancellationToken)
+    public async Task AddHistoryAsync(EmailConsentHistoryEntity history, CancellationToken cancellationToken)
     {
-        await dbContext.EmailConsentHistory.AddAsync(
-            history,
-            cancellationToken);
+        await dbContext.EmailConsentHistory.AddAsync(history, cancellationToken);
     }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)

@@ -22,14 +22,10 @@ public sealed class EmailSuppressionRepository(ApplicationDbContext dbContext) :
             cancellationToken);
     }
 
-    public async Task AddAsync(
-        EmailSuppressionEntity suppression,
-        CancellationToken cancellationToken)
+    public async Task AddAsync(EmailSuppressionEntity suppression, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(suppression);
 
-        await dbContext.EmailSuppressions.AddAsync(
-            suppression,
-            cancellationToken);
+        await dbContext.EmailSuppressions.AddAsync(suppression, cancellationToken);
     }
 }

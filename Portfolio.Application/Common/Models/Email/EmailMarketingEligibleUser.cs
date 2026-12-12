@@ -3,7 +3,4 @@
 /// <summary>
 /// Represents a user eligible to receive a marketing email.
 /// </summary>
-public sealed record EmailMarketingEligibleUser(
-    string UserId,
-    string EmailAddress,
-    string RecipientName);
+public sealed record EmailMarketingEligibleUser(string UserId, string EmailAddress, string RecipientName);

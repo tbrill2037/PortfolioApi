@@ -2,8 +2,5 @@
 
 public interface ITurnstileValidator
 {
-    Task<bool> ValidateAsync(
-        string token,
-        string expectedAction,
-        CancellationToken cancellationToken);
+    Task<bool> ValidateAsync(string token, string expectedAction, CancellationToken cancellationToken);
 }

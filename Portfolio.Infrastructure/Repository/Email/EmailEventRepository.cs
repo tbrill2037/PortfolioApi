@@ -33,9 +33,7 @@ public sealed class EmailEventRepository(ApplicationDbContext dbContext) : IEmai
         await dbContext.EmailEvents.AddAsync(entity, cancellationToken);
     }
 
-    public Task<bool> ExistsAsync(
-        string transportMessageId,
-        CancellationToken cancellationToken)
+    public Task<bool> ExistsAsync(string transportMessageId, CancellationToken cancellationToken)
     {
         return dbContext.EmailEvents.AnyAsync(
             x => x.TransportMessageId == transportMessageId,

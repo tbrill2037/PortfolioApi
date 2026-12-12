@@ -21,9 +21,6 @@ public sealed class EmailDispatcher(
     IClientIpService clientIpService)
     : IEmailDispatcher
 {
-    /// <summary>
-    /// Creates and queues a contact request email.
-    /// </summary>
     public async Task QueueContactEmailAsync(ContactEmailRequest request, CancellationToken cancellationToken)
     {
         var clientIp = clientIpService.GetClientIp();
@@ -68,9 +65,7 @@ public sealed class EmailDispatcher(
             ]
         };
 
-        await emailQueue.EnqueueAsync(
-            email,
-            cancellationToken);
+        await emailQueue.EnqueueAsync(email, cancellationToken);
     }
 
     public async Task QueueMarketingEmailAsync(

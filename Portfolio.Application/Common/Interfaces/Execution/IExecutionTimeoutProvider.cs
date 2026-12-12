@@ -7,7 +7,5 @@ namespace Portfolio.Application.Common.Interfaces.Execution;
 /// </summary>
 public interface IExecutionTimeoutProvider
 {
-    ProcessingTimeoutResult? CreateTimeout(
-        TimeSpan remainingTime,
-        TimeSpan buffer);
+    ProcessingTimeoutResult? CreateTimeout(TimeSpan remainingTime, TimeSpan buffer);
 }

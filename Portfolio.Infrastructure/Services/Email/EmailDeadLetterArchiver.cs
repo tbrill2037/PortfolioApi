@@ -19,9 +19,6 @@ public sealed class EmailDeadLetterArchiver(
     ILogger<EmailDeadLetterArchiver> logger)
     : IEmailDeadLetterArchiver
 {
-    /// <summary>
-    /// Archives a failed email message and updates its related email record.
-    /// </summary>
     public async Task ArchiveAsync(
         EmailDeadLetterMessage message,
         EmailMessage? email,
@@ -35,12 +32,9 @@ public sealed class EmailDeadLetterArchiver(
             [LoggingProperties.EmailId] = email?.Id,
         });
 
-        var failureReason = exception?.Message
-            ?? "Message moved to dead letter queue after retries were exhausted.";
+        var failureReason = exception?.Message ?? "Message moved to dead letter queue after retries were exhausted.";
 
-        logger.LogInformation(
-            "{EventName} | Archiving DLQ email message.",
-            EmailLogEvents.Dlq.Received);
+        logger.LogInformation("{EventName} | Archiving DLQ email message.", EmailLogEvents.Dlq.Received);
 
         var strategy = dbContext.Database.CreateExecutionStrategy();
 
@@ -71,8 +65,7 @@ public sealed class EmailDeadLetterArchiver(
                         cancellationToken);
 
                     if (!updated)
-                        throw new InvalidOperationException(
-                            $"Unable to mark email '{email.Id}' as dead-lettered.");
+                        throw new InvalidOperationException($"Unable to mark email '{email.Id}' as dead-lettered.");
                 }
 
                 await dbContext.SaveChangesAsync(cancellationToken);
@@ -84,7 +77,9 @@ public sealed class EmailDeadLetterArchiver(
             && postgresException.SqlState == PostgresErrorCodes.UniqueViolation
             && postgresException.ConstraintName == "IX_EmailDeadLetters_QueueMessageId")
         {
-            logger.LogInformation("{EventName} | DLQ message was already archived.", EmailLogEvents.Dlq.AlreadyDeadLettered);
+            logger.LogInformation(
+                "{EventName} | DLQ message was already archived.",
+                EmailLogEvents.Dlq.AlreadyDeadLettered);
 
             return;
         }

@@ -62,14 +62,10 @@ public sealed class SqsEmailQueuePublisherTests
                 MessageId = messageId
             });
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
-        var result = await publisher.PublishAsync(
-            message,
-            cancellationToken);
+        var result = await publisher.PublishAsync(message, cancellationToken);
 
         // Assert
         result.Should().Be(messageId);
@@ -137,9 +133,7 @@ public sealed class SqsEmailQueuePublisherTests
                 cancellationToken))
             .ThrowsAsync(exception);
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
         var act = () => publisher.PublishAsync(message, cancellationToken);
@@ -198,9 +192,7 @@ public sealed class SqsEmailQueuePublisherTests
                 cancellationToken))
             .ThrowsAsync(exception);
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
         var act = () => publisher.PublishAsync(message, cancellationToken);
@@ -261,9 +253,7 @@ public sealed class SqsEmailQueuePublisherTests
                 MessageId = "test-message-id"
             });
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
         var result = await publisher.PublishAsync(message, cancellationToken);

@@ -26,18 +26,12 @@ public sealed class EmailSuppressionService(
         var reason = GetSuppressionReason(emailEvent);
 
         if (reason is null)
-        {
             return;
-        }
 
-        var normalizedEmailAddress = recipientEmail
-            .Trim()
-            .ToUpperInvariant();
+        var normalizedEmailAddress = recipientEmail.Trim().ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(normalizedEmailAddress))
-        {
             return;
-        }
 
         var alreadySuppressed = await suppressionRepository.ExistsAsync(
             normalizedEmailAddress,
@@ -63,9 +57,7 @@ public sealed class EmailSuppressionService(
             ProviderMessageId = emailEvent.ProviderMessageId
         };
 
-        await suppressionRepository.AddAsync(
-            suppression,
-            cancellationToken);
+        await suppressionRepository.AddAsync(suppression, cancellationToken);
 
         logger.LogInformation(
             "{EventName} | Email address added to marketing suppression list. Reason={SuppressionReason}, ProviderMessageId={ProviderMessageId}",
@@ -74,13 +66,11 @@ public sealed class EmailSuppressionService(
             emailEvent.ProviderMessageId);
     }
 
-    private static EmailSuppressionReason? GetSuppressionReason(
-        EmailEvent emailEvent)
+    private static EmailSuppressionReason? GetSuppressionReason(EmailEvent emailEvent)
     {
         return emailEvent.EventType switch
         {
-            EmailEventType.Complaint =>
-                EmailSuppressionReason.Complaint,
+            EmailEventType.Complaint => EmailSuppressionReason.Complaint,
 
             EmailEventType.Bounce
                 when emailEvent.BounceType == EmailBounceType.Permanent =>

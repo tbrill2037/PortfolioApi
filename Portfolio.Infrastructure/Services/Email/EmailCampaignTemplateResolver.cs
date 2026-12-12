@@ -6,6 +6,9 @@ using Portfolio.Infra.Email.Models;
 
 namespace Portfolio.Infra.Services.Email;
 
+/// <summary>
+/// Resolves campaign template keys to their corresponding email template definitions.
+/// </summary>
 public sealed class EmailCampaignTemplateResolver : IEmailCampaignTemplateResolver
 {
     public EmailCampaignTemplateDefinition Resolve(string templateKey)

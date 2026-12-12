@@ -3,7 +3,4 @@
 /// <summary>
 /// Represents the result of an email outbox processing operation.
 /// </summary>
-public sealed record EmailOutboxProcessResultModel(
-    int Retrieved,
-    int Succeeded,
-    int Failed);
+public sealed record EmailOutboxProcessResultModel(int Retrieved, int Succeeded, int Failed);

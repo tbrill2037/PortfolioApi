@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Portfolio.Application.Commands.Auth;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Api.Controllers;
 

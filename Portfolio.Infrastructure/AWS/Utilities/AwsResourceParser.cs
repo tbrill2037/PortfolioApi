@@ -5,9 +5,6 @@
 /// </summary>
 public static class AwsResourceParser
 {
-    /// <summary>
-    /// Extracts the resource name from an AWS queue URL.
-    /// </summary>
     public static string GetQueueNameFromUrl(string queueUrl)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(queueUrl);

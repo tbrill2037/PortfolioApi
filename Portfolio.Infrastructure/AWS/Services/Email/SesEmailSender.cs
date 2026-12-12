@@ -35,11 +35,8 @@ public sealed class SesEmailSender(
 
         var mimeMessage = new MimeMessage();
 
-        mimeMessage.From.Add(new MailboxAddress(
-            emailOptions.Value.FromName,
-            emailOptions.Value.FromEmail));
-        mimeMessage.To.Add(
-            MailboxAddress.Parse(message.RecipientEmail.Address));
+        mimeMessage.From.Add(new MailboxAddress(emailOptions.Value.FromName, emailOptions.Value.FromEmail));
+        mimeMessage.To.Add(MailboxAddress.Parse(message.RecipientEmail.Address));
         mimeMessage.Subject = message.Subject;
 
         var bodyBuilder = new BodyBuilder
@@ -52,31 +49,21 @@ public sealed class SesEmailSender(
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var content = await resourceResolver.ResolveAsync(
-                resource,
-                cancellationToken);
+            var content = await resourceResolver.ResolveAsync(resource, cancellationToken);
 
             if (content.Length == 0)
             {
-                throw new InvalidOperationException(
-                    $"Email resource '{resource.FileName}' resolved to an empty file.");
+                throw new InvalidOperationException($"Email resource '{resource.FileName}' resolved to an empty file.");
             }
 
-            var contentTypeParts =
-                resource.ContentType.Split(
-                    '/',
-                    2,
-                    StringSplitOptions.RemoveEmptyEntries);
+            var contentTypeParts = resource.ContentType.Split('/', 2, StringSplitOptions.RemoveEmptyEntries);
 
             if (contentTypeParts.Length != 2)
             {
-                throw new InvalidOperationException(
-                    $"Invalid email resource content type '{resource.ContentType}'.");
+                throw new InvalidOperationException($"Invalid email resource content type '{resource.ContentType}'.");
             }
 
-            var mimePart = new MimePart(
-                contentTypeParts[0],
-                contentTypeParts[1])
+            var mimePart = new MimePart(contentTypeParts[0], contentTypeParts[1])
             {
                 Content = new MimeContent(new MemoryStream(content)),
                 FileName = resource.FileName,
@@ -85,17 +72,11 @@ public sealed class SesEmailSender(
 
             if (resource.IsInline)
             {
-                AddInlineResource(
-                    bodyBuilder,
-                    mimePart,
-                    resource);
+                AddInlineResource(bodyBuilder, mimePart, resource);
             }
             else
             {
-                AddAttachment(
-                    bodyBuilder,
-                    mimePart,
-                    resource);
+                AddAttachment(bodyBuilder, mimePart, resource);
             }
         }
 
@@ -103,9 +84,7 @@ public sealed class SesEmailSender(
 
         using var memoryStream = new MemoryStream();
 
-        await mimeMessage.WriteToAsync(
-            memoryStream,
-            cancellationToken);
+        await mimeMessage.WriteToAsync(memoryStream, cancellationToken);
 
         logger.LogInformation(
             "{EventName} | Email MIME created. SizeBytes={SizeBytes}, ResourceCount={ResourceCount}, InlineResourceCount={InlineResourceCount}",
@@ -114,10 +93,8 @@ public sealed class SesEmailSender(
             message.Resources.Count,
             message.Resources.Count(x => x.IsInline));
 
-
         // SES must receive the stream from the beginning.
         memoryStream.Position = 0;
-
 
         var request = new SendEmailRequest
         {
@@ -141,9 +118,7 @@ public sealed class SesEmailSender(
 
         try
         {
-            var response = await ses.SendEmailAsync(
-                request,
-                cancellationToken);
+            var response = await ses.SendEmailAsync(request, cancellationToken);
 
             logger.LogInformation(
                 "{EventName} | Email accepted. MessageId={MessageId}",
@@ -154,9 +129,7 @@ public sealed class SesEmailSender(
         }
         catch (OperationCanceledException)
         {
-            logger.LogWarning(
-                "{EventName} | Email send cancelled.",
-                EmailLogEvents.Provider.SendCancelled);
+            logger.LogWarning("{EventName} | Email send cancelled.", EmailLogEvents.Provider.SendCancelled);
 
             throw;
         }
@@ -181,15 +154,11 @@ public sealed class SesEmailSender(
         }
     }
 
-    private static void AddInlineResource(
-        BodyBuilder bodyBuilder,
-        MimePart mimePart,
-        EmailResource resource)
+    private static void AddInlineResource(BodyBuilder bodyBuilder, MimePart mimePart, EmailResource resource)
     {
         if (string.IsNullOrWhiteSpace(resource.ContentId))
         {
-            throw new InvalidOperationException(
-                $"Inline email resource '{resource.FileName}' requires a ContentId.");
+            throw new InvalidOperationException($"Inline email resource '{resource.FileName}' requires a ContentId.");
         }
 
         mimePart.ContentId = resource.ContentId;
@@ -203,10 +172,7 @@ public sealed class SesEmailSender(
         bodyBuilder.LinkedResources.Add(mimePart);
     }
 
-    private static void AddAttachment(
-        BodyBuilder bodyBuilder,
-        MimePart mimePart,
-        EmailResource resource)
+    private static void AddAttachment(BodyBuilder bodyBuilder, MimePart mimePart, EmailResource resource)
     {
         mimePart.ContentDisposition =
             new ContentDisposition(ContentDisposition.Attachment)

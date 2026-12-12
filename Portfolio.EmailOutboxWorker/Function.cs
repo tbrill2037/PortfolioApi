@@ -55,13 +55,13 @@ public sealed class Function
             [LoggingProperties.TriggerType] = triggerType,
         });
 
-        logger.LogInformation("{EventName} | Email outbox processing started.", EmailLogEvents.Worker.ProcessingStarted);
+        logger.LogInformation(
+            "{EventName} | Email outbox processing started.",
+            EmailLogEvents.Worker.ProcessingStarted);
 
         try
         {
-            using var timeout = timeoutProvider.CreateTimeout(
-                context.RemainingTime,
-                buffer);
+            using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
             if (timeout is null)
             {

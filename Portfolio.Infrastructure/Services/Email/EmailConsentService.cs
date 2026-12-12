@@ -17,9 +17,7 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
         string? ipAddress,
         CancellationToken cancellationToken)
     {
-        var preference = await consentRepository.GetPreferenceAsync(
-            userId,
-            cancellationToken);
+        var preference = await consentRepository.GetPreferenceAsync(userId, cancellationToken);
 
         var isNewPreference = preference is null;
 
@@ -30,9 +28,7 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
                 UserId = userId
             };
 
-            await consentRepository.AddPreferenceAsync(
-                preference,
-                cancellationToken);
+            await consentRepository.AddPreferenceAsync(preference, cancellationToken);
         }
 
         if (!isNewPreference && preference.MarketingOptIn == isOptedIn)
@@ -69,9 +65,7 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
         string? ipAddress,
         CancellationToken cancellationToken)
     {
-        var preference = await consentRepository.GetPreferenceAsync(
-            userId,
-            cancellationToken);
+        var preference = await consentRepository.GetPreferenceAsync(userId, cancellationToken);
 
         if (preference is null)
         {
@@ -80,9 +74,7 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
                 UserId = userId
             };
 
-            await consentRepository.AddPreferenceAsync(
-                preference,
-                cancellationToken);
+            await consentRepository.AddPreferenceAsync(preference, cancellationToken);
         }
 
         var categoryPreference = await consentRepository.GetCategoryPreferenceAsync(
@@ -100,9 +92,7 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
                 Category = category
             };
 
-            await consentRepository.AddCategoryPreferenceAsync(
-                categoryPreference,
-                cancellationToken);
+            await consentRepository.AddCategoryPreferenceAsync(categoryPreference, cancellationToken);
         }
 
         if (!isNewCategoryPreference && categoryPreference.IsOptedIn == isOptedIn)

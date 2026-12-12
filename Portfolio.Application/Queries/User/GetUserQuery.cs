@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Queries.User;
 
@@ -14,9 +14,7 @@ public sealed record GetUserQuery : IRequest<List<UserResponseDto>>;
 /// </summary>
 public sealed class GetUserQueryHandler(IIdentityService identityService) : IRequestHandler<GetUserQuery, List<UserResponseDto>>
 {
-    public async Task<List<UserResponseDto>> Handle(
-        GetUserQuery request,
-        CancellationToken cancellationToken)
+    public async Task<List<UserResponseDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
     {
         var users = await identityService.GetAllUsersAsync();
 

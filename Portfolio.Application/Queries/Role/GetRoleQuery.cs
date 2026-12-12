@@ -1,6 +1,6 @@
 ﻿using MediatR;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Queries.Role;
 
@@ -15,9 +15,7 @@ public sealed record GetRoleQuery : IRequest<IList<RoleResponseDto>>;
 public sealed class GetRoleQueryHandler(IIdentityService identityService)
     : IRequestHandler<GetRoleQuery, IList<RoleResponseDto>>
 {
-    public async Task<IList<RoleResponseDto>> Handle(
-        GetRoleQuery request,
-        CancellationToken cancellationToken)
+    public async Task<IList<RoleResponseDto>> Handle(GetRoleQuery request, CancellationToken cancellationToken)
     {
         var roles = await identityService.GetRolesAsync();
 

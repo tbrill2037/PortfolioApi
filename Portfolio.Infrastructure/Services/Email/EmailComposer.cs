@@ -19,9 +19,6 @@ public sealed class EmailComposer(
     IEmailTemplateModelResolver templateResolver)
     : IEmailComposer
 {
-    /// <summary>
-    /// Composes HTML and plain-text email content from a strongly typed template model.
-    /// </summary>
     public async Task<EmailContent> ComposeAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         if (message.TemplateModel is null)

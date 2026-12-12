@@ -12,8 +12,7 @@ using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task ArchiveAsync_ShouldPersistDeadLetterAndMarkEmailAsDeadLettered()
@@ -209,8 +208,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         deadLetters[0].FailureReason.Should().Be("Existing failure");
     }
 
-    private static EmailDeadLetterArchiver CreateArchiver(
-        ApplicationDbContext dbContext)
+    private static EmailDeadLetterArchiver CreateArchiver(ApplicationDbContext dbContext)
     {
         return new EmailDeadLetterArchiver(
             new EmailDeadLetterRepository(dbContext),

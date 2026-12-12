@@ -7,7 +7,7 @@ using Portfolio.Application.Commands.Role.Create;
 using Portfolio.Application.Commands.Role.Delete;
 using Portfolio.Application.Commands.Role.Update;
 using Portfolio.Application.Common.Responses;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 using Portfolio.Application.Queries.Role;
 
 namespace Portfolio.Api.Controllers;

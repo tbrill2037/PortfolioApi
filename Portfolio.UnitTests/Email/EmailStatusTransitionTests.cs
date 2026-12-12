@@ -17,10 +17,7 @@ public class EmailStatusTransitionTests
         EmailEventType eventType,
         bool expected)
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                status,
-                eventType);
+        var result = EmailStatusTransitionValidator.CanTransition(status, eventType);
 
         result.Should().Be(expected);
     }
@@ -34,10 +31,7 @@ public class EmailStatusTransitionTests
         EmailEventType eventType,
         bool expected)
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                status,
-                eventType);
+        var result = EmailStatusTransitionValidator.CanTransition(status, eventType);
 
         result.Should().Be(expected);
     }
@@ -52,10 +46,7 @@ public class EmailStatusTransitionTests
         EmailEventType eventType,
         bool expected)
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                status,
-                eventType);
+        var result = EmailStatusTransitionValidator.CanTransition(status, eventType);
 
         result.Should().Be(expected);
     }
@@ -69,10 +60,7 @@ public class EmailStatusTransitionTests
         EmailEventType eventType,
         bool expected)
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                status,
-                eventType);
+        var result = EmailStatusTransitionValidator.CanTransition(status, eventType);
 
         result.Should().Be(expected);
     }
@@ -80,10 +68,7 @@ public class EmailStatusTransitionTests
     [Fact]
     public void UnknownEvent_ShouldNeverTransition()
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                EmailStatus.Sent,
-                EmailEventType.Unknown);
+        var result = EmailStatusTransitionValidator.CanTransition(EmailStatus.Sent, EmailEventType.Unknown);
 
         result.Should().BeFalse();
     }
@@ -96,10 +81,7 @@ public class EmailStatusTransitionTests
     EmailEventType eventType,
     bool expected)
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                status,
-                eventType);
+        var result = EmailStatusTransitionValidator.CanTransition(status, eventType);
 
         result.Should().Be(expected);
     }
@@ -112,10 +94,7 @@ public class EmailStatusTransitionTests
         EmailEventType eventType,
         bool expected)
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                status,
-                eventType);
+        var result = EmailStatusTransitionValidator.CanTransition(status, eventType);
 
         result.Should().Be(expected);
     }
@@ -128,10 +107,7 @@ public class EmailStatusTransitionTests
         EmailEventType eventType,
         bool expected)
     {
-        var result =
-            EmailStatusTransitionValidator.CanTransition(
-                status,
-                eventType);
+        var result = EmailStatusTransitionValidator.CanTransition(status, eventType);
 
         result.Should().Be(expected);
     }
@@ -144,9 +120,7 @@ public class EmailStatusTransitionTests
     EmailStatus status,
     bool expected)
     {
-        var result = EmailStatusTransitionValidator.CanTransition(
-            status,
-            EmailEventType.Reject);
+        var result = EmailStatusTransitionValidator.CanTransition(status, EmailEventType.Reject);
 
         result.Should().Be(expected);
     }
@@ -158,9 +132,7 @@ public class EmailStatusTransitionTests
         EmailStatus status,
         bool expected)
     {
-        var result = EmailStatusTransitionValidator.CanTransition(
-            status,
-            EmailEventType.DeliveryDelay);
+        var result = EmailStatusTransitionValidator.CanTransition(status, EmailEventType.DeliveryDelay);
 
         result.Should().Be(expected);
     }
@@ -172,9 +144,7 @@ public class EmailStatusTransitionTests
         EmailStatus status,
         bool expected)
     {
-        var result = EmailStatusTransitionValidator.CanTransition(
-            status,
-            EmailEventType.Subscription);
+        var result = EmailStatusTransitionValidator.CanTransition(status, EmailEventType.Subscription);
 
         result.Should().Be(expected);
     }

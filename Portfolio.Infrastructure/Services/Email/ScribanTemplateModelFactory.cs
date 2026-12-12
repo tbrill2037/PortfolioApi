@@ -38,9 +38,7 @@ public static class ScribanTemplateModelFactory
         return new ScriptObject
         {
             ["Name"] = Encode(model.Name),
-
             ["Email"] = Encode(model.Email),
-
             ["Message"] = Encode(model.Message)
         };
     }

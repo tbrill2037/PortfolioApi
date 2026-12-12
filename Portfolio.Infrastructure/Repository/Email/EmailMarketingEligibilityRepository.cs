@@ -12,7 +12,9 @@ public sealed class EmailMarketingEligibilityRepository(
     ApplicationDbContext dbContext)
     : IEmailMarketingEligibilityRepository
 {
-    public async Task<HashSet<string>> GetEligibleUserIdsAsync(EmailMarketingCategory category, CancellationToken cancellationToken)
+    public async Task<HashSet<string>> GetEligibleUserIdsAsync(
+        EmailMarketingCategory category,
+        CancellationToken cancellationToken)
     {
         return await (
             from user in dbContext.Users

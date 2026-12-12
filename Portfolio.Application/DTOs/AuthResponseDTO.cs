@@ -1,4 +1,4 @@
-﻿namespace Portfolio.Application.DTOs;
+﻿namespace Portfolio.Application.Dtos;
 
 /// <summary>
 /// Represents the data returned after successful authentication.

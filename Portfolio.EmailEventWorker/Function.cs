@@ -69,9 +69,7 @@ public sealed class Function
             var receiveCount = SqsMessageHelper.GetReceiveCount(record);
             var sentTimestamp = SqsMessageHelper.GetSentTimestamp(record);
 
-            TimeSpan? messageAge = sentTimestamp.HasValue
-                ? DateTimeOffset.UtcNow - sentTimestamp.Value
-                : null;
+            TimeSpan? messageAge = sentTimestamp.HasValue ? DateTimeOffset.UtcNow - sentTimestamp.Value : null;
 
             try
             {
@@ -86,13 +84,9 @@ public sealed class Function
 
                 var emailEvent = emailEventParser.Parse(record.Body);
 
-                logger.LogInformation(
-                    "{EventName} | Email event received.",
-                    EmailLogEvents.Worker.MessageReceived);
+                logger.LogInformation("{EventName} | Email event received.", EmailLogEvents.Worker.MessageReceived);
 
-                using var timeout = timeoutProvider.CreateTimeout(
-                    context.RemainingTime,
-                    buffer);
+                using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
                 if (timeout is null)
                 {
@@ -118,8 +112,7 @@ public sealed class Function
             }
             catch (OperationCanceledException ex)
             {
-                logger.LogWarning(
-                    ex,
+                logger.LogWarning(ex,
                     "{EventName} | Email event processing cancelled.",
                     EmailLogEvents.Worker.ProcessingCancelled);
 

@@ -56,9 +56,7 @@ public sealed class Function
 
         if (sqsEvent?.Records is null || sqsEvent.Records.Count == 0)
         {
-            logger.LogInformation(
-                "{EventName} | Queue empty.",
-                EmailLogEvents.Worker.QueueEmpty);
+            logger.LogInformation("{EventName} | Queue empty.", EmailLogEvents.Worker.QueueEmpty);
 
             return new SQSBatchResponse([]);
         }
@@ -73,9 +71,7 @@ public sealed class Function
             var receiveCount = SqsMessageHelper.GetReceiveCount(record);
             var sentTimestamp = SqsMessageHelper.GetSentTimestamp(record);
 
-            TimeSpan? messageAge = sentTimestamp.HasValue
-                ? DateTimeOffset.UtcNow - sentTimestamp.Value
-                : null;
+            TimeSpan? messageAge = sentTimestamp.HasValue ? DateTimeOffset.UtcNow - sentTimestamp.Value : null;
 
             try
             {
@@ -92,9 +88,7 @@ public sealed class Function
 
                 if (email is null)
                 {
-                    logger.LogError(
-                        "{EventName} | Email message was null.",
-                        EmailLogEvents.Worker.MissingPayload);
+                    logger.LogError("{EventName} | Email message was null.", EmailLogEvents.Worker.MissingPayload);
 
                     SqsBatchFailureHelper.AddFailure(failures, record);
 
@@ -110,13 +104,9 @@ public sealed class Function
                     [LoggingProperties.EmailTemplateType] = email.TemplateType,
                 });
 
-                logger.LogInformation(
-                    "{EventName} | Email message received.",
-                    EmailLogEvents.Worker.MessageReceived);
+                logger.LogInformation("{EventName} | Email message received.", EmailLogEvents.Worker.MessageReceived);
 
-                using var timeout = timeoutProvider.CreateTimeout(
-                    context.RemainingTime,
-                    buffer);
+                using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
                 if (timeout is null)
                 {

@@ -8,26 +8,20 @@ namespace Portfolio.Application.Common.Interfaces.Email;
 /// </summary>
 public interface IEmailConsentRepository
 {
-    Task<UserEmailPreferenceEntity?> GetPreferenceAsync(
-        string userId,
-        CancellationToken cancellationToken);
+    Task<UserEmailPreferenceEntity?> GetPreferenceAsync(string userId, CancellationToken cancellationToken);
 
     Task<UserEmailCategoryPreferenceEntity?> GetCategoryPreferenceAsync(
         string userId,
         EmailMarketingCategory category,
         CancellationToken cancellationToken);
 
-    Task AddPreferenceAsync(
-        UserEmailPreferenceEntity preference,
-        CancellationToken cancellationToken);
+    Task AddPreferenceAsync(UserEmailPreferenceEntity preference, CancellationToken cancellationToken);
 
     Task AddCategoryPreferenceAsync(
         UserEmailCategoryPreferenceEntity preference,
         CancellationToken cancellationToken);
 
-    Task AddHistoryAsync(
-        EmailConsentHistoryEntity history,
-        CancellationToken cancellationToken);
+    Task AddHistoryAsync(EmailConsentHistoryEntity history, CancellationToken cancellationToken);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

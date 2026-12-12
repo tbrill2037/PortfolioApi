@@ -15,9 +15,6 @@ public static class EmailTemplatePaths
     public const string Contact = "Contact/Contact.v1.html";
     public const string Newsletter = "Marketing/Newsletter.v1.html";
 
-    /// <summary>
-    /// Gets the header template for the specified email type.
-    /// </summary>
     public static string GetHeader(EmailType emailType)
     {
         return emailType switch
@@ -27,9 +24,6 @@ public static class EmailTemplatePaths
         };
     }
 
-    /// <summary>
-    /// Gets the footer template for the specified email type.
-    /// </summary>
     public static string GetFooter(EmailType emailType)
     {
         return emailType switch

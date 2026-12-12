@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Commands.Auth;
 

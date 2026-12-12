@@ -7,6 +7,10 @@ using System.Diagnostics;
 
 namespace Portfolio.Infra.Services.Email;
 
+/// <summary>
+/// Processes email campaigns by validating recipient eligibility, queueing marketing emails,
+/// and managing campaign processing locks.
+/// </summary>
 public sealed class EmailCampaignProcessor(
     ApplicationDbContext dbContext,
     IEmailDispatcher emailDispatcher,
@@ -77,10 +81,7 @@ public sealed class EmailCampaignProcessor(
 
             while (true)
             {
-                await RenewProcessingLockAsync(
-                    campaignId,
-                    lockToken,
-                    cancellationToken);
+                await RenewProcessingLockAsync(campaignId, lockToken, cancellationToken);
 
                 var recipients = await dbContext.EmailCampaignRecipients
                     .Where(x =>
@@ -98,10 +99,7 @@ public sealed class EmailCampaignProcessor(
                 {
                     if (lockRenewalTimer.Elapsed >= TimeSpan.FromSeconds(30))
                     {
-                        await RenewProcessingLockAsync(
-                            campaignId,
-                            lockToken,
-                            cancellationToken);
+                        await RenewProcessingLockAsync(campaignId, lockToken, cancellationToken);
 
                         lockRenewalTimer.Restart();
                     }
@@ -120,10 +118,7 @@ public sealed class EmailCampaignProcessor(
                 {
                     if (lockRenewalTimer.Elapsed >= TimeSpan.FromSeconds(30))
                     {
-                        await RenewProcessingLockAsync(
-                            campaignId,
-                            lockToken,
-                            cancellationToken);
+                        await RenewProcessingLockAsync(campaignId, lockToken, cancellationToken);
 
                         lockRenewalTimer.Restart();
                     }
@@ -157,9 +152,8 @@ public sealed class EmailCampaignProcessor(
                     cancellationToken);
 
             if (completed == 0)
-            {
-                throw new InvalidOperationException($"Campaign {campaignId} could not be marked as completed because its processing lock was lost.");
-            }
+                throw new InvalidOperationException(
+                    $"Campaign {campaignId} could not be marked as completed because its processing lock was lost.");
         }
         finally
         {
@@ -175,10 +169,7 @@ public sealed class EmailCampaignProcessor(
         }
     }
 
-    private async Task RenewProcessingLockAsync(
-        Guid campaignId,
-        Guid lockToken,
-        CancellationToken cancellationToken)
+    private async Task RenewProcessingLockAsync(Guid campaignId, Guid lockToken, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
@@ -195,8 +186,6 @@ public sealed class EmailCampaignProcessor(
                 cancellationToken);
 
         if (renewed == 0)
-        {
             throw new InvalidOperationException($"Campaign {campaignId} processing lock was lost or expired.");
-        }
     }
 }

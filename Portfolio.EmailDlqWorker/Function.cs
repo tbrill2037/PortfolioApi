@@ -14,8 +14,7 @@ using Portfolio.Infra.AWS.Utilities;
 using System.Diagnostics;
 using System.Text.Json;
 
-[assembly: LambdaSerializer(
-    typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
+[assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
 
 namespace Portfolio.EmailDlqWorker;
 
@@ -29,29 +28,16 @@ public sealed class Function
     /// <summary>
     /// Processes email messages received from the dead-letter queue.
     /// </summary>
-    public async Task<SQSBatchResponse> FunctionHandler(
-        SQSEvent sqsEvent,
-        ILambdaContext context)
+    public async Task<SQSBatchResponse> FunctionHandler(SQSEvent sqsEvent, ILambdaContext context)
     {
         var serviceProvider = await _serviceProvider.Value;
 
-        var sqsOptions = serviceProvider
-            .GetRequiredService<IOptions<SqsOptions>>()
-            .Value;
+        var sqsOptions = serviceProvider.GetRequiredService<IOptions<SqsOptions>>().Value;
+        var lambdaOptions = serviceProvider.GetRequiredService<IOptions<LambdaOptions>>().Value;
+        var logger = serviceProvider.GetRequiredService<ILogger<Function>>();
+        var timeoutProvider = serviceProvider.GetRequiredService<IExecutionTimeoutProvider>();
 
-        var lambdaOptions = serviceProvider
-            .GetRequiredService<IOptions<LambdaOptions>>()
-            .Value;
-
-        var logger = serviceProvider
-            .GetRequiredService<ILogger<Function>>();
-
-        var timeoutProvider = serviceProvider
-            .GetRequiredService<IExecutionTimeoutProvider>();
-
-        var queueName = AwsResourceParser.GetQueueNameFromUrl(
-            sqsOptions.EmailDeadLetterQueueUrl);
-
+        var queueName = AwsResourceParser.GetQueueNameFromUrl(sqsOptions.EmailDeadLetterQueueUrl);
         var buffer = lambdaOptions.DlqProcessorBuffer;
 
         using var invocationScope = logger.BeginScope(new Dictionary<string, object?>
@@ -66,9 +52,7 @@ public sealed class Function
 
         if (sqsEvent?.Records is null || sqsEvent.Records.Count == 0)
         {
-            logger.LogInformation(
-                "{EventName} | Queue empty.",
-                EmailLogEvents.Worker.QueueEmpty);
+            logger.LogInformation("{EventName} | Queue empty.", EmailLogEvents.Worker.QueueEmpty);
 
             return new SQSBatchResponse([]);
         }
@@ -83,24 +67,20 @@ public sealed class Function
             var receiveCount = SqsMessageHelper.GetReceiveCount(record);
             var sentTimestamp = SqsMessageHelper.GetSentTimestamp(record);
 
-            TimeSpan? messageAge = sentTimestamp.HasValue
-                ? DateTimeOffset.UtcNow - sentTimestamp.Value
-                : null;
+            TimeSpan? messageAge = sentTimestamp.HasValue ? DateTimeOffset.UtcNow - sentTimestamp.Value : null;
 
             try
             {
                 using var scope = serviceProvider.CreateScope();
 
-                var archiver = scope.ServiceProvider
-                    .GetRequiredService<IEmailDeadLetterArchiver>();
+                var archiver = scope.ServiceProvider.GetRequiredService<IEmailDeadLetterArchiver>();
 
                 using var messageScope = logger.BeginScope(new Dictionary<string, object?>
                 {
                     [LoggingProperties.QueueMessageId] = record.MessageId,
                     [LoggingProperties.ReceiveCount] = receiveCount,
                     [LoggingProperties.SentTimestamp] = sentTimestamp,
-                    [LoggingProperties.FirstReceiveTimestamp] =
-                        SqsMessageHelper.GetFirstReceiveTimestamp(record),
+                    [LoggingProperties.FirstReceiveTimestamp] = SqsMessageHelper.GetFirstReceiveTimestamp(record),
                     [LoggingProperties.MessageAge] = messageAge,
                 });
 
@@ -108,14 +88,11 @@ public sealed class Function
 
                 try
                 {
-                    email = JsonSerializer.Deserialize<EmailMessage>(
-                        record.Body,
-                        JsonSerializerOptionsDefaults.Default);
+                    email = JsonSerializer.Deserialize<EmailMessage>(record.Body, JsonSerializerOptionsDefaults.Default);
                 }
                 catch (JsonException ex)
                 {
-                    logger.LogError(
-                        ex,
+                    logger.LogError(ex,
                         "{EventName} | Invalid DLQ payload. Archiving raw message.",
                         EmailLogEvents.Worker.InvalidPayload);
 
@@ -163,9 +140,7 @@ public sealed class Function
                     EmailLogEvents.Worker.DlqMessageReceived,
                     receiveCount);
 
-                using var timeout = timeoutProvider.CreateTimeout(
-                    context.RemainingTime,
-                    buffer);
+                using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
                 if (timeout is null)
                 {
@@ -173,9 +148,7 @@ public sealed class Function
                         "{EventName} | Not enough Lambda execution time remaining.",
                         EmailLogEvents.Worker.InsufficientRemainingTime);
 
-                    SqsBatchFailureHelper.AddFailure(
-                        failures,
-                        record);
+                    SqsBatchFailureHelper.AddFailure(failures, record);
 
                     continue;
                 }
@@ -206,20 +179,13 @@ public sealed class Function
                     "{EventName} | DLQ processing cancelled.",
                     EmailLogEvents.Worker.ProcessingCancelled);
 
-                SqsBatchFailureHelper.AddFailure(
-                    failures,
-                    record);
+                SqsBatchFailureHelper.AddFailure(failures, record);
             }
             catch (Exception ex)
             {
-                logger.LogError(
-                    ex,
-                    "{EventName} | DLQ processing failed.",
-                    EmailLogEvents.Worker.ProcessingFailed);
+                logger.LogError(ex, "{EventName} | DLQ processing failed.", EmailLogEvents.Worker.ProcessingFailed);
 
-                SqsBatchFailureHelper.AddFailure(
-                    failures,
-                    record);
+                SqsBatchFailureHelper.AddFailure(failures, record);
             }
             finally
             {

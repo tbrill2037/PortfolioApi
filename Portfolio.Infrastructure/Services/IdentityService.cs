@@ -14,7 +14,10 @@ public class IdentityService(
     RoleManager<IdentityRole> roleManager)
     : IIdentityService
 {
-    public async Task<bool> AssignUserToRoleAsync(string userName, IList<string> roles, CancellationToken cancellationToken)
+    public async Task<bool> AssignUserToRoleAsync(
+        string userName,
+        IList<string> roles,
+        CancellationToken cancellationToken)
     {
         var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName, cancellationToken);
 
@@ -140,7 +143,9 @@ public class IdentityService(
         return roles.Select(role => (role.Id, role.Name ?? string.Empty)).ToList();
     }
 
-    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(string userId, CancellationToken cancellationToken)
+    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(
+        string userId,
+        CancellationToken cancellationToken)
     {
         var user = await userManager.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
 
@@ -157,7 +162,8 @@ public class IdentityService(
             roles);
     }
 
-    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsByUserNameAsync(string userName)
+    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsByUserNameAsync(
+        string userName)
     {
         var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
 

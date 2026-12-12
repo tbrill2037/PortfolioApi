@@ -19,9 +19,7 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
         object model,
         CancellationToken cancellationToken)
     {
-        var template = await LoadTemplateAsync(
-            templatePath,
-            cancellationToken);
+        var template = await LoadTemplateAsync(templatePath, cancellationToken);
 
         var context = CreateTemplateContext(model);
 
@@ -36,9 +34,7 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
         object model,
         CancellationToken cancellationToken)
     {
-        var template = await LoadTemplateAsync(
-            templatePath,
-            cancellationToken);
+        var template = await LoadTemplateAsync(templatePath, cancellationToken);
 
         var context = CreateTemplateContext(model);
 
@@ -55,9 +51,7 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
         string footer,
         CancellationToken cancellationToken)
     {
-        var layoutTemplate = await LoadTemplateAsync(
-            EmailTemplatePaths.Layout,
-            cancellationToken);
+        var layoutTemplate = await LoadTemplateAsync(EmailTemplatePaths.Layout, cancellationToken);
 
         var context = new TemplateContext
         {
@@ -124,16 +118,13 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
         string templatePath,
         CancellationToken cancellationToken)
     {
-        var text = await templateLoader.LoadAsync(
-            templatePath,
-            cancellationToken);
+        var text = await templateLoader.LoadAsync(templatePath, cancellationToken);
 
         var template = Template.Parse(text);
 
         if (template.HasErrors)
         {
-            throw new InvalidOperationException(
-                string.Join(Environment.NewLine, template.Messages));
+            throw new InvalidOperationException(string.Join(Environment.NewLine, template.Messages));
         }
 
         return template;

@@ -1,4 +1,4 @@
-﻿namespace Portfolio.Application.DTOs;
+﻿namespace Portfolio.Application.Dtos;
 
 /// <summary>
 /// Represents user information returned by the application.

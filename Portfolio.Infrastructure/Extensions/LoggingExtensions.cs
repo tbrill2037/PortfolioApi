@@ -7,14 +7,14 @@ using Serilog.Formatting.Compact;
 namespace Portfolio.Infra.Extensions;
 
 /// <summary>
-/// Provides extension methods for configuring application logging.
+/// Provides extension methods for configuring application logging using serilog.
 /// </summary>
 public static class LoggingExtensions
 {
-    /// <summary>
-    /// Registers structured logging using Serilog.
-    /// </summary>
-    public static IServiceCollection AddStructuredLogging(this IServiceCollection services, IConfiguration configuration, string serviceName)
+    public static IServiceCollection AddStructuredLogging(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string serviceName)
     {
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()

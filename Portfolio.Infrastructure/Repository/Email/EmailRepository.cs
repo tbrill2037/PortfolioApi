@@ -119,7 +119,11 @@ public sealed class EmailRepository(ApplicationDbContext dbContext) : IEmailRepo
                 cancellationToken);
     }
 
-    public async Task<bool> MarkSentAsync(Guid emailId, Guid lockToken, string providerMessageId, CancellationToken cancellationToken)
+    public async Task<bool> MarkSentAsync(
+        Guid emailId,
+        Guid lockToken,
+        string providerMessageId,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
@@ -140,7 +144,11 @@ public sealed class EmailRepository(ApplicationDbContext dbContext) : IEmailRepo
         return rows == 1;
     }
 
-    public async Task<bool> MarkFailedAsync(Guid emailId, Guid lockToken, string errorMessage, CancellationToken cancellationToken)
+    public async Task<bool> MarkFailedAsync(
+        Guid emailId,
+        Guid lockToken,
+        string errorMessage,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
@@ -159,7 +167,10 @@ public sealed class EmailRepository(ApplicationDbContext dbContext) : IEmailRepo
         return rows == 1;
     }
 
-    public async Task<bool> MarkDeadLetteredAsync(Guid emailId, string errorMessage, CancellationToken cancellationToken)
+    public async Task<bool> MarkDeadLetteredAsync(
+        Guid emailId,
+        string errorMessage,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
@@ -180,7 +191,11 @@ public sealed class EmailRepository(ApplicationDbContext dbContext) : IEmailRepo
         return rows == 1;
     }
 
-    public async Task<bool> RecordFailedAttemptAsync(Guid emailId, Guid lockToken, string errorMessage, CancellationToken cancellationToken)
+    public async Task<bool> RecordFailedAttemptAsync(
+        Guid emailId,
+        Guid lockToken,
+        string errorMessage,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 

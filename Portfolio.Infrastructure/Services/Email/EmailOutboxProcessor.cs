@@ -23,9 +23,6 @@ public sealed class EmailOutboxProcessor(
     private const int BatchSize = 20;
     private static readonly TimeSpan LockDuration = TimeSpan.FromMinutes(5);
 
-    /// <summary>
-    /// Processes pending outbox messages and publishes them to the email queue.
-    /// </summary>
     public async Task<EmailOutboxProcessResultModel> ProcessAsync(CancellationToken cancellationToken)
     {
         var messages = await outboxRepository.ClaimPendingAsync(
@@ -115,10 +112,7 @@ public sealed class EmailOutboxProcessor(
             {
                 failed++;
 
-                await HandleFailureAsync(
-                    message,
-                    ex.Message,
-                    cancellationToken);
+                await HandleFailureAsync(message, ex.Message, cancellationToken);
 
                 logger.LogError(
                     ex,
@@ -176,7 +170,9 @@ private async Task HandleFailureAsync(
                 error,
                 cancellationToken);
 
-            logger.LogError("{EventName} | Outbox message moved to terminal failure.", EmailLogEvents.Outbox.PublishFailed);
+            logger.LogError(
+                "{EventName} | Outbox message moved to terminal failure.",
+                EmailLogEvents.Outbox.PublishFailed);
 
             return;
         }

@@ -6,6 +6,9 @@ using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 
+/// <summary>
+/// Resolves serialized campaign template data into strongly typed email template models.
+/// </summary>
 public sealed class EmailCampaignContentResolver(
     IEmailCampaignTemplateResolver templateResolver)
     : IEmailCampaignContentResolver

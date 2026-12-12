@@ -14,8 +14,7 @@ public abstract class EmailException : Exception
     {
     }
 
-    protected EmailException(string message, Exception innerException)
-        : base(message, innerException)
+    protected EmailException(string message, Exception innerException) : base(message, innerException)
     {
     }
 }

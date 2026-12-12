@@ -10,7 +10,10 @@ public sealed class CloudflareOptions
 public sealed class TurnstileOptions
 {
     public const string SectionName = "Turnstile";
+
     public required string SecretKey { get; init; }
+
     public required string VerificationSite { get; init; }
+
     public required string[] AllowedHostnames { get; init; }
 }

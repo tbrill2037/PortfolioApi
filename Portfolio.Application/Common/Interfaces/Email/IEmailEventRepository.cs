@@ -15,7 +15,5 @@ public interface IEmailEventRepository
         EmailEventType eventType,
         CancellationToken cancellationToken);
 
-    Task<bool> ExistsAsync(
-        string transportMessageId,
-        CancellationToken cancellationToken);
+    Task<bool> ExistsAsync(string transportMessageId, CancellationToken cancellationToken);
 }

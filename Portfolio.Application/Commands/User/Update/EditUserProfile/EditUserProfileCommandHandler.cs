@@ -6,7 +6,8 @@ namespace Portfolio.Application.Commands.User.Update.EditUserProfile;
 /// <summary>
 /// Handles requests to update user profile information and assigned roles.
 /// </summary>
-public sealed class EditUserProfileCommandHandler(IIdentityService identityService) : IRequestHandler<EditUserProfileCommand, int>
+public sealed class EditUserProfileCommandHandler(IIdentityService identityService)
+    : IRequestHandler<EditUserProfileCommand, int>
 {
     public async Task<int> Handle(EditUserProfileCommand request, CancellationToken cancellationToken)
     {

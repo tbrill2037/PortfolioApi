@@ -33,11 +33,7 @@ public interface IIdentityService
 
     Task<List<(string id, string userName, string email, IList<string> roles)>> GetAllUsersDetailsAsync();
 
-    Task<bool> UpdateUserProfileAsync(
-        string id,
-        string fullName,
-        string email,
-        IList<string> roles);
+    Task<bool> UpdateUserProfileAsync(string id, string fullName, string email, IList<string> roles);
 
     // Role operations
     Task<bool> CreateRoleAsync(string roleName);
@@ -55,12 +51,7 @@ public interface IIdentityService
 
     Task<List<string>> GetUserRolesAsync(string userId);
 
-    Task<bool> AssignUserToRoleAsync(
-        string userName,
-        IList<string> roles,
-        CancellationToken cancellationToken);
+    Task<bool> AssignUserToRoleAsync(string userName, IList<string> roles, CancellationToken cancellationToken);
 
-    Task<bool> UpdateUserRolesAsync(
-        string userName,
-        IList<string> roles);
+    Task<bool> UpdateUserRolesAsync(string userName, IList<string> roles);
 }

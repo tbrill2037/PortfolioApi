@@ -26,9 +26,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
 
         foreach (var validator in validators)
         {
-            var result = await validator.ValidateAsync(
-                context,
-                cancellationToken);
+            var result = await validator.ValidateAsync(context, cancellationToken);
 
             failures.AddRange(result.Errors);
         }

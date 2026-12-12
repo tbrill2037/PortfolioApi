@@ -37,11 +37,9 @@ public sealed class ApplicationDbContextFactory
             Options.Create(databaseOptions),
             configuration);
 
-        var optionsBuilder =
-            new DbContextOptionsBuilder<ApplicationDbContext>();
+        var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
 
-        optionsBuilder.UseNpgsql(
-            connectionStringFactory.Create());
+        optionsBuilder.UseNpgsql(connectionStringFactory.Create());
 
         return new ApplicationDbContext(optionsBuilder.Options);
     }

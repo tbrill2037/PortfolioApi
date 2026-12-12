@@ -12,9 +12,6 @@ namespace Portfolio.Infra.AWS.Messaging;
 /// </summary>
 public sealed class SqsOutboxNotifier(IAmazonSQS sqs, IOptions<SqsOptions> options) : IEmailOutboxNotifier
 {
-    /// <summary>
-    /// Sends a notification to the configured outbox queue.
-    /// </summary>
     public async Task NotifyAsync(Guid emailId, CancellationToken cancellationToken)
     {
         var request = new SendMessageRequest

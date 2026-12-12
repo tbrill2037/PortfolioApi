@@ -1,7 +1,6 @@
 ﻿using MediatR;
-using Portfolio.Application.Common.Exceptions;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Commands.Auth;
 
@@ -12,14 +11,10 @@ namespace Portfolio.Application.Commands.Auth;
 public sealed class AuthCommandHandler(IIdentityService identityService, ITokenGenerator tokenGenerator)
     : IRequestHandler<AuthCommand, AuthResponseDto>
 {
-    public async Task<AuthResponseDto> Handle(
-        AuthCommand request,
-        CancellationToken cancellationToken)
+    public async Task<AuthResponseDto> Handle(AuthCommand request, CancellationToken cancellationToken)
     {
         // Validate the user's credentials.
-        var isAuthenticated = await identityService.SigninUserAsync(
-            request.UserName,
-            request.Password);
+        var isAuthenticated = await identityService.SigninUserAsync(request.UserName, request.Password);
 
         if (!isAuthenticated)
         {
@@ -29,8 +24,7 @@ public sealed class AuthCommandHandler(IIdentityService identityService, ITokenG
         // Retrieve the authenticated user's information.
         var userId = await identityService.GetUserIdAsync(request.UserName, cancellationToken);
 
-        var (_, _, userName, _, roles) =
-            await identityService.GetUserDetailsAsync(userId, cancellationToken);
+        var (_, _, userName, _, roles) = await identityService.GetUserDetailsAsync(userId, cancellationToken);
 
         // Generate the user's JWT.
         var token = tokenGenerator.GenerateJWTToken((userId, userName, roles));

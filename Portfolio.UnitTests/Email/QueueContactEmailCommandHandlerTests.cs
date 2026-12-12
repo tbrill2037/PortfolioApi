@@ -46,9 +46,7 @@ public sealed class QueueContactEmailCommandHandlerTests
                 cancellationToken))
             .ThrowsAsync(new HttpRequestException("Cloudflare is unavailable."));
 
-        var act = async () => await _handler.Handle(
-            command,
-            cancellationToken);
+        var act = async () => await _handler.Handle(command, cancellationToken);
 
         await act.Should()
             .ThrowAsync<HttpRequestException>()
@@ -85,17 +83,16 @@ public sealed class QueueContactEmailCommandHandlerTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
-        var act = async () => await _handler.Handle(
-            command,
-            cancellationToken);
+        var act = async () => await _handler.Handle(command, cancellationToken);
 
         var exception = await act.Should()
             .ThrowAsync<Portfolio.Application.Common.Exceptions.ValidationException>();
 
-        exception.Which.Errors.Should().ContainKey(nameof(command.TurnstileToken));
+        exception.Which.Errors.Should()
+            .ContainKey(nameof(command.TurnstileToken));
 
-        exception.Which.Errors[nameof(command.TurnstileToken)]
-            .Should().Contain("Invalid turnstile token.");
+        exception.Which.Errors[nameof(command.TurnstileToken)].Should()
+            .Contain("Invalid turnstile token.");
 
         _emailDispatcher.Verify(
             x => x.QueueContactEmailAsync(

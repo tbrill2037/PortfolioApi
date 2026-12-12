@@ -26,9 +26,7 @@ public sealed class LambdaExecutionTimeoutProviderTests
             IsDevelopment = false
         });
 
-        var provider = new LambdaExecutionTimeoutProvider(
-            lambdaOptions,
-            environmentOptions);
+        var provider = new LambdaExecutionTimeoutProvider(lambdaOptions, environmentOptions);
 
         // Act
         using var result = provider.CreateTimeout(
@@ -60,9 +58,7 @@ public sealed class LambdaExecutionTimeoutProviderTests
             IsDevelopment = false
         });
 
-        var provider = new LambdaExecutionTimeoutProvider(
-            lambdaOptions,
-            environmentOptions);
+        var provider = new LambdaExecutionTimeoutProvider(lambdaOptions, environmentOptions);
 
         // Act
         var result = provider.CreateTimeout(
@@ -91,9 +87,7 @@ public sealed class LambdaExecutionTimeoutProviderTests
             IsDevelopment = false
         });
 
-        var provider = new LambdaExecutionTimeoutProvider(
-            lambdaOptions,
-            environmentOptions);
+        var provider = new LambdaExecutionTimeoutProvider(lambdaOptions, environmentOptions);
 
         // Act
         var result = provider.CreateTimeout(
@@ -122,9 +116,7 @@ public sealed class LambdaExecutionTimeoutProviderTests
             IsDevelopment = true
         });
 
-        var provider = new LambdaExecutionTimeoutProvider(
-            lambdaOptions,
-            environmentOptions);
+        var provider = new LambdaExecutionTimeoutProvider(lambdaOptions, environmentOptions);
 
         // Act
         using var result = provider.CreateTimeout(
@@ -155,9 +147,7 @@ public sealed class LambdaExecutionTimeoutProviderTests
             IsDevelopment = true
         });
 
-        var provider = new LambdaExecutionTimeoutProvider(
-            lambdaOptions,
-            environmentOptions);
+        var provider = new LambdaExecutionTimeoutProvider(lambdaOptions, environmentOptions);
 
         // Act
         var result = provider.CreateTimeout(

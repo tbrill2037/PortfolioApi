@@ -5,8 +5,5 @@
 /// </summary>
 public interface ICorrelationIdGenerator
 {
-    /// <summary>
-    /// Creates a correlation identifier for a single operation.
-    /// </summary>
     Guid CreateCorrelationId();
 }

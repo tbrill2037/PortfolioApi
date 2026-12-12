@@ -22,9 +22,7 @@ public sealed class EmbeddedEmailTemplateLoader : IEmailTemplateLoader
         await using var stream = _assembly.GetManifestResourceStream(resourceName);
 
         if (stream is null)
-        {
             throw new FileNotFoundException($"Embedded template not found: {resourceName}");
-        }
 
         using var reader = new StreamReader(stream);
 
