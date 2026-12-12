@@ -1,10 +1,10 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using System.Diagnostics;
+using Microsoft.Extensions.Logging;
 using Portfolio.Application.Common.Exceptions.Email;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Domain.Enums.Email;
-using System.Diagnostics;
 
 namespace Portfolio.Infra.Services.Email;
 

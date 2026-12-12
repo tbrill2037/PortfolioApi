@@ -1,7 +1,7 @@
-﻿using Amazon.SecretsManager;
+﻿using System.Text;
+using Amazon.SecretsManager;
 using Amazon.SecretsManager.Model;
 using Microsoft.Extensions.Configuration;
-using System.Text;
 
 namespace Portfolio.Infra.AWS.Configuration;
 

@@ -1,5 +1,5 @@
-﻿using Portfolio.Application.Common.Interfaces.Email;
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
+using Portfolio.Application.Common.Interfaces.Email;
 
 namespace Portfolio.Infra.Services.Email;
 

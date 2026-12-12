@@ -1,7 +1,7 @@
 ﻿
-using Npgsql;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Portfolio.Infra.Data.Configuration;
 
 namespace Portfolio.Infra.Data;

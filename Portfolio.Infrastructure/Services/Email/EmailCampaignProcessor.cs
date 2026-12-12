@@ -1,9 +1,9 @@
 ﻿
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Data;
-using System.Diagnostics;
 
 namespace Portfolio.Infra.Services.Email;
 

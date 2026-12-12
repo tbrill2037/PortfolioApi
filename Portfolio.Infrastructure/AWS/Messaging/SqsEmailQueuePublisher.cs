@@ -1,11 +1,11 @@
-﻿using Amazon.SQS;
+﻿using System.Text.Json;
+using Amazon.SQS;
 using Amazon.SQS.Model;
 using Microsoft.Extensions.Options;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Application.Common.Serialization;
-using System.Text.Json;
+using Portfolio.Infra.AWS.Configuration;
 
 namespace Portfolio.Infra.AWS.Messaging;
 

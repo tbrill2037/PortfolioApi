@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
+using FluentValidation.Results;
 using MediatR;
+using Portfolio.Application.Common.Exceptions;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Interfaces.Security;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Application.Common.Exceptions;
-using FluentValidation.Results;
 
 namespace Portfolio.Application.Commands.Email.Contact;
 

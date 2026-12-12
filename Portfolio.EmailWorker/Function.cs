@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text.Json;
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,8 +14,6 @@ using Portfolio.Application.Common.Serialization;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Infra.AWS.Utilities;
-using System.Diagnostics;
-using System.Text.Json;
 
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
 

@@ -1,10 +1,10 @@
-﻿namespace Portfolio.Infra.Services.Security;
-
+﻿using System.Net.Http.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Portfolio.Application.Common.Interfaces.Security;
 using Portfolio.Infra.Configuration.Security;
-using System.Net.Http.Json;
-using System.Text.Json.Serialization;
+
+namespace Portfolio.Infra.Services.Security;
 
 public sealed class TurnstileValidator(
     HttpClient httpClient,

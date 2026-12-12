@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using System.Text.Json;
+using Microsoft.Extensions.Options;
 using Portfolio.Application.Common.Exceptions.Email;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
@@ -6,7 +7,6 @@ using Portfolio.Application.Common.Serialization;
 using Portfolio.Infra.Email.Configuration;
 using Portfolio.Infra.Email.Interfaces;
 using Portfolio.Infra.Email.Models;
-using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 

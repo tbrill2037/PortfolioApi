@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Portfolio.Application.Common.Interfaces.Email;
@@ -7,7 +8,6 @@ using Portfolio.Application.Common.Models.Email;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Data;
-using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 

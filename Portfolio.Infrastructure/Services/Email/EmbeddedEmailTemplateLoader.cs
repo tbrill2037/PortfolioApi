@@ -1,5 +1,5 @@
-﻿using Portfolio.Application.Common.Interfaces.Email;
-using System.Reflection;
+﻿using System.Reflection;
+using Portfolio.Application.Common.Interfaces.Email;
 
 namespace Portfolio.Infra.Services.Email;
 

@@ -1,4 +1,5 @@
-﻿using FluentAssertions;
+﻿using System.Text.Json;
+using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -8,7 +9,6 @@ using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Email.Configuration;
 using Portfolio.Infra.Services.Email;
-using System.Text.Json;
 using Xunit;
 
 namespace Portfolio.UnitTests.Email;

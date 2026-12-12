@@ -1,8 +1,8 @@
 ﻿using Microsoft.Extensions.Options;
-using Portfolio.Application.Common.Interfaces.Execution;
 using Portfolio.Application.Common.Execution;
-using Portfolio.Infra.Configuration;
+using Portfolio.Application.Common.Interfaces.Execution;
 using Portfolio.Infra.AWS.Configuration;
+using Portfolio.Infra.Configuration;
 
 namespace Portfolio.Infra.AWS.Services.Lambda;
 

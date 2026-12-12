@@ -1,6 +1,6 @@
-﻿using Portfolio.Application.Common.Models.Email;
+﻿using System.Net;
+using Portfolio.Application.Common.Models.Email;
 using Scriban.Runtime;
-using System.Net;
 
 namespace Portfolio.Infra.Services.Email;
 

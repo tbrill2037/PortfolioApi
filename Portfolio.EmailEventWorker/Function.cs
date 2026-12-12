@@ -5,11 +5,11 @@ using Amazon.Lambda.SQSEvents;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Portfolio.Application.Common.AWS;
 using Portfolio.Application.Common.Exceptions;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Interfaces.Execution;
 using Portfolio.Application.Common.Logging;
-using Portfolio.Application.Common.AWS;
 using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Infra.AWS.Utilities;
 

@@ -1,12 +1,12 @@
-﻿using FluentAssertions;
+﻿using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using FluentAssertions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Moq.Protected;
 using Portfolio.Infra.Configuration.Security;
 using Portfolio.Infra.Services.Security;
-using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Xunit;
 
 namespace Portfolio.UnitTests.Security;

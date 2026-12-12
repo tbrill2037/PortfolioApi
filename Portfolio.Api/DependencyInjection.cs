@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.HttpOverrides;
+﻿using System.Text.Json;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
-using System.Text.Json;
-using System.Threading.RateLimiting;
 using Portfolio.Api.Configuration;
 
 namespace Portfolio.Api;

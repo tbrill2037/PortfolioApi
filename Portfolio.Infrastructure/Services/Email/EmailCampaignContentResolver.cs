@@ -1,8 +1,8 @@
-﻿using Portfolio.Application.Common.Exceptions.Email;
+﻿using System.Text.Json;
+using Portfolio.Application.Common.Exceptions.Email;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Application.Common.Serialization;
-using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 

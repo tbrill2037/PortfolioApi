@@ -1,9 +1,9 @@
-﻿using Portfolio.Application.Common.Interfaces.Email;
+﻿using System.Text.Json;
+using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Application.Common.Serialization;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.AWS.Models;
-using System.Text.Json;
 
 namespace Portfolio.Infra.AWS.Services.Email;
 

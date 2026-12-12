@@ -1,7 +1,7 @@
-﻿using Portfolio.Application.Common.Interfaces.Email;
-using Portfolio.Infra.AWS.Configuration;
+﻿using System.Threading.RateLimiting;
 using Microsoft.Extensions.Options;
-using System.Threading.RateLimiting;
+using Portfolio.Application.Common.Interfaces.Email;
+using Portfolio.Infra.AWS.Configuration;
 
 namespace Portfolio.Infra.AWS.Services.Email;
 
