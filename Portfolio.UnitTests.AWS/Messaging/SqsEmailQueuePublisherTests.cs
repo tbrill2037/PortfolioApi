@@ -5,6 +5,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Portfolio.Application.Common.Models.Email;
+using Portfolio.Application.Common.Serialization;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Infra.AWS.Messaging;
@@ -74,7 +75,7 @@ public sealed class SqsEmailQueuePublisherTests
 
         var deserializedMessage = JsonSerializer.Deserialize<EmailMessage>(
             capturedRequest.MessageBody,
-            Portfolio.Application.Common.Serialization.JsonSerializerOptionsDefaults.Default);
+            JsonSerializerOptionsDefaults.Default);
 
         deserializedMessage.Should().NotBeNull();
         deserializedMessage!.Id.Should().Be(message.Id);
