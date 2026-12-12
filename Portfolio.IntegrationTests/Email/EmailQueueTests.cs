@@ -1,10 +1,12 @@
-﻿using FluentAssertions;
+﻿using System.Text.Json;
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
+using Portfolio.Application.Common.Serialization;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Repository.Email;
@@ -255,5 +257,227 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         notifier.Verify(
             x => x.NotifyAsync(message.Id, cancellationToken),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task EnqueueAsync_GeneratesId_WhenMessageIdIsEmpty()
+    {
+        // Arrange
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var message = new EmailMessage
+        {
+            CorrelationId = Guid.NewGuid(),
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
+            Subject = "Integration test",
+            TemplateType = EmailType.Contact,
+            TemplatePath = "emails/contact.scriban",
+            Resources = []
+        };
+
+        await using var dbContext = fixture.CreateDbContext();
+
+        var notifier = new Mock<IEmailOutboxNotifier>();
+
+        var queue = new EmailQueue(
+            new EmailRepository(dbContext),
+            new EmailOutboxRepository(dbContext),
+            dbContext,
+            new HttpContextAccessor(),
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
+
+        // Act
+        await queue.EnqueueAsync(message, cancellationToken);
+
+        // Assert
+        var email = await dbContext.EmailMessages
+            .SingleAsync(x => x.CorrelationId == message.CorrelationId, cancellationToken);
+
+        var outbox = await dbContext.EmailOutboxes
+            .SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
+
+        var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
+            outbox.PayloadJson,
+            JsonSerializerOptionsDefaults.Default);
+
+        outbox.EmailMessageId.Should().Be(email.Id);
+        outbox.EmailMessageId.Should().NotBe(Guid.Empty);
+
+        queuedMessage.Should().NotBeNull();
+        queuedMessage!.Id.Should().Be(email.Id);
+
+        notifier.Verify(x => x.NotifyAsync(email.Id, cancellationToken), Times.Once);
+    }
+
+    [Fact]
+    public async Task EnqueueAsync_GeneratesCorrelationId_WhenCorrelationIdIsEmpty()
+    {
+        // Arrange
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var message = new EmailMessage
+        {
+            Id = Guid.NewGuid(),
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
+            Subject = "Integration test",
+            TemplateType = EmailType.Contact,
+            TemplatePath = "emails/contact.scriban",
+            Resources = []
+        };
+
+        await using var dbContext = fixture.CreateDbContext();
+
+        var notifier = new Mock<IEmailOutboxNotifier>();
+
+        var queue = new EmailQueue(
+            new EmailRepository(dbContext),
+            new EmailOutboxRepository(dbContext),
+            dbContext,
+            new HttpContextAccessor(),
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
+
+        // Act
+        await queue.EnqueueAsync(message, cancellationToken);
+
+        // Assert
+        var email = await dbContext.EmailMessages
+            .SingleAsync(x => x.Id == message.Id, cancellationToken);
+
+        var outbox = await dbContext.EmailOutboxes
+            .SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
+
+        var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
+            outbox.PayloadJson,
+            JsonSerializerOptionsDefaults.Default);
+
+        email.CorrelationId.Should().NotBe(Guid.Empty);
+
+        queuedMessage.Should().NotBeNull();
+        queuedMessage!.CorrelationId.Should().Be(email.CorrelationId);
+    }
+
+    [Fact]
+    public async Task EnqueueAsync_PreservesId_WhenMessageIdIsProvided()
+    {
+        // Arrange
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var expectedId = Guid.NewGuid();
+
+        var message = new EmailMessage
+        {
+            Id = expectedId,
+            CorrelationId = Guid.NewGuid(),
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
+            Subject = "Integration test",
+            TemplateType = EmailType.Contact,
+            TemplatePath = "emails/contact.scriban",
+            Resources = []
+        };
+
+        await using var dbContext = fixture.CreateDbContext();
+
+        var notifier = new Mock<IEmailOutboxNotifier>();
+
+        var queue = new EmailQueue(
+            new EmailRepository(dbContext),
+            new EmailOutboxRepository(dbContext),
+            dbContext,
+            new HttpContextAccessor(),
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
+
+        // Act
+        await queue.EnqueueAsync(message, cancellationToken);
+
+        // Assert
+        var email = await dbContext.EmailMessages
+            .SingleAsync(x => x.Id == expectedId, cancellationToken);
+
+        var outbox = await dbContext.EmailOutboxes
+            .SingleAsync(x => x.EmailMessageId == expectedId, cancellationToken);
+
+        email.Id.Should().Be(expectedId);
+        outbox.EmailMessageId.Should().Be(expectedId);
+
+        var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
+            outbox.PayloadJson,
+            JsonSerializerOptionsDefaults.Default);
+
+        queuedMessage.Should().NotBeNull();
+        queuedMessage!.Id.Should().Be(expectedId);
+
+        notifier.Verify(
+            x => x.NotifyAsync(expectedId, cancellationToken),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task EnqueueAsync_PreservesCorrelationId_WhenCorrelationIdIsProvided()
+    {
+        // Arrange
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var expectedCorrelationId = Guid.NewGuid();
+
+        var message = new EmailMessage
+        {
+            Id = Guid.NewGuid(),
+            CorrelationId = expectedCorrelationId,
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
+            Subject = "Integration test",
+            TemplateType = EmailType.Contact,
+            TemplatePath = "emails/contact.scriban",
+            Resources = []
+        };
+
+        await using var dbContext = fixture.CreateDbContext();
+
+        var notifier = new Mock<IEmailOutboxNotifier>();
+
+        var queue = new EmailQueue(
+            new EmailRepository(dbContext),
+            new EmailOutboxRepository(dbContext),
+            dbContext,
+            new HttpContextAccessor(),
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
+
+        // Act
+        await queue.EnqueueAsync(message, cancellationToken);
+
+        // Assert
+        var email = await dbContext.EmailMessages
+            .SingleAsync(x => x.Id == message.Id, cancellationToken);
+
+        var outbox = await dbContext.EmailOutboxes
+            .SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
+
+        email.CorrelationId.Should().Be(expectedCorrelationId);
+
+        var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
+            outbox.PayloadJson,
+            JsonSerializerOptionsDefaults.Default);
+
+        queuedMessage.Should().NotBeNull();
+        queuedMessage!.CorrelationId.Should().Be(expectedCorrelationId);
     }
 }

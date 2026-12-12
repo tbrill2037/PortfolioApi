@@ -73,6 +73,14 @@ public sealed class EmailQueue(
                     return;
                 }
 
+                // Assign ids if an id is not provided or provided ids are an empty guid
+                var emailId = message.Id == Guid.Empty ? Guid.NewGuid() : message.Id;
+                var correlationId = message.CorrelationId == Guid.Empty ? Guid.NewGuid() : message.CorrelationId;
+
+                // Ensure message id/correlation id gets assigned because it's referenced throughout the queue workflow including message serialization
+                message.Id = emailId;
+                message.CorrelationId = correlationId;
+
                 var emailEntity = new EmailMessageEntity(message.Id)
                 {
                     CorrelationId = message.CorrelationId,

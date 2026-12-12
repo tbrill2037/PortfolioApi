@@ -36,6 +36,7 @@ public sealed class EmailDispatcher(
 
         var email = new EmailMessage
         {
+            Id = Guid.NewGuid(),
             CorrelationId = idGenerator.CreateCorrelationId(),
 
             RecipientEmail = new EmailAddress(
@@ -80,6 +81,7 @@ public sealed class EmailDispatcher(
 
         var email = new EmailMessage
         {
+            Id = Guid.NewGuid(),
             CampaignId = campaign.Id,
             CampaignRecipientId = recipient.Id,
 
