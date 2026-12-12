@@ -1,6 +1,9 @@
 ﻿namespace Portfolio.Application.Common.Models.Email;
 
-public sealed class NewsletterEmailModel : IEmailTemplateModel
+/// <summary>
+/// Represents the template data used when rendering a newsletter email.
+/// </summary>
+public sealed record NewsletterEmailModel : IEmailTemplateModel
 {
     public required string Title { get; init; }
 
@@ -13,7 +16,10 @@ public sealed class NewsletterEmailModel : IEmailTemplateModel
     public string? CallToActionUrl { get; init; }
 }
 
-public sealed class NewsletterSection
+/// <summary>
+/// Represents a section of newsletter content.
+/// </summary>
+public sealed record NewsletterSection
 {
     public required string Heading { get; init; }
 

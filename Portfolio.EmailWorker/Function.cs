@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text.Json;
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,8 +14,6 @@ using Portfolio.Application.Common.Serialization;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Infra.AWS.Utilities;
-using System.Diagnostics;
-using System.Text.Json;
 
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
 
@@ -24,12 +24,7 @@ namespace Portfolio.EmailWorker;
 /// </summary>
 public sealed class Function
 {
-    private readonly Lazy<Task<IServiceProvider>> _serviceProvider;
-
-    public Function()
-    {
-        _serviceProvider = new Lazy<Task<IServiceProvider>>(Startup.ConfigureAsync);
-    }
+    private readonly Lazy<Task<IServiceProvider>> _serviceProvider = new(Startup.ConfigureAsync);
 
     /// <summary>
     /// Processes email dispatch messages received from SQS.
@@ -61,9 +56,7 @@ public sealed class Function
 
         if (sqsEvent?.Records is null || sqsEvent.Records.Count == 0)
         {
-            logger.LogInformation(
-                "{EventName} | Queue empty.",
-                EmailLogEvents.Worker.QueueEmpty);
+            logger.LogInformation("{EventName} | Queue empty.", EmailLogEvents.Worker.QueueEmpty);
 
             return new SQSBatchResponse([]);
         }
@@ -78,9 +71,7 @@ public sealed class Function
             var receiveCount = SqsMessageHelper.GetReceiveCount(record);
             var sentTimestamp = SqsMessageHelper.GetSentTimestamp(record);
 
-            TimeSpan? messageAge = sentTimestamp.HasValue
-                ? DateTimeOffset.UtcNow - sentTimestamp.Value
-                : null;
+            TimeSpan? messageAge = sentTimestamp.HasValue ? DateTimeOffset.UtcNow - sentTimestamp.Value : null;
 
             try
             {
@@ -97,9 +88,7 @@ public sealed class Function
 
                 if (email is null)
                 {
-                    logger.LogError(
-                        "{EventName} | Email message was null.",
-                        EmailLogEvents.Worker.MissingPayload);
+                    logger.LogError("{EventName} | Email message was null.", EmailLogEvents.Worker.MissingPayload);
 
                     SqsBatchFailureHelper.AddFailure(failures, record);
 
@@ -110,17 +99,14 @@ public sealed class Function
                 {
                     [LoggingProperties.CorrelationId] = email.CorrelationId,
                     [LoggingProperties.CampaignId] = email.CampaignId,
+                    [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
                     [LoggingProperties.EmailId] = email.Id,
                     [LoggingProperties.EmailTemplateType] = email.TemplateType,
                 });
 
-                logger.LogInformation(
-                    "{EventName} | Email message received.",
-                    EmailLogEvents.Worker.MessageReceived);
+                logger.LogInformation("{EventName} | Email message received.", EmailLogEvents.Worker.MessageReceived);
 
-                using var timeout = timeoutProvider.CreateTimeout(
-                    context.RemainingTime,
-                    buffer);
+                using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
                 if (timeout is null)
                 {

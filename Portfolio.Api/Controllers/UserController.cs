@@ -7,7 +7,7 @@ using Portfolio.Application.Commands.User.Update.AssignUsersRole;
 using Portfolio.Application.Commands.User.Update.EditUserProfile;
 using Portfolio.Application.Commands.User.Update.UpdateUserRoles;
 using Portfolio.Application.Common.Responses;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 using Portfolio.Application.Queries.User;
 
 namespace Portfolio.Api.Controllers;
@@ -15,31 +15,25 @@ namespace Portfolio.Api.Controllers;
 /// <summary>
 /// Handles user management operations.
 /// </summary>
-[ApiExplorerSettings(IgnoreApi = true)]
 [Route("[controller]")]
-[ApiController]
+[NonController]
 [EnableRateLimiting("ManagementPolicy")]
-public class UserController : ControllerBase
+public class UserController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public UserController(IMediator mediator) =>
-        _mediator = mediator;
-
     [HttpPost("Create")]
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult<ApiResponse>> CreateUser(CreateUserCommand command)
     {
-        await _mediator.Send(command);
+        await mediator.Send(command);
 
         return Ok(ApiResponseFactory.Success("User was created successfully.", HttpContext.TraceIdentifier));
     }
 
     [HttpGet("GetAll")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<List<UserResponseDTO>>))]
-    public async Task<ActionResult<List<UserResponseDTO>>> GetAllUserAsync()
+    [ProducesDefaultResponseType(typeof(ApiResponse<List<UserResponseDto>>))]
+    public async Task<ActionResult<List<UserResponseDto>>> GetAllUserAsync()
     {
-        var userList = await _mediator.Send(new GetUserQuery());
+        var userList = await mediator.Send(new GetUserQuery());
 
         return Ok(ApiResponseFactory.Success(userList, "All users retrieved successfully.", HttpContext.TraceIdentifier));
     }
@@ -48,25 +42,25 @@ public class UserController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult<ApiResponse>> DeleteUser(string userId)
     {
-        await _mediator.Send(new DeleteUserCommand { Id = userId });
+        await mediator.Send(new DeleteUserCommand { Id = userId });
 
         return Ok(ApiResponseFactory.Success("User deleted successfully.", HttpContext.TraceIdentifier));
     }
 
     [HttpGet("GetUserDetails/{userId}")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDTO>))]
-    public async Task<ActionResult<UserDetailsResponseDTO>> GetUserDetails(string userId)
+    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDto>))]
+    public async Task<ActionResult<UserDetailsResponseDto>> GetUserDetails(string userId)
     {
-        var userDetails = await _mediator.Send(new GetUserDetailsQuery { UserId = userId });
+        var userDetails = await mediator.Send(new GetUserDetailsQuery(userId));
 
         return Ok(ApiResponseFactory.Success(userDetails, "User details retrieved successfully.", HttpContext.TraceIdentifier));
     }
 
     [HttpGet("GetUserDetailsByUserName/{userName}")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDTO>))]
-    public async Task<ActionResult<UserDetailsResponseDTO>> GetUserDetailsByUserName(string userName)
+    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDto>))]
+    public async Task<ActionResult<UserDetailsResponseDto>> GetUserDetailsByUserName(string userName)
     {
-        var userDetails = await _mediator.Send(new GetUserDetailsByUserNameQuery { UserName = userName });
+        var userDetails = await mediator.Send(new GetUserDetailsByUserNameQuery(userName));
 
         return Ok(ApiResponseFactory.Success(userDetails, "User details retrieved successfully.", HttpContext.TraceIdentifier));
     }
@@ -75,7 +69,7 @@ public class UserController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult<ApiResponse>> AssignRoles(AssignUsersRoleCommand command)
     {
-        await _mediator.Send(command);
+        await mediator.Send(command);
 
         return Ok(ApiResponseFactory.Success("Role assigned successfully.", HttpContext.TraceIdentifier));
     }
@@ -84,16 +78,16 @@ public class UserController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult<ApiResponse>> EditUserRoles(UpdateUserRolesCommand command)
     {
-        await _mediator.Send(command);
+        await mediator.Send(command);
 
         return Ok(ApiResponseFactory.Success("User role edited successfully.", HttpContext.TraceIdentifier));
     }
 
     [HttpGet("GetAllUserDetails")]
-    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDTO>))]
-    public async Task<ActionResult<ApiResponse<UserDetailsResponseDTO>>> GetAllUserDetails()
+    [ProducesDefaultResponseType(typeof(ApiResponse<UserDetailsResponseDto>))]
+    public async Task<ActionResult<ApiResponse<UserDetailsResponseDto>>> GetAllUserDetails()
     {
-        var userDetailsList = await _mediator.Send(new GetAllUsersDetailsQuery());
+        var userDetailsList = await mediator.Send(new GetAllUsersDetailsQuery());
 
         return Ok(ApiResponseFactory.Success(userDetailsList, "All user details retrieved successfully.", HttpContext.TraceIdentifier));
     }
@@ -102,7 +96,7 @@ public class UserController : ControllerBase
     [ProducesDefaultResponseType(typeof(ApiResponse))]
     public async Task<ActionResult<ApiResponse>> EditUserProfile([FromBody] EditUserProfileCommand command)
     {
-        await _mediator.Send(command);
+        await mediator.Send(command);
 
         return Ok(ApiResponseFactory.Success("User profile edited successfully.", HttpContext.TraceIdentifier));
     }

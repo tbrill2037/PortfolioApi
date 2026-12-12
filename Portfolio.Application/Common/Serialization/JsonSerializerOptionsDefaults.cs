@@ -7,6 +7,9 @@ namespace Portfolio.Application.Common.Serialization;
 /// </summary>
 public static class JsonSerializerOptionsDefaults
 {
+    /// <summary>
+    /// Gets the default JSON serialization options.
+    /// </summary>
     public static readonly JsonSerializerOptions Default =
         new()
         {

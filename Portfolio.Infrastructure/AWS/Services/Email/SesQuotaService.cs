@@ -11,22 +11,12 @@ namespace Portfolio.Infra.AWS.Services.Email;
 /// <summary>
 /// Validates Amazon SES sending quota availability before processing emails.
 /// </summary>
-public sealed class SesQuotaService : IEmailQuotaService
+public sealed class SesQuotaService(
+    IAmazonSimpleEmailServiceV2 ses,
+    IOptions<SesOptions> sesOptions,
+    ILogger<SesQuotaService> logger)
+    : IEmailQuotaService
 {
-    private readonly IAmazonSimpleEmailServiceV2 _ses;
-    private readonly SesOptions _sesOptions;
-    private readonly ILogger<SesQuotaService> _logger;
-
-    public SesQuotaService(
-        IAmazonSimpleEmailServiceV2 ses,
-        IOptions<SesOptions> sesOptions,
-        ILogger<SesQuotaService> logger)
-    {
-        _ses = ses;
-        _sesOptions = sesOptions.Value;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Checks SES quota availability and prevents sending when the daily limit is exhausted.
     /// </summary>
@@ -36,7 +26,7 @@ public sealed class SesQuotaService : IEmailQuotaService
 
         try
         {
-            response = await _ses.GetAccountAsync(new GetAccountRequest(), cancellationToken);
+            response = await ses.GetAccountAsync(new GetAccountRequest(), cancellationToken);
         }
         catch (OperationCanceledException)
         {
@@ -44,7 +34,7 @@ public sealed class SesQuotaService : IEmailQuotaService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(
+            logger.LogWarning(
                 ex,
                 "{EventName} | Unable to retrieve SES quota information. Continuing email processing.",
                 EmailLogEvents.Quota.QuotaCheckFailed);
@@ -56,7 +46,7 @@ public sealed class SesQuotaService : IEmailQuotaService
 
         if (quota is null)
         {
-            _logger.LogWarning(
+            logger.LogWarning(
                 "{EventName} | SES did not return quota information.",
                 EmailLogEvents.Quota.QuotaUnavailable);
 
@@ -67,7 +57,7 @@ public sealed class SesQuotaService : IEmailQuotaService
 
         if (remaining <= 0)
         {
-            _logger.LogError(
+            logger.LogError(
                 "{EventName} | SES daily sending quota exhausted. Remaining={Remaining}, SentLast24Hours={SentLast24Hours}, Max24HourSend={Max24HourSend}",
                 EmailLogEvents.Quota.QuotaExceeded,
                 remaining,
@@ -77,9 +67,9 @@ public sealed class SesQuotaService : IEmailQuotaService
             throw new InvalidOperationException("SES daily sending quota exhausted.");
         }
 
-        if (remaining < _sesOptions.LowQuotaThreshold)
+        if (remaining < sesOptions.Value.LowQuotaThreshold)
         {
-            _logger.LogWarning(
+            logger.LogWarning(
                 "{EventName} | SES quota nearly exhausted. Remaining={Remaining}, SentLast24Hours={SentLast24Hours}, Max24HourSend={Max24HourSend}",
                 EmailLogEvents.Quota.QuotaLow,
                 remaining,

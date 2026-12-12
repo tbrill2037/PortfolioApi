@@ -1,41 +1,26 @@
-﻿using Amazon.SQS;
+﻿using System.Text.Json;
+using Amazon.SQS;
 using Amazon.SQS.Model;
 using Microsoft.Extensions.Options;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Application.Common.Serialization;
-using System.Text.Json;
+using Portfolio.Infra.AWS.Configuration;
 
 namespace Portfolio.Infra.AWS.Messaging;
 
 /// <summary>
 /// Publishes email messages to an Amazon SQS queue.
 /// </summary>
-public sealed class SqsEmailQueuePublisher : IEmailQueuePublisher
+public sealed class SqsEmailQueuePublisher(IAmazonSQS sqs, IOptions<SqsOptions> options)
+    : IEmailQueuePublisher
 {
-    private readonly IAmazonSQS _sqs;
-    private readonly SqsOptions _options;
-
-    public SqsEmailQueuePublisher(
-        IAmazonSQS sqs,
-        IOptions<SqsOptions> options)
+    public async Task<string> PublishAsync(EmailMessage message, CancellationToken cancellationToken)
     {
-        _sqs = sqs;
-        _options = options.Value;
-    }
-
-    /// <summary>
-    /// Publishes an email message to the configured SQS queue.
-    /// </summary>
-    public async Task<string> PublishAsync(
-        EmailMessage message,
-        CancellationToken cancellationToken = default)
-    {
-        var response = await _sqs.SendMessageAsync(
+        var response = await sqs.SendMessageAsync(
             new SendMessageRequest
             {
-                QueueUrl = _options.EmailQueueUrl,
+                QueueUrl = options.Value.EmailQueueUrl,
                 MessageBody = JsonSerializer.Serialize(
                     message,
                     JsonSerializerOptionsDefaults.Default)

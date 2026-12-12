@@ -3,10 +3,4 @@
 /// <summary>
 /// Represents an exception thrown when a user does not have permission to perform an action.
 /// </summary>
-public class ForbiddenException : Exception
-{
-    public ForbiddenException(string message)
-        : base(message)
-    {
-    }
-}
+public class ForbiddenException(string message) : Exception(message);

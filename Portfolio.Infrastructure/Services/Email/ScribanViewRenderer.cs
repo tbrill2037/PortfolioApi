@@ -9,15 +9,8 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Renders Scriban email templates using embedded template resources and supplied models.
 /// </summary>
-public sealed class ScribanViewRenderer : IEmailViewRenderer
+public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : IEmailViewRenderer
 {
-    private readonly IEmailTemplateLoader _templateLoader;
-
-    public ScribanViewRenderer(IEmailTemplateLoader templateLoader)
-    {
-        _templateLoader = templateLoader;
-    }
-
     /// <summary>
     /// Renders a full email template.
     /// </summary>
@@ -26,9 +19,7 @@ public sealed class ScribanViewRenderer : IEmailViewRenderer
         object model,
         CancellationToken cancellationToken)
     {
-        var template = await LoadTemplateAsync(
-            templatePath,
-            cancellationToken);
+        var template = await LoadTemplateAsync(templatePath, cancellationToken);
 
         var context = CreateTemplateContext(model);
 
@@ -43,9 +34,7 @@ public sealed class ScribanViewRenderer : IEmailViewRenderer
         object model,
         CancellationToken cancellationToken)
     {
-        var template = await LoadTemplateAsync(
-            templatePath,
-            cancellationToken);
+        var template = await LoadTemplateAsync(templatePath, cancellationToken);
 
         var context = CreateTemplateContext(model);
 
@@ -60,11 +49,9 @@ public sealed class ScribanViewRenderer : IEmailViewRenderer
         string bodyContent,
         string header,
         string footer,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
-        var layoutTemplate = await LoadTemplateAsync(
-            EmailTemplatePaths.Layout,
-            cancellationToken);
+        var layoutTemplate = await LoadTemplateAsync(EmailTemplatePaths.Layout, cancellationToken);
 
         var context = new TemplateContext
         {
@@ -131,16 +118,13 @@ public sealed class ScribanViewRenderer : IEmailViewRenderer
         string templatePath,
         CancellationToken cancellationToken)
     {
-        var text = await _templateLoader.LoadAsync(
-            templatePath,
-            cancellationToken);
+        var text = await templateLoader.LoadAsync(templatePath, cancellationToken);
 
         var template = Template.Parse(text);
 
         if (template.HasErrors)
         {
-            throw new InvalidOperationException(
-                string.Join(Environment.NewLine, template.Messages));
+            throw new InvalidOperationException(string.Join(Environment.NewLine, template.Messages));
         }
 
         return template;

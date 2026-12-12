@@ -9,18 +9,8 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Provides email request cooldown validation and tracking.
 /// </summary>
-public sealed class EmailCooldownService : IEmailCooldownService
+public sealed class EmailCooldownService(IEmailCooldownRepository cooldownRepository) : IEmailCooldownService
 {
-    private readonly IEmailCooldownRepository _repository;
-
-    public EmailCooldownService(IEmailCooldownRepository repository)
-    {
-        _repository = repository;
-    }
-
-    /// <summary>
-    /// Checks whether an email request is allowed based on cooldown rules.
-    /// </summary>
     public async Task CheckAsync(EmailCooldownContext context, CancellationToken cancellationToken)
     {
         var cooldown = GetCooldownPeriod(context.EmailType);
@@ -29,7 +19,7 @@ public sealed class EmailCooldownService : IEmailCooldownService
             return;
 
         var cutoff = DateTime.UtcNow - cooldown;
-        var lastRequest = await _repository.GetLastRequestAsync(context, cancellationToken);
+        var lastRequest = await cooldownRepository.GetLastRequestAsync(context, cancellationToken);
 
         if (lastRequest is not null && lastRequest.RequestedUtc > cutoff)
         {
@@ -39,9 +29,8 @@ public sealed class EmailCooldownService : IEmailCooldownService
             throw new EmailCooldownException(remaining);
         }
 
-        await _repository.AddAsync(new EmailRequestEntity
+        await cooldownRepository.AddAsync(new EmailRequestEntity
         {
-            Id = Guid.NewGuid(),
             UserId = context.UserId,
             EmailAddress = context.EmailAddress,
             IpAddress = context.IpAddress,

@@ -5,38 +5,20 @@ using Portfolio.Infra.Data;
 
 namespace Portfolio.Infra.Repository.Query.Base;
 
-public class QueryRepository<T> : IQueryRepository<T> where T : class
+public class QueryRepository<T>(ApplicationDbContext dbContext) : IQueryRepository<T> where T : class
 {
-    protected readonly ApplicationDbContext _context;
-
-    public QueryRepository(ApplicationDbContext context)
+    public async Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken)
     {
-        _context = context;
+        return await dbContext.Set<T>().FindAsync([id], cancellationToken);
     }
 
-    public async Task<T?> GetByIdAsync(
-        object id,
-        CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken)
     {
-        return await _context.Set<T>().FindAsync(
-            [id],
-            cancellationToken);
+        return await dbContext.Set<T>().AsNoTracking().ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<T>> GetAllAsync(
-        CancellationToken cancellationToken)
+    public async Task<bool> ExistsAsync(object id, CancellationToken cancellationToken)
     {
-        return await _context.Set<T>()
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<bool> ExistsAsync(
-        object id,
-        CancellationToken cancellationToken)
-    {
-        return await _context.Set<T>().FindAsync(
-            [id],
-            cancellationToken) is not null;
+        return await dbContext.Set<T>().FindAsync([id], cancellationToken) is not null;
     }
 }

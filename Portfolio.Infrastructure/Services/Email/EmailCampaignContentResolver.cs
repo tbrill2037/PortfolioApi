@@ -1,25 +1,23 @@
-﻿using Portfolio.Application.Common.Exceptions.Email;
+﻿using System.Text.Json;
+using Portfolio.Application.Common.Exceptions.Email;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Application.Common.Serialization;
-using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 
-public sealed class EmailCampaignContentResolver : IEmailCampaignContentResolver
+/// <summary>
+/// Resolves serialized campaign template data into strongly typed email template models.
+/// </summary>
+public sealed class EmailCampaignContentResolver(
+    IEmailCampaignTemplateResolver templateResolver)
+    : IEmailCampaignContentResolver
 {
-    private readonly IEmailCampaignTemplateResolver _templateResolver;
-
-    public EmailCampaignContentResolver(IEmailCampaignTemplateResolver templateResolver)
-    {
-        _templateResolver = templateResolver;
-    }
-
     public IEmailTemplateModel Resolve(string templateKey, string templateData)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(templateData);
 
-        _templateResolver.Resolve(templateKey);
+        templateResolver.Resolve(templateKey);
 
         return templateKey switch
         {

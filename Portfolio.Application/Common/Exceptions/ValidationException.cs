@@ -8,22 +8,19 @@ namespace Portfolio.Application.Common.Exceptions;
 /// </summary>
 public sealed class ValidationException : Exception
 {
-    public ValidationException()
-        : base("One or more validation failures have occurred.")
+    public ValidationException() : base("One or more validation failures have occurred.")
     {
         Errors = new Dictionary<string, string[]>();
     }
 
-    public ValidationException(IEnumerable<ValidationFailure> failures)
-        : this()
+    public ValidationException(IEnumerable<ValidationFailure> failures) : this()
     {
         Errors = failures
             .GroupBy(x => x.PropertyName, x => x.ErrorMessage)
             .ToDictionary(x => x.Key, x => x.ToArray());
     }
 
-    public ValidationException(IEnumerable<IdentityError> errors)
-        : this()
+    public ValidationException(IEnumerable<IdentityError> errors) : this()
     {
         Errors = errors
             .GroupBy(x => x.Code, x => x.Description)

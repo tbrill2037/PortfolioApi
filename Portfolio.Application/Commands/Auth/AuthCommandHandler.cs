@@ -1,7 +1,6 @@
 ﻿using MediatR;
-using Portfolio.Application.Common.Exceptions;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Commands.Auth;
 
@@ -9,43 +8,28 @@ namespace Portfolio.Application.Commands.Auth;
 /// Handles authentication requests by validating user credentials,
 /// retrieving user information, and issuing a JWT.
 /// </summary>
-public sealed class AuthCommandHandler : IRequestHandler<AuthCommand, AuthResponseDTO>
+public sealed class AuthCommandHandler(IIdentityService identityService, ITokenGenerator tokenGenerator)
+    : IRequestHandler<AuthCommand, AuthResponseDto>
 {
-    private readonly IIdentityService _identityService;
-    private readonly ITokenGenerator _tokenGenerator;
-
-    public AuthCommandHandler(
-        IIdentityService identityService,
-        ITokenGenerator tokenGenerator)
-    {
-        _identityService = identityService;
-        _tokenGenerator = tokenGenerator;
-    }
-
-    public async Task<AuthResponseDTO> Handle(
-        AuthCommand request,
-        CancellationToken cancellationToken)
+    public async Task<AuthResponseDto> Handle(AuthCommand request, CancellationToken cancellationToken)
     {
         // Validate the user's credentials.
-        var isAuthenticated = await _identityService.SigninUserAsync(
-            request.UserName,
-            request.Password);
+        var isAuthenticated = await identityService.SigninUserAsync(request.UserName, request.Password);
 
         if (!isAuthenticated)
         {
-            throw new BadRequestException("Invalid username or password");
+            throw new UnauthorizedAccessException("Invalid username or password.");
         }
 
         // Retrieve the authenticated user's information.
-        var userId = await _identityService.GetUserIdAsync(request.UserName);
+        var userId = await identityService.GetUserIdAsync(request.UserName, cancellationToken);
 
-        var (_, fullName, userName, email, roles) =
-            await _identityService.GetUserDetailsAsync(userId);
+        var (_, _, userName, _, roles) = await identityService.GetUserDetailsAsync(userId, cancellationToken);
 
         // Generate the user's JWT.
-        var token = _tokenGenerator.GenerateJWTToken((userId, userName, roles));
+        var token = tokenGenerator.GenerateJWTToken((userId, userName, roles));
 
-        return new AuthResponseDTO
+        return new AuthResponseDto
         {
             UserId = userId,
             Name = userName,

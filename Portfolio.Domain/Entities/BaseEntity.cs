@@ -1,22 +1,13 @@
 ﻿namespace Portfolio.Domain.Entities;
 
 /// <summary>
-/// Provides common properties shared across domain entities.
+/// Represents the base class for all domain entities, providing a unique identifier.
 /// </summary>
 public abstract class BaseEntity
 {
-    public long Id { get; set; }
+    public Guid Id { get; private set; }
 
-    public DateTime CreatedDate { get; set; }
+    protected BaseEntity() => Id = Guid.NewGuid();
 
-    public DateTime ModifiedDate { get; private set; } = DateTime.UtcNow;
-
-    protected BaseEntity()
-    {
-    }
-
-    public void UpdateModifiedDate()
-    {
-        ModifiedDate = DateTime.UtcNow;
-    }
+    protected BaseEntity(Guid id) => Id = id;
 }

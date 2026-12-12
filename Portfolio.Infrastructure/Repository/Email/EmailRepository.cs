@@ -10,28 +10,33 @@ namespace Portfolio.Infra.Repository.Email;
 /// <summary>
 /// Provides persistence operations for email message processing and lifecycle updates.
 /// </summary>
-public sealed class EmailRepository : IEmailRepository
+public sealed class EmailRepository(ApplicationDbContext dbContext) : IEmailRepository
 {
-    private readonly ApplicationDbContext _dbContext;
-
-    public EmailRepository(ApplicationDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public async Task AddAsync(EmailMessageEntity email, CancellationToken cancellationToken)
     {
-        await _dbContext.EmailMessages.AddAsync(email, cancellationToken);
+        await dbContext.EmailMessages.AddAsync(email, cancellationToken);
     }
 
     public Task<EmailMessageEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
-        return _dbContext.EmailMessages.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
+        return dbContext.EmailMessages.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
-    public async Task<EmailMessageEntity?> GetByProviderMessageIdAsync(string providerMessageId, CancellationToken cancellationToken)
+    public async Task<EmailMessageEventDetails?> GetEventDetailsByProviderMessageIdAsync(
+        string providerMessageId,
+        CancellationToken cancellationToken)
     {
-        return await _dbContext.EmailMessages.FirstOrDefaultAsync(x => x.ProviderMessageId == providerMessageId, cancellationToken);
+        return await dbContext.EmailMessages
+            .Where(x => x.ProviderMessageId == providerMessageId)
+            .Select(x => new EmailMessageEventDetails(
+                x,
+                x.Campaign == null
+                    ? null
+                    : x.Campaign.Recipients
+                        .Where(r => r.EmailMessageId == x.Id)
+                        .Select(r => (Guid?)r.Id)
+                        .SingleOrDefault()))
+            .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<ProcessingLockResult> TryAcquireProcessingLockAsync(
@@ -42,7 +47,7 @@ public sealed class EmailRepository : IEmailRepository
         var now = DateTime.UtcNow;
         var lockToken = Guid.NewGuid();
 
-        var rows = await _dbContext.EmailMessages
+        var rows = await dbContext.EmailMessages
             .Where(e => e.Id == emailId)
             .Where(e => e.ProcessingLockUntilUtc == null || e.ProcessingLockUntilUtc < now)
             .Where(
@@ -65,7 +70,7 @@ public sealed class EmailRepository : IEmailRepository
                 ProcessingLockFailureReason.None);
         }
 
-        var existing = await _dbContext.EmailMessages
+        var existing = await dbContext.EmailMessages
             .Where(e => e.Id == emailId)
             .Select(e => new
             {
@@ -104,7 +109,7 @@ public sealed class EmailRepository : IEmailRepository
 
     public async Task ReleaseProcessingLockAsync(Guid emailId, Guid lockToken, CancellationToken cancellationToken)
     {
-        await _dbContext.EmailMessages
+        await dbContext.EmailMessages
             .Where(e => e.Id == emailId)
             .Where(e => e.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(
@@ -114,11 +119,15 @@ public sealed class EmailRepository : IEmailRepository
                 cancellationToken);
     }
 
-    public async Task<bool> MarkSentAsync(Guid emailId, Guid lockToken, string providerMessageId, CancellationToken cancellationToken)
+    public async Task<bool> MarkSentAsync(
+        Guid emailId,
+        Guid lockToken,
+        string providerMessageId,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
-        var rows = await _dbContext.EmailMessages
+        var rows = await dbContext.EmailMessages
             .Where(e => e.Id == emailId)
             .Where(e => e.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(
@@ -135,11 +144,15 @@ public sealed class EmailRepository : IEmailRepository
         return rows == 1;
     }
 
-    public async Task<bool> MarkFailedAsync(Guid emailId, Guid lockToken, string errorMessage, CancellationToken cancellationToken)
+    public async Task<bool> MarkFailedAsync(
+        Guid emailId,
+        Guid lockToken,
+        string errorMessage,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
-        var rows = await _dbContext.EmailMessages
+        var rows = await dbContext.EmailMessages
             .Where(e => e.Id == emailId)
             .Where(e => e.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(
@@ -154,11 +167,14 @@ public sealed class EmailRepository : IEmailRepository
         return rows == 1;
     }
 
-    public async Task<bool> MarkDeadLetteredAsync(Guid emailId, string errorMessage, CancellationToken cancellationToken)
+    public async Task<bool> MarkDeadLetteredAsync(
+        Guid emailId,
+        string errorMessage,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
-        var rows = await _dbContext.EmailMessages
+        var rows = await dbContext.EmailMessages
             .Where(e => e.Id == emailId)
             .ExecuteUpdateAsync(
                 setters => setters
@@ -175,11 +191,15 @@ public sealed class EmailRepository : IEmailRepository
         return rows == 1;
     }
 
-    public async Task<bool> RecordFailedAttemptAsync(Guid emailId, Guid lockToken, string errorMessage, CancellationToken cancellationToken)
+    public async Task<bool> RecordFailedAttemptAsync(
+        Guid emailId,
+        Guid lockToken,
+        string errorMessage,
+        CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
 
-        var rows = await _dbContext.EmailMessages
+        var rows = await dbContext.EmailMessages
             .Where(e => e.Id == emailId)
             .Where(e => e.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(

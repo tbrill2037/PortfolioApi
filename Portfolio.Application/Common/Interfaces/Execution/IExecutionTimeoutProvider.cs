@@ -1,4 +1,4 @@
-﻿using Portfolio.Application.Common.Models.Execution;
+﻿using Portfolio.Application.Common.Execution;
 
 namespace Portfolio.Application.Common.Interfaces.Execution;
 
@@ -7,7 +7,5 @@ namespace Portfolio.Application.Common.Interfaces.Execution;
 /// </summary>
 public interface IExecutionTimeoutProvider
 {
-    ProcessingTimeoutResult? CreateTimeout(
-        TimeSpan remainingTime,
-        TimeSpan buffer);
+    ProcessingTimeoutResult? CreateTimeout(TimeSpan remainingTime, TimeSpan buffer);
 }

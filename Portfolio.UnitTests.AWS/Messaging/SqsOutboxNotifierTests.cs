@@ -1,11 +1,11 @@
-﻿using Amazon.SQS;
+﻿using System.Text.Json;
+using Amazon.SQS;
 using Amazon.SQS.Model;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Infra.AWS.Messaging;
-using System.Text.Json;
 
 namespace Portfolio.UnitTests.AWS.Messaging;
 

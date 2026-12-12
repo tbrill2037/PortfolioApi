@@ -2,7 +2,5 @@
 
 public interface IEmailCampaignProcessor
 {
-    Task ProcessAsync(
-        Guid campaignId,
-        CancellationToken cancellationToken);
+    Task ProcessAsync(Guid campaignId, CancellationToken cancellationToken);
 }

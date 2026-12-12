@@ -7,19 +7,10 @@ namespace Portfolio.Application.Commands.Email.Contact;
 /// </summary>
 public sealed record QueueContactEmailCommand : IRequest
 {
-    /// <summary>
-    /// Name of the person submitting the message.
-    /// </summary>
     public required string Name { get; init; }
 
-    /// <summary>
-    /// Email address that can be used to reply.
-    /// </summary>
     public required string Email { get; init; }
 
-    /// <summary>
-    /// Message submitted by the portfolio visitor.
-    /// </summary>
     public required string Message { get; init; }
 
     /// <summary>

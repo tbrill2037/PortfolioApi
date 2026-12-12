@@ -1,36 +1,26 @@
 ﻿using MediatR;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Queries.Role;
 
 /// <summary>
 /// Represents a request to retrieve all roles.
 /// </summary>
-public sealed class GetRoleQuery : IRequest<IList<RoleResponseDTO>>
-{
-}
+public sealed record GetRoleQuery : IRequest<IList<RoleResponseDto>>;
 
 /// <summary>
 /// Handles requests to retrieve all roles.
 /// </summary>
-public sealed class GetRoleQueryHandler : IRequestHandler<GetRoleQuery, IList<RoleResponseDTO>>
+public sealed class GetRoleQueryHandler(IIdentityService identityService)
+    : IRequestHandler<GetRoleQuery, IList<RoleResponseDto>>
 {
-    private readonly IIdentityService _identityService;
-
-    public GetRoleQueryHandler(IIdentityService identityService)
+    public async Task<IList<RoleResponseDto>> Handle(GetRoleQuery request, CancellationToken cancellationToken)
     {
-        _identityService = identityService;
-    }
-
-    public async Task<IList<RoleResponseDTO>> Handle(
-        GetRoleQuery request,
-        CancellationToken cancellationToken)
-    {
-        var roles = await _identityService.GetRolesAsync();
+        var roles = await identityService.GetRolesAsync();
 
         return roles
-            .Select(role => new RoleResponseDTO
+            .Select(role => new RoleResponseDto
             {
                 Id = role.id,
                 RoleName = role.roleName

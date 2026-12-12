@@ -1,13 +1,12 @@
 ﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Infra.Repository.Email;
 using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task ClaimPendingAsync_ShouldClaimEligibleMessagesInCreatedOrder()
@@ -50,17 +49,12 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
         var lockUntilUtc = now.AddMinutes(10);
 
         // Act
-        var claimed = await repository.ClaimPendingAsync(
-            2,
-            lockUntilUtc,
-            cancellationToken);
+        var claimed = await repository.ClaimPendingAsync(2, lockUntilUtc, cancellationToken);
 
         // Assert
         claimed.Should().HaveCount(2);
 
-        claimed.Select(x => x.Id).Should().ContainInOrder(
-            oldestPending.Id,
-            expiredLock.Id);
+        claimed.Select(x => x.Id).Should().ContainInOrder(oldestPending.Id, expiredLock.Id);
 
         claimed.Should().OnlyContain(x =>
             x.ProcessingLockUntilUtc == lockUntilUtc &&
@@ -88,10 +82,7 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
         var repository = new EmailOutboxRepository(dbContext);
 
         // Act
-        var result = await repository.MarkPublishedAsync(
-            entity.Id,
-            lockToken,
-            cancellationToken);
+        var result = await repository.MarkPublishedAsync(entity.Id, lockToken, cancellationToken);
 
         // Assert
         result.Should().BeTrue();
@@ -124,10 +115,7 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
         var repository = new EmailOutboxRepository(dbContext);
 
         // Act
-        var result = await repository.MarkPublishedAsync(
-            entity.Id,
-            Guid.NewGuid(),
-            cancellationToken);
+        var result = await repository.MarkPublishedAsync(entity.Id, Guid.NewGuid(), cancellationToken);
 
         // Assert
         result.Should().BeFalse();
@@ -161,10 +149,7 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
         var repository = new EmailOutboxRepository(dbContext);
 
         // Act
-        var result = await repository.ReleaseProcessingLockAsync(
-            entity.Id,
-            lockToken,
-            cancellationToken);
+        var result = await repository.ReleaseProcessingLockAsync(entity.Id, lockToken, cancellationToken);
 
         // Assert
         result.Should().BeTrue();
@@ -197,10 +182,7 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
         var repository = new EmailOutboxRepository(dbContext);
 
         // Act
-        var result = await repository.ReleaseProcessingLockAsync(
-            entity.Id,
-            Guid.NewGuid(),
-            cancellationToken);
+        var result = await repository.ReleaseProcessingLockAsync(entity.Id, Guid.NewGuid(), cancellationToken);
 
         // Assert
         result.Should().BeFalse();
@@ -451,11 +433,9 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
         var lockUntilUtc = now.AddMinutes(10);
 
         // Act
-        var firstClaimTask = firstRepository.ClaimPendingAsync(
-            2, lockUntilUtc, cancellationToken);
+        var firstClaimTask = firstRepository.ClaimPendingAsync(2, lockUntilUtc, cancellationToken);
 
-        var secondClaimTask = secondRepository.ClaimPendingAsync(
-            2, lockUntilUtc, cancellationToken);
+        var secondClaimTask = secondRepository.ClaimPendingAsync(2, lockUntilUtc, cancellationToken);
 
         var results = await Task.WhenAll(firstClaimTask, secondClaimTask);
 
@@ -483,7 +463,6 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture)
     {
         return new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = """{"recipient":"test@example.com"}""",
             CreatedUtc = createdUtc,

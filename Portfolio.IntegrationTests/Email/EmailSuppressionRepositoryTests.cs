@@ -8,8 +8,7 @@ using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task ExistsAsync_ShouldMatchNormalizedAddressAndReason()
@@ -25,7 +24,6 @@ public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture)
 
         var suppression = new EmailSuppressionEntity
         {
-            Id = Guid.NewGuid(),
             NormalizedEmailAddress = normalizedEmail,
             Reason = EmailSuppressionReason.HardBounce,
             CreatedUtc = DateTime.UtcNow,
@@ -65,7 +63,6 @@ public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture)
 
         var firstSuppression = new EmailSuppressionEntity
         {
-            Id = Guid.NewGuid(),
             NormalizedEmailAddress = normalizedEmail,
             Reason = EmailSuppressionReason.HardBounce,
             CreatedUtc = DateTime.UtcNow,
@@ -74,7 +71,6 @@ public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture)
 
         var duplicateSuppression = new EmailSuppressionEntity
         {
-            Id = Guid.NewGuid(),
             NormalizedEmailAddress = normalizedEmail,
             Reason = EmailSuppressionReason.HardBounce,
             CreatedUtc = DateTime.UtcNow,

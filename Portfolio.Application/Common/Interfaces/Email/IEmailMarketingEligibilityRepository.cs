@@ -2,6 +2,9 @@
 
 namespace Portfolio.Application.Common.Interfaces.Email;
 
+/// <summary>
+/// Provides queries for determining email marketing recipient eligibility.
+/// </summary>
 public interface IEmailMarketingEligibilityRepository
 {
     Task<HashSet<string>> GetEligibleUserIdsAsync(

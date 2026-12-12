@@ -12,8 +12,7 @@ using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task ArchiveAsync_ShouldPersistDeadLetterAndMarkEmailAsDeadLettered()
@@ -21,12 +20,10 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        var emailId = Guid.NewGuid();
         var correlationId = Guid.NewGuid();
 
         var email = new EmailMessageEntity
         {
-            Id = emailId,
             CorrelationId = correlationId,
             Recipient = "test@example.com",
             RecipientName = "Test User",
@@ -51,7 +48,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
             ReceiveCount: 3);
 
         var emailMessage = CreateEmailMessage(
-            emailId,
+            email.Id,
             correlationId,
             email.Subject,
             email.TemplateType,
@@ -75,7 +72,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
                 x => x.QueueMessageId == message.QueueMessageId,
                 cancellationToken);
 
-        deadLetter.EmailMessageId.Should().Be(emailId);
+        deadLetter.EmailMessageId.Should().Be(email.Id);
         deadLetter.Payload.Should().Be(message.Body);
         deadLetter.FailureReason.Should().Be(exception.Message);
         deadLetter.ExceptionType.Should().Be(exception.GetType().FullName);
@@ -83,7 +80,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
 
         var updatedEmail = await verificationContext.EmailMessages
             .AsNoTracking()
-            .SingleAsync(x => x.Id == emailId, cancellationToken);
+            .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
         updatedEmail.Status.Should().Be(EmailStatus.DeadLettered);
         updatedEmail.ErrorMessage.Should().Be(exception.Message);
@@ -131,12 +128,11 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
     }
 
     [Fact]
-    public async Task ArchiveAsync_WhenDeadLetterInsertFails_ShouldRollbackEmailUpdate()
+    public async Task ArchiveAsync_WhenDeadLetterAlreadyExists_ShouldNotUpdateEmail()
     {
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        var emailId = Guid.NewGuid();
         var correlationId = Guid.NewGuid();
         const string queueMessageId = "duplicate-queue-id";
 
@@ -144,7 +140,6 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
 
         var email = new EmailMessageEntity
         {
-            Id = emailId,
             CorrelationId = correlationId,
             Recipient = "test@example.com",
             RecipientName = "Test User",
@@ -161,7 +156,6 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         await setupContext.EmailDeadLetters.AddAsync(
             new EmailDeadLetterEntity
             {
-                Id = Guid.NewGuid(),
                 QueueMessageId = queueMessageId,
                 Payload = "{}",
                 FailureReason = "Existing failure",
@@ -182,27 +176,25 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
             ReceiveCount: 3);
 
         var emailMessage = CreateEmailMessage(
-            emailId,
+            email.Id,
             correlationId,
             email.Subject,
             email.TemplateType,
             email.TemplatePath);
 
         // Act
-        var act = () => archiver.ArchiveAsync(
+        await archiver.ArchiveAsync(
             message,
             emailMessage,
             new Exception("Email sending failure"),
             cancellationToken);
 
         // Assert
-        await act.Should().ThrowAsync<DbUpdateException>();
-
         await using var verificationContext = fixture.CreateDbContext();
 
         var updatedEmail = await verificationContext.EmailMessages
             .AsNoTracking()
-            .SingleAsync(x => x.Id == emailId, cancellationToken);
+            .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
         updatedEmail.Status.Should().Be(EmailStatus.Sent);
         updatedEmail.DeadLetteredUtc.Should().BeNull();
@@ -216,8 +208,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         deadLetters[0].FailureReason.Should().Be("Existing failure");
     }
 
-    private static EmailDeadLetterArchiver CreateArchiver(
-        ApplicationDbContext dbContext)
+    private static EmailDeadLetterArchiver CreateArchiver(ApplicationDbContext dbContext)
     {
         return new EmailDeadLetterArchiver(
             new EmailDeadLetterRepository(dbContext),
@@ -237,16 +228,12 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture)
         {
             Id = id,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress
-            {
-                Address = "test@example.com",
-                DisplayName = "Test User"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "test@example.com",
+                DisplayName: "Test User"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio"),
             Subject = subject,
             TemplateType = templateType,
             TemplatePath = templatePath,

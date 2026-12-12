@@ -5,9 +5,5 @@
 /// </summary>
 public interface IEmailProviderRateLimiter
 {
-    /// <summary>
-    /// Waits until the email provider permits another send operation.
-    /// </summary>
-    /// <param name="cancellationToken">A token used to cancel the operation.</param>
     Task WaitAsync(CancellationToken cancellationToken);
 }

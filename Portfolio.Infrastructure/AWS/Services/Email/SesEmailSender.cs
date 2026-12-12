@@ -14,28 +14,14 @@ namespace Portfolio.Infra.AWS.Services.Email;
 /// <summary>
 /// Sends composed email messages through Amazon SES using raw MIME content.
 /// </summary>
-public sealed class SesEmailSender : IEmailSender
+public sealed class SesEmailSender(
+    IAmazonSimpleEmailServiceV2 ses,
+    IOptions<SesOptions> sesOptions,
+    IOptions<EmailOptions> emailOptions,
+    ILogger<SesEmailSender> logger,
+    IEmailResourceResolver resourceResolver)
+    : IEmailSender
 {
-    private readonly IAmazonSimpleEmailServiceV2 _ses;
-    private readonly SesOptions _sesOptions;
-    private readonly EmailOptions _emailOptions;
-    private readonly ILogger<SesEmailSender> _logger;
-    private readonly IEmailResourceResolver _resourceResolver;
-
-    public SesEmailSender(
-        IAmazonSimpleEmailServiceV2 ses,
-        IOptions<SesOptions> sesOptions,
-        IOptions<EmailOptions> emailOptions,
-        ILogger<SesEmailSender> logger,
-        IEmailResourceResolver resourceResolver)
-    {
-        _ses = ses;
-        _sesOptions = sesOptions.Value;
-        _emailOptions = emailOptions.Value;
-        _logger = logger;
-        _resourceResolver = resourceResolver;
-    }
-
     /// <summary>
     /// Creates a MIME email message and sends it through Amazon SES.
     /// </summary>
@@ -43,17 +29,14 @@ public sealed class SesEmailSender : IEmailSender
         EmailMessage message,
         string htmlBody,
         string textBody,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
 
         var mimeMessage = new MimeMessage();
 
-        mimeMessage.From.Add(new MailboxAddress(
-            _emailOptions.FromName,
-            _emailOptions.FromEmail));
-        mimeMessage.To.Add(
-            MailboxAddress.Parse(message.RecipientEmail.Address));
+        mimeMessage.From.Add(new MailboxAddress(emailOptions.Value.FromName, emailOptions.Value.FromEmail));
+        mimeMessage.To.Add(MailboxAddress.Parse(message.RecipientEmail.Address));
         mimeMessage.Subject = message.Subject;
 
         var bodyBuilder = new BodyBuilder
@@ -66,31 +49,21 @@ public sealed class SesEmailSender : IEmailSender
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var content = await _resourceResolver.ResolveAsync(
-                resource,
-                cancellationToken);
+            var content = await resourceResolver.ResolveAsync(resource, cancellationToken);
 
             if (content.Length == 0)
             {
-                throw new InvalidOperationException(
-                    $"Email resource '{resource.FileName}' resolved to an empty file.");
+                throw new InvalidOperationException($"Email resource '{resource.FileName}' resolved to an empty file.");
             }
 
-            var contentTypeParts =
-                resource.ContentType.Split(
-                    '/',
-                    2,
-                    StringSplitOptions.RemoveEmptyEntries);
+            var contentTypeParts = resource.ContentType.Split('/', 2, StringSplitOptions.RemoveEmptyEntries);
 
             if (contentTypeParts.Length != 2)
             {
-                throw new InvalidOperationException(
-                    $"Invalid email resource content type '{resource.ContentType}'.");
+                throw new InvalidOperationException($"Invalid email resource content type '{resource.ContentType}'.");
             }
 
-            var mimePart = new MimePart(
-                contentTypeParts[0],
-                contentTypeParts[1])
+            var mimePart = new MimePart(contentTypeParts[0], contentTypeParts[1])
             {
                 Content = new MimeContent(new MemoryStream(content)),
                 FileName = resource.FileName,
@@ -99,17 +72,11 @@ public sealed class SesEmailSender : IEmailSender
 
             if (resource.IsInline)
             {
-                AddInlineResource(
-                    bodyBuilder,
-                    mimePart,
-                    resource);
+                AddInlineResource(bodyBuilder, mimePart, resource);
             }
             else
             {
-                AddAttachment(
-                    bodyBuilder,
-                    mimePart,
-                    resource);
+                AddAttachment(bodyBuilder, mimePart, resource);
             }
         }
 
@@ -117,26 +84,22 @@ public sealed class SesEmailSender : IEmailSender
 
         using var memoryStream = new MemoryStream();
 
-        await mimeMessage.WriteToAsync(
-            memoryStream,
-            cancellationToken);
+        await mimeMessage.WriteToAsync(memoryStream, cancellationToken);
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "{EventName} | Email MIME created. SizeBytes={SizeBytes}, ResourceCount={ResourceCount}, InlineResourceCount={InlineResourceCount}",
             EmailLogEvents.Provider.EmailMimeCreated,
             memoryStream.Length,
             message.Resources.Count,
             message.Resources.Count(x => x.IsInline));
 
-
         // SES must receive the stream from the beginning.
         memoryStream.Position = 0;
 
-
         var request = new SendEmailRequest
         {
-            FromEmailAddress = _emailOptions.FromEmail,
-            ConfigurationSetName = _sesOptions.ConfigurationSet,
+            FromEmailAddress = emailOptions.Value.FromEmail,
+            ConfigurationSetName = sesOptions.Value.ConfigurationSet,
             Content = new Amazon.SimpleEmailV2.Model.EmailContent
             {
                 Raw = new RawMessage
@@ -146,7 +109,7 @@ public sealed class SesEmailSender : IEmailSender
             }
         };
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "{EventName} | Sending raw MIME email through provider. Recipient={Recipient}, TemplateType={TemplateType}, MimeSizeBytes={MimeSizeBytes}",
             EmailLogEvents.Provider.ProviderSendStarted,
             message.RecipientEmail.Address,
@@ -155,11 +118,9 @@ public sealed class SesEmailSender : IEmailSender
 
         try
         {
-            var response = await _ses.SendEmailAsync(
-                request,
-                cancellationToken);
+            var response = await ses.SendEmailAsync(request, cancellationToken);
 
-            _logger.LogInformation(
+            logger.LogInformation(
                 "{EventName} | Email accepted. MessageId={MessageId}",
                 EmailLogEvents.Provider.EmailAccepted,
                 response.MessageId);
@@ -168,15 +129,13 @@ public sealed class SesEmailSender : IEmailSender
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning(
-                "{EventName} | Email send cancelled.",
-                EmailLogEvents.Provider.SendCancelled);
+            logger.LogWarning("{EventName} | Email send cancelled.", EmailLogEvents.Provider.SendCancelled);
 
             throw;
         }
         catch (AmazonSimpleEmailServiceV2Exception ex)
         {
-            _logger.LogError(
+            logger.LogError(
                 ex,
                 "{EventName} | Email rejected. ErrorCode={ErrorCode}",
                 EmailLogEvents.Provider.SendFailed,
@@ -186,7 +145,7 @@ public sealed class SesEmailSender : IEmailSender
         }
         catch (Exception ex)
         {
-            _logger.LogError(
+            logger.LogError(
                 ex,
                 "{EventName} | Unexpected email sending failure.",
                 EmailLogEvents.Provider.SendFailed);
@@ -195,15 +154,11 @@ public sealed class SesEmailSender : IEmailSender
         }
     }
 
-    private static void AddInlineResource(
-        BodyBuilder bodyBuilder,
-        MimePart mimePart,
-        EmailResource resource)
+    private static void AddInlineResource(BodyBuilder bodyBuilder, MimePart mimePart, EmailResource resource)
     {
         if (string.IsNullOrWhiteSpace(resource.ContentId))
         {
-            throw new InvalidOperationException(
-                $"Inline email resource '{resource.FileName}' requires a ContentId.");
+            throw new InvalidOperationException($"Inline email resource '{resource.FileName}' requires a ContentId.");
         }
 
         mimePart.ContentId = resource.ContentId;
@@ -217,10 +172,7 @@ public sealed class SesEmailSender : IEmailSender
         bodyBuilder.LinkedResources.Add(mimePart);
     }
 
-    private static void AddAttachment(
-        BodyBuilder bodyBuilder,
-        MimePart mimePart,
-        EmailResource resource)
+    private static void AddAttachment(BodyBuilder bodyBuilder, MimePart mimePart, EmailResource resource)
     {
         mimePart.ContentDisposition =
             new ContentDisposition(ContentDisposition.Attachment)

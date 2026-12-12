@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using System.Text.Json;
+using Microsoft.Extensions.Options;
 using Portfolio.Application.Common.Exceptions.Email;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
@@ -6,40 +7,26 @@ using Portfolio.Application.Common.Serialization;
 using Portfolio.Infra.Email.Configuration;
 using Portfolio.Infra.Email.Interfaces;
 using Portfolio.Infra.Email.Models;
-using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 
 /// <summary>
 /// Composes email content by rendering templates, layouts, and branding components.
 /// </summary>
-public sealed class EmailComposer : IEmailComposer
+public sealed class EmailComposer(
+    IOptions<EmailBrandingOptions> brandingOptions,
+    IEmailViewRenderer renderer,
+    IEmailTemplateModelResolver templateResolver)
+    : IEmailComposer
 {
-    private readonly EmailBrandingOptions _brandingOptions;
-    private readonly IEmailViewRenderer _renderer;
-    private readonly IEmailTemplateModelResolver _templateResolver;
-
-    public EmailComposer(
-        IOptions<EmailBrandingOptions> brandingOptions,
-        IEmailViewRenderer renderer,
-        IEmailTemplateModelResolver templateResolver)
-    {
-        _brandingOptions = brandingOptions.Value;
-        _renderer = renderer;
-        _templateResolver = templateResolver;
-    }
-
-    /// <summary>
-    /// Composes HTML and plain-text email content from a strongly typed template model.
-    /// </summary>
-    public async Task<EmailContent> ComposeAsync(EmailMessage message, CancellationToken cancellationToken = default)
+    public async Task<EmailContent> ComposeAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         if (message.TemplateModel is null)
         {
             throw new InvalidTemplateModelException(message.TemplateType.ToString());
         }
 
-        var modelType = _templateResolver.Resolve(message.TemplateType, message.TemplatePath);
+        var modelType = templateResolver.Resolve(message.TemplateType, message.TemplatePath);
 
         if (!typeof(IEmailTemplateModel).IsAssignableFrom(modelType))
         {
@@ -68,37 +55,35 @@ public sealed class EmailComposer : IEmailComposer
         {
             Message = message,
             TemplateModel = templateModel,
-            Branding = _brandingOptions
+            Branding = brandingOptions.Value
         };
 
         try
         {
-            var body = await _renderer.RenderAsync(
+            var body = await renderer.RenderAsync(
                 message.TemplatePath,
                 context,
                 cancellationToken);
 
-            var header = await _renderer.RenderPartialAsync(
+            var header = await renderer.RenderPartialAsync(
                 EmailTemplatePaths.GetHeader(message.TemplateType),
                 context,
                 cancellationToken);
 
-            var footer = await _renderer.RenderPartialAsync(
+            var footer = await renderer.RenderPartialAsync(
                 EmailTemplatePaths.GetFooter(message.TemplateType),
                 context,
                 cancellationToken);
 
-            var html = await _renderer.RenderLayoutAsync(
+            var html = await renderer.RenderLayoutAsync(
                 body,
                 header,
                 footer,
                 cancellationToken);
 
-            return new EmailContent
-            {
-                HtmlBody = html,
-                TextBody = GeneratePlainText(html)
-            };
+            return new EmailContent(
+                HtmlBody: html,
+                TextBody: GeneratePlainText(html));
         }
         catch (InvalidOperationException ex)
         {

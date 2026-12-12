@@ -13,9 +13,7 @@ public sealed class UserEmailPreferenceEntity
 
     public DateTime? UnsubscribedUtc { get; set; }
 
-    public ICollection<UserEmailCategoryPreferenceEntity> CategoryPreferences { get; set; }
-        = new List<UserEmailCategoryPreferenceEntity>();
+    public ICollection<UserEmailCategoryPreferenceEntity> CategoryPreferences { get; set; } = [];
 
-    public ICollection<EmailConsentHistoryEntity> ConsentHistory { get; set; }
-        = new List<EmailConsentHistoryEntity>();
+    public ICollection<EmailConsentHistoryEntity> ConsentHistory { get; set; } = [];
 }

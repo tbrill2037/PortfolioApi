@@ -1,36 +1,25 @@
 ﻿using MediatR;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Queries.User;
 
 /// <summary>
 /// Represents a request to retrieve all users.
 /// </summary>
-public sealed class GetUserQuery : IRequest<List<UserResponseDTO>>
-{
-}
+public sealed record GetUserQuery : IRequest<List<UserResponseDto>>;
 
 /// <summary>
 /// Handles requests to retrieve all users.
 /// </summary>
-public sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, List<UserResponseDTO>>
+public sealed class GetUserQueryHandler(IIdentityService identityService) : IRequestHandler<GetUserQuery, List<UserResponseDto>>
 {
-    private readonly IIdentityService _identityService;
-
-    public GetUserQueryHandler(IIdentityService identityService)
+    public async Task<List<UserResponseDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
     {
-        _identityService = identityService;
-    }
-
-    public async Task<List<UserResponseDTO>> Handle(
-        GetUserQuery request,
-        CancellationToken cancellationToken)
-    {
-        var users = await _identityService.GetAllUsersAsync();
+        var users = await identityService.GetAllUsersAsync();
 
         return users
-            .Select(user => new UserResponseDTO
+            .Select(user => new UserResponseDto
             {
                 Id = user.id,
                 FullName = user.fullName,

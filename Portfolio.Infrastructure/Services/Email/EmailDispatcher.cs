@@ -13,70 +13,47 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Creates and queues outbound email messages.
 /// </summary>
-public sealed class EmailDispatcher : IEmailDispatcher
+public sealed class EmailDispatcher(
+    IEmailQueue emailQueue,
+    IOptions<EmailOptions> options,
+    ICorrelationIdGenerator idGenerator,
+    IEmailCooldownService cooldownService,
+    IClientIpService clientIpService)
+    : IEmailDispatcher
 {
-    private readonly IEmailQueue _queue;
-    private readonly EmailOptions _options;
-    private readonly ICorrelationIdGenerator _idGenerator;
-    private readonly IEmailCooldownService _cooldownService;
-    private readonly IClientIpService _clientIpService;
-
-    public EmailDispatcher(
-        IEmailQueue queue,
-        IOptions<EmailOptions> options,
-        ICorrelationIdGenerator idGenerator,
-        IEmailCooldownService cooldownService,
-        IClientIpService clientIpService)
+    public async Task QueueContactEmailAsync(ContactEmailRequest request, CancellationToken cancellationToken)
     {
-        _queue = queue;
-        _options = options.Value;
-        _idGenerator = idGenerator;
-        _cooldownService = cooldownService;
-        _clientIpService = clientIpService;
-    }
+        var clientIp = clientIpService.GetClientIp();
 
-    /// <summary>
-    /// Creates and queues a contact request email.
-    /// </summary>
-    public async Task QueueContactEmailAsync(ContactEmailRequestDTO request, CancellationToken cancellationToken = default)
-    {
-        var clientIp = _clientIpService.GetClientIp();
-
-        await _cooldownService.CheckAsync(
+        await cooldownService.CheckAsync(
             new EmailCooldownContext
             {
                 EmailAddress = request.Email,
                 IpAddress = clientIp,
-                EmailType = EmailType.Contact,
+                EmailType = EmailType.Contact
             },
             cancellationToken);
 
         var email = new EmailMessage
         {
-            CorrelationId = _idGenerator.CreateCorrelationId(),
+            CorrelationId = idGenerator.CreateCorrelationId(),
 
-            RecipientEmail = new EmailAddress
-            {
-                Address = _options.FromEmail,
-                DisplayName = _options.FromName
-            },
+            RecipientEmail = new EmailAddress(
+                Address: options.Value.FromEmail,
+                DisplayName: options.Value.FromName),
 
-            SenderEmail = new EmailAddress
-            {
-                Address = request.Email,
-                DisplayName = request.Name
-            },
+            SenderEmail = new EmailAddress(
+                Address: request.Email,
+                DisplayName: request.Name),
 
             Subject = EmailTemplateSubjects.Contact,
             TemplateType = EmailType.Contact,
             TemplatePath = EmailTemplatePaths.Contact,
 
-            TemplateModel = new ContactEmailModel
-            {
-                Name = request.Name,
-                Email = request.Email,
-                Message = request.Message
-            },
+            TemplateModel = new ContactEmailModel(
+                Name: request.Name,
+                Email: request.Email,
+                Message: request.Message),
 
             Resources =
             [
@@ -88,9 +65,7 @@ public sealed class EmailDispatcher : IEmailDispatcher
             ]
         };
 
-        await _queue.EnqueueAsync(
-            email,
-            cancellationToken);
+        await emailQueue.EnqueueAsync(email, cancellationToken);
     }
 
     public async Task QueueMarketingEmailAsync(
@@ -98,7 +73,7 @@ public sealed class EmailDispatcher : IEmailDispatcher
         EmailCampaignRecipientEntity recipient,
         IEmailTemplateModel templateModel,
         EmailCampaignTemplateDefinition template,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         if (templateModel is not NewsletterEmailModel newsletterModel)
             throw new InvalidOperationException($"Unexpected template model for campaign {campaign.Id}.");
@@ -108,19 +83,15 @@ public sealed class EmailDispatcher : IEmailDispatcher
             CampaignId = campaign.Id,
             CampaignRecipientId = recipient.Id,
 
-            CorrelationId = _idGenerator.CreateCorrelationId(),
+            CorrelationId = idGenerator.CreateCorrelationId(),
 
-            RecipientEmail = new EmailAddress
-            {
-                Address = recipient.EmailAddress,
-                DisplayName = recipient.RecipientName
-            },
+            RecipientEmail = new EmailAddress(
+                Address: recipient.EmailAddress,
+                DisplayName: recipient.RecipientName),
 
-            SenderEmail = new EmailAddress
-            {
-                Address = _options.FromEmail,
-                DisplayName = _options.FromName
-            },
+            SenderEmail = new EmailAddress(
+                Address: options.Value.FromEmail,
+                DisplayName: options.Value.FromName),
 
             Subject = newsletterModel.Title,
             TemplateType = template.EmailType,
@@ -137,6 +108,6 @@ public sealed class EmailDispatcher : IEmailDispatcher
             ]
         };
 
-        await _queue.EnqueueAsync(email, cancellationToken);
+        await emailQueue.EnqueueAsync(email, cancellationToken);
     }
 }

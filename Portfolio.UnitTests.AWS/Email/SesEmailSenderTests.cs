@@ -42,18 +42,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = fromEmail,
-                DisplayName = fromName
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: fromEmail,
+                DisplayName: fromName),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -200,18 +195,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -319,18 +309,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -434,18 +419,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -517,18 +497,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -601,18 +576,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -676,18 +646,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -755,18 +720,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -839,18 +799,13 @@ public sealed class SesEmailSenderTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Welcome to Portfolio Studio",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",

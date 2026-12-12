@@ -1,108 +1,161 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Portfolio.Api.Configuration;
 using Portfolio.Application.Common.Exceptions;
 using Portfolio.Application.Common.Exceptions.Email;
 using Portfolio.Application.Common.Responses;
-using System.Text.Json;
 
+namespace Portfolio.Api.Middleware;
 
-/// Middleware responsible for handling unhandled API exceptions and converting them
-/// into consistent HTTP error responses.
+/// <summary>
+/// Handles unhandled API exceptions and converts them into RFC 9457 Problem Details responses.
 /// </summary>
-public sealed class ApiExceptionMiddleware
+public sealed class ApiExceptionMiddleware(
+    RequestDelegate next,
+    IProblemDetailsService problemDetailsService,
+    IOptions<ProblemDetailsConfigurationOptions> options,
+    ILogger<ApiExceptionMiddleware> logger)
 {
-    private readonly RequestDelegate _next;
-    private readonly ILogger<ApiExceptionMiddleware> _logger;
-
-    public ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExceptionMiddleware> logger)
-    {
-        _next = next;
-        _logger = logger;
-    }
-
     public async Task InvokeAsync(HttpContext context)
     {
         try
         {
-            await _next(context);
+            await next(context);
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            // The client disconnected or canceled the request.
         }
         catch (Exception exception)
         {
+            if (context.Response.HasStarted)
+            {
+                throw;
+            }
+
             await HandleExceptionAsync(context, exception);
         }
     }
 
-    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private async Task HandleExceptionAsync(
+        HttpContext context,
+        Exception exception)
     {
         var traceId = context.TraceIdentifier;
         var statusCode = StatusCodes.Status500InternalServerError;
         var errorCode = ErrorCodes.Unexpected;
-        var message = "An unexpected error occurred.";
-        IDictionary<string, string[]>? errors = null;
+        var title = "An unexpected error occurred.";
+        string? detail = null;
 
-        _logger.LogError(exception, "Unhandled API exception. TraceId={TraceId}", traceId);
+        logger.LogError(exception, "Unhandled API exception. TraceId={TraceId}", traceId);
 
         switch (exception)
         {
-            case ValidationException validation:
+            case ValidationException:
                 statusCode = StatusCodes.Status400BadRequest;
                 errorCode = ErrorCodes.Validation;
-                message = validation.Message;
-                errors = validation.Errors;
-
                 break;
 
             case NotFoundException notFound:
                 statusCode = StatusCodes.Status404NotFound;
                 errorCode = ErrorCodes.NotFound;
-                message = notFound.Message;
-
+                title = "Resource not found.";
+                detail = notFound.Message;
                 break;
 
             case UnauthorizedAccessException unauthorized:
                 statusCode = StatusCodes.Status401Unauthorized;
                 errorCode = ErrorCodes.Unauthorized;
-                message = unauthorized.Message;
-
+                title = "Unauthorized.";
+                detail = unauthorized.Message;
                 break;
 
             case DbUpdateException:
                 statusCode = StatusCodes.Status500InternalServerError;
                 errorCode = ErrorCodes.Database;
-                message = "A database error occurred.";
-
+                title = "A database error occurred.";
                 break;
 
             case BadRequestException badRequest:
                 statusCode = StatusCodes.Status400BadRequest;
                 errorCode = ErrorCodes.BadRequest;
-                message = badRequest.Message;
-
+                title = "Bad request.";
+                detail = badRequest.Message;
                 break;
 
             case ForbiddenException forbidden:
                 statusCode = StatusCodes.Status403Forbidden;
                 errorCode = ErrorCodes.Forbidden;
-                message = forbidden.Message;
-
+                title = "Forbidden.";
+                detail = forbidden.Message;
                 break;
 
-            case EmailException email:
+            case EmailException:
                 statusCode = StatusCodes.Status500InternalServerError;
                 errorCode = ErrorCodes.Email;
-                message = email.Message;
-
+                title = "An email processing error occurred.";
                 break;
         }
 
+        var problemTypeBaseUrl = options.Value.BaseUrl.TrimEnd('/');
+
+        var type = exception switch
+        {
+            ValidationException => "validation-error",
+            NotFoundException => "not-found",
+            UnauthorizedAccessException => "unauthorized",
+            BadRequestException => "bad-request",
+            ForbiddenException => "forbidden",
+            DbUpdateException => "database-error",
+            EmailException => "email-error",
+            _ => "unexpected-error"
+        };
+
+        ProblemDetails problemDetails = exception switch
+        {
+            ValidationException validation => new ValidationProblemDetails(validation.Errors)
+            {
+                Type = $"{problemTypeBaseUrl}/{type}",
+                Status = statusCode,
+                Title = "One or more validation errors occurred.",
+                Instance = context.Request.Path
+            },
+
+            _ => new ProblemDetails
+            {
+                Type = $"{problemTypeBaseUrl}/{type}",
+                Status = statusCode,
+                Title = title,
+                Detail = detail,
+                Instance = context.Request.Path
+            }
+        };
+
+        problemDetails.Extensions["errorCode"] = errorCode;
+
+        context.Response.Clear();
         context.Response.StatusCode = statusCode;
-        context.Response.ContentType = "application/json";
 
-        var response = ApiResponseFactory.Failure(
-            message,
-            errorCode,
-            errors,
-            traceId);
+        if (problemDetails is ValidationProblemDetails)
+        {
+            problemDetails.Extensions["traceId"] = traceId;
 
-        await context.Response.WriteAsync(JsonSerializer.Serialize(response));
+            context.Response.ContentType = "application/problem+json";
+
+            await context.Response.WriteAsJsonAsync(
+                problemDetails,
+                problemDetails.GetType(),
+                cancellationToken: context.RequestAborted);
+
+            return;
+        }
+
+        await problemDetailsService.WriteAsync(
+            new ProblemDetailsContext
+            {
+                HttpContext = context,
+                ProblemDetails = problemDetails
+            });
     }
 }

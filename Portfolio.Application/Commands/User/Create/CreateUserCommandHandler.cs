@@ -6,18 +6,11 @@ namespace Portfolio.Application.Commands.User.Create;
 /// <summary>
 /// Handles requests to create new application users and assign their roles.
 /// </summary>
-public sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, int>
+public sealed class CreateUserCommandHandler(IIdentityService identityService) : IRequestHandler<CreateUserCommand, int>
 {
-    private readonly IIdentityService _identityService;
-
-    public CreateUserCommandHandler(IIdentityService identityService)
-    {
-        _identityService = identityService;
-    }
-
     public async Task<int> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        var created = await _identityService.CreateUserAsync(
+        var created = await identityService.CreateUserAsync(
             request.UserName,
             request.Password,
             request.Email,

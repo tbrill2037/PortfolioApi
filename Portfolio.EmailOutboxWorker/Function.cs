@@ -19,12 +19,7 @@ namespace Portfolio.EmailOutboxWorker;
 /// </summary>
 public sealed class Function
 {
-    private readonly Lazy<Task<IServiceProvider>> _serviceProvider;
-
-    public Function()
-    {
-        _serviceProvider = new Lazy<Task<IServiceProvider>>(Startup.ConfigureAsync);
-    }
+    private readonly Lazy<Task<IServiceProvider>> _serviceProvider = new(Startup.ConfigureAsync);
 
     /// <summary>
     /// Processes pending email outbox records and publishes them to the email queue.
@@ -60,13 +55,13 @@ public sealed class Function
             [LoggingProperties.TriggerType] = triggerType,
         });
 
-        logger.LogInformation("{EventName} | Email outbox processing started.", EmailLogEvents.Worker.ProcessingStarted);
+        logger.LogInformation(
+            "{EventName} | Email outbox processing started.",
+            EmailLogEvents.Worker.ProcessingStarted);
 
         try
         {
-            using var timeout = timeoutProvider.CreateTimeout(
-                context.RemainingTime,
-                buffer);
+            using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
             if (timeout is null)
             {

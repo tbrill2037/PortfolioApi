@@ -1,36 +1,28 @@
 ﻿using MediatR;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Queries.User;
 
 /// <summary>
 /// Represents a request to retrieve detailed information for all users.
 /// </summary>
-public sealed class GetAllUsersDetailsQuery : IRequest<List<UserDetailsResponseDTO>>
-{
-}
+public sealed record GetAllUsersDetailsQuery : IRequest<List<UserDetailsResponseDto>>;
 
 /// <summary>
 /// Handles requests to retrieve detailed information for all users.
 /// </summary>
-public sealed class GetAllUsersDetailsQueryHandler : IRequestHandler<GetAllUsersDetailsQuery, List<UserDetailsResponseDTO>>
+public sealed class GetAllUsersDetailsQueryHandler(IIdentityService identityService)
+    : IRequestHandler<GetAllUsersDetailsQuery, List<UserDetailsResponseDto>>
 {
-    private readonly IIdentityService _identityService;
-
-    public GetAllUsersDetailsQueryHandler(IIdentityService identityService)
-    {
-        _identityService = identityService;
-    }
-
-    public async Task<List<UserDetailsResponseDTO>> Handle(
+    public async Task<List<UserDetailsResponseDto>> Handle(
         GetAllUsersDetailsQuery request,
         CancellationToken cancellationToken)
     {
-        var users = await _identityService.GetAllUsersDetailsAsync();
+        var users = await identityService.GetAllUsersDetailsAsync();
 
         return users
-            .Select(user => new UserDetailsResponseDTO
+            .Select(user => new UserDetailsResponseDto
             {
                 Id = user.id,
                 FullName = user.userName,

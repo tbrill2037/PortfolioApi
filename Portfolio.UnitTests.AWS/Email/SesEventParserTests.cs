@@ -1,7 +1,7 @@
-﻿using FluentAssertions;
+﻿using System.Text.Json;
+using FluentAssertions;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.AWS.Services.Email;
-using System.Text.Json;
 
 namespace Portfolio.UnitTests.AWS.Email;
 

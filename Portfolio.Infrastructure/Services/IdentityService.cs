@@ -9,32 +9,29 @@ namespace Portfolio.Infra.Services;
 /// <summary>
 /// Provides user and role management operations using ASP.NET Identity.
 /// </summary>
-public class IdentityService : IIdentityService
+public class IdentityService(
+    UserManager<ApplicationUser> userManager,
+    RoleManager<IdentityRole> roleManager)
+    : IIdentityService
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly RoleManager<IdentityRole> _roleManager;
-
-    public IdentityService(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    public async Task<bool> AssignUserToRoleAsync(
+        string userName,
+        IList<string> roles,
+        CancellationToken cancellationToken)
     {
-        _userManager = userManager;
-        _roleManager = roleManager;
-    }
-
-    public async Task<bool> AssignUserToRoleAsync(string userName, IList<string> roles)
-    {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        var result = await _userManager.AddToRolesAsync(user, roles);
+        var result = await userManager.AddToRolesAsync(user, roles);
 
         return result.Succeeded;
     }
 
     public async Task<bool> CreateRoleAsync(string roleName)
     {
-        var result = await _roleManager.CreateAsync(new IdentityRole(roleName));
+        var result = await roleManager.CreateAsync(new IdentityRole(roleName));
 
         if (!result.Succeeded)
             throw new ValidationException(result.Errors);
@@ -60,12 +57,12 @@ public class IdentityService : IIdentityService
             Email = email,
         };
 
-        var result = await _userManager.CreateAsync(user, password);
+        var result = await userManager.CreateAsync(user, password);
 
         if (!result.Succeeded)
             throw new ValidationException(result.Errors);
 
-        var addUserRole = await _userManager.AddToRolesAsync(user, roles);
+        var addUserRole = await userManager.AddToRolesAsync(user, roles);
 
         if (!addUserRole.Succeeded)
             throw new ValidationException(addUserRole.Errors);
@@ -75,7 +72,7 @@ public class IdentityService : IIdentityService
 
     public async Task<bool> DeleteRoleAsync(string roleId)
     {
-        var roleDetails = await _roleManager.FindByIdAsync(roleId);
+        var roleDetails = await roleManager.FindByIdAsync(roleId);
 
         if (roleDetails == null)
             throw new NotFoundException("Role not found");
@@ -83,7 +80,7 @@ public class IdentityService : IIdentityService
         if (roleDetails.Name == "Administrator")
             throw new BadRequestException("You can not delete Administrator Role");
 
-        var result = await _roleManager.DeleteAsync(roleDetails);
+        var result = await roleManager.DeleteAsync(roleDetails);
 
         if (!result.Succeeded)
             throw new ValidationException(result.Errors);
@@ -91,9 +88,9 @@ public class IdentityService : IIdentityService
         return result.Succeeded;
     }
 
-    public async Task<bool> DeleteUserAsync(string userId)
+    public async Task<bool> DeleteUserAsync(string userId, CancellationToken cancellationToken)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
@@ -101,14 +98,14 @@ public class IdentityService : IIdentityService
         if (user.UserName == "system" || user.UserName == "admin")
             throw new Exception("You can not delete system or admin user");
 
-        var result = await _userManager.DeleteAsync(user);
+        var result = await userManager.DeleteAsync(user);
 
         return result.Succeeded;
     }
 
     public async Task<List<(string id, string fullName, string userName, string email)>> GetAllUsersAsync()
     {
-        var users = await _userManager.Users.Select(x => new
+        var users = await userManager.Users.Select(x => new
         {
             x.Id,
             x.FullName,
@@ -136,7 +133,7 @@ public class IdentityService : IIdentityService
 
     public async Task<List<(string id, string roleName)>> GetRolesAsync()
     {
-        var roles = await _roleManager.Roles.Select(x => new
+        var roles = await roleManager.Roles.Select(x => new
         {
             x.Id,
             x.Name
@@ -146,14 +143,16 @@ public class IdentityService : IIdentityService
         return roles.Select(role => (role.Id, role.Name ?? string.Empty)).ToList();
     }
 
-    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(string userId)
+    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(
+        string userId,
+        CancellationToken cancellationToken)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        var roles = await _userManager.GetRolesAsync(user);
+        var roles = await userManager.GetRolesAsync(user);
 
         return (
             user.Id,
@@ -163,14 +162,15 @@ public class IdentityService : IIdentityService
             roles);
     }
 
-    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsByUserNameAsync(string userName)
+    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsByUserNameAsync(
+        string userName)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        var roles = await _userManager.GetRolesAsync(user);
+        var roles = await userManager.GetRolesAsync(user);
 
         return (
             user.Id,
@@ -180,24 +180,24 @@ public class IdentityService : IIdentityService
             roles);
     }
 
-    public async Task<string> GetUserIdAsync(string userName)
+    public async Task<string> GetUserIdAsync(string userName, CancellationToken cancellationToken)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        return await _userManager.GetUserIdAsync(user);
+        return await userManager.GetUserIdAsync(user);
     }
 
     public async Task<string> GetUserNameAsync(string userId)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        var userName = await _userManager.GetUserNameAsync(user);
+        var userName = await userManager.GetUserNameAsync(user);
 
         if (userName == null)
             throw new NotFoundException("Username not found.");
@@ -207,46 +207,46 @@ public class IdentityService : IIdentityService
 
     public async Task<List<string>> GetUserRolesAsync(string userId)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        var roles = await _userManager.GetRolesAsync(user);
+        var roles = await userManager.GetRolesAsync(user);
 
         return roles.ToList();
     }
 
     public async Task<bool> IsInRoleAsync(string userId, string role)
     {
-        var user = await _userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
+        var user = await userManager.Users.FirstOrDefaultAsync(x => x.Id == userId);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        return await _userManager.IsInRoleAsync(user, role);
+        return await userManager.IsInRoleAsync(user, role);
     }
 
     public async Task<bool> IsUniqueUserNameAsync(string userName)
     {
-        return await _userManager.FindByNameAsync(userName) == null;
+        return await userManager.FindByNameAsync(userName) == null;
     }
 
     public async Task<bool> SigninUserAsync(string userName, string password)
     {
-        var user = await _userManager.FindByNameAsync(userName);
+        var user = await userManager.FindByNameAsync(userName);
 
         if (user == null)
             return false;
 
-        var valid = await _userManager.CheckPasswordAsync(user, password);
+        var valid = await userManager.CheckPasswordAsync(user, password);
 
         return valid;
     }
 
     public async Task<bool> UpdateUserProfileAsync(string id, string fullName, string email, IList<string> roles)
     {
-        var user = await _userManager.FindByIdAsync(id);
+        var user = await userManager.FindByIdAsync(id);
 
         if (user == null)
             throw new NotFoundException("User not found");
@@ -254,14 +254,14 @@ public class IdentityService : IIdentityService
         user.FullName = fullName;
         user.Email = email;
 
-        var result = await _userManager.UpdateAsync(user);
+        var result = await userManager.UpdateAsync(user);
 
         return result.Succeeded;
     }
 
     public async Task<(string id, string roleName)> GetRoleByIdAsync(string id)
     {
-        var role = await _roleManager.FindByIdAsync(id);
+        var role = await roleManager.FindByIdAsync(id);
 
         if (role == null)
             throw new NotFoundException("Role not found");
@@ -273,14 +273,14 @@ public class IdentityService : IIdentityService
     {
         if (roleName != null)
         {
-            var role = await _roleManager.FindByIdAsync(id);
+            var role = await roleManager.FindByIdAsync(id);
 
             if (role == null)
                 throw new NotFoundException("Role not found");
 
             role.Name = roleName;
 
-            var result = await _roleManager.UpdateAsync(role);
+            var result = await roleManager.UpdateAsync(role);
 
             return result.Succeeded;
         }
@@ -290,15 +290,15 @@ public class IdentityService : IIdentityService
 
     public async Task<bool> UpdateUserRolesAsync(string userName, IList<string> usersRole)
     {
-        var user = await _userManager.FindByNameAsync(userName);
+        var user = await userManager.FindByNameAsync(userName);
 
         if (user == null)
             throw new NotFoundException("User not found");
 
-        var existingRoles = await _userManager.GetRolesAsync(user);
-        var result = await _userManager.RemoveFromRolesAsync(user, existingRoles);
+        var existingRoles = await userManager.GetRolesAsync(user);
+        var result = await userManager.RemoveFromRolesAsync(user, existingRoles);
 
-        result = await _userManager.AddToRolesAsync(user, usersRole);
+        result = await userManager.AddToRolesAsync(user, usersRole);
 
         return result.Succeeded;
     }

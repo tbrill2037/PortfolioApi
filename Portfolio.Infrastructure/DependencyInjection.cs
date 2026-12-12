@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,6 @@ using Portfolio.Infra.Repository.Query.Base;
 using Portfolio.Infra.Services;
 using Portfolio.Infra.Services.Messaging;
 using Portfolio.Infra.Services.Security;
-using System.Text;
 
 namespace Portfolio.Infra;
 

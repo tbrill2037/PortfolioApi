@@ -14,7 +14,7 @@ public sealed class EmbeddedEmailResourceProvider : IEmailResourceProvider
     /// <summary>
     /// Loads an embedded email resource from the application assembly.
     /// </summary>
-    public async Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken = default)
+    public async Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken)
     {
         var assembly = typeof(EmbeddedEmailResourceProvider).Assembly;
 

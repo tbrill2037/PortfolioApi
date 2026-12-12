@@ -1,9 +1,6 @@
-﻿
-namespace Portfolio.Application.Common.Interfaces.Email;
+﻿namespace Portfolio.Application.Common.Interfaces.Email;
 
 public interface IEmailCampaignAudienceService
 {
-    Task<int> BuildAudienceAsync(
-        Guid campaignId,
-        CancellationToken cancellationToken);
+    Task<int> BuildAudienceAsync(Guid campaignId, CancellationToken cancellationToken);
 }

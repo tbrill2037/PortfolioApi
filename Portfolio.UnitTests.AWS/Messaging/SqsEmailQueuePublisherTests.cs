@@ -1,4 +1,5 @@
-﻿using Amazon.SQS;
+﻿using System.Text.Json;
+using Amazon.SQS;
 using Amazon.SQS.Model;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
@@ -7,7 +8,6 @@ using Portfolio.Application.Common.Models.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Infra.AWS.Messaging;
-using System.Text.Json;
 
 namespace Portfolio.UnitTests.AWS.Messaging;
 
@@ -35,18 +35,13 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -67,14 +62,10 @@ public sealed class SqsEmailQueuePublisherTests
                 MessageId = messageId
             });
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
-        var result = await publisher.PublishAsync(
-            message,
-            cancellationToken);
+        var result = await publisher.PublishAsync(message, cancellationToken);
 
         // Assert
         result.Should().Be(messageId);
@@ -122,18 +113,13 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -147,9 +133,7 @@ public sealed class SqsEmailQueuePublisherTests
                 cancellationToken))
             .ThrowsAsync(exception);
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
         var act = () => publisher.PublishAsync(message, cancellationToken);
@@ -188,18 +172,13 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -213,9 +192,7 @@ public sealed class SqsEmailQueuePublisherTests
                 cancellationToken))
             .ThrowsAsync(exception);
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
         var act = () => publisher.PublishAsync(message, cancellationToken);
@@ -255,18 +232,13 @@ public sealed class SqsEmailQueuePublisherTests
 
         var message = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "noreply@example.com",
-                DisplayName = "Portfolio Studio"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "noreply@example.com",
+                DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -281,9 +253,7 @@ public sealed class SqsEmailQueuePublisherTests
                 MessageId = "test-message-id"
             });
 
-        var publisher = new SqsEmailQueuePublisher(
-            sqs.Object,
-            options);
+        var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
         // Act
         var result = await publisher.PublishAsync(message, cancellationToken);

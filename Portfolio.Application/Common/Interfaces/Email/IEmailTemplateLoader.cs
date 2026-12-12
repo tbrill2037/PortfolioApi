@@ -5,11 +5,5 @@
 /// </summary>
 public interface IEmailTemplateLoader
 {
-    /// <summary>
-    /// Loads an email template from the configured template source.
-    /// </summary>
-    /// <param name="templatePath">The relative path to the email template.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The email template content.</returns>
-    Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken = default);
+    Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken);
 }

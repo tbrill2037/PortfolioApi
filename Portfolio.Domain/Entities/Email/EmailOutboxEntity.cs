@@ -1,12 +1,10 @@
-﻿namespace Portfolio.Domain.Entities;
+﻿namespace Portfolio.Domain.Entities.Email;
 
 /// <summary>
 /// Represents an email message waiting to be published to the dispatch queue.
 /// </summary>
-public sealed class EmailOutboxEntity
+public sealed class EmailOutboxEntity : BaseEntity
 {
-    public Guid Id { get; set; }
-
     public Guid EmailMessageId { get; set; }
 
     public required string PayloadJson { get; set; }

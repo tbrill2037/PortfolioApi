@@ -1,9 +1,10 @@
-﻿
-using Portfolio.Application.Common.Models.Email;
-using Portfolio.Domain.Enums.Email;
+﻿using Portfolio.Domain.Enums.Email;
 
 namespace Portfolio.Application.Common.Interfaces.Email;
 
+/// <summary>
+/// Defines operations for determining email marketing eligibility based on user preferences and consent.
+/// </summary>
 public interface IEmailMarketingEligibilityService
 {
     Task<bool> IsEligibleAsync(

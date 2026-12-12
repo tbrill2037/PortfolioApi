@@ -1,4 +1,4 @@
-﻿namespace Portfolio.Application.Common.Models.Execution;
+﻿namespace Portfolio.Application.Common.Execution;
 
 /// <summary>
 /// Represents the timeout information used during execution.

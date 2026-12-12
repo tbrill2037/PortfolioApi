@@ -1,37 +1,26 @@
 ﻿using MediatR;
 using Portfolio.Application.Common.Interfaces;
-using Portfolio.Application.DTOs;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Application.Queries.User;
 
 /// <summary>
 /// Represents a request to retrieve detailed user information by identifier.
 /// </summary>
-public sealed class GetUserDetailsQuery : IRequest<UserDetailsResponseDTO>
-{
-    public required string UserId { get; set; }
-}
+public sealed record GetUserDetailsQuery(string UserId) : IRequest<UserDetailsResponseDto>;
 
 /// <summary>
 /// Handles requests to retrieve detailed user information by identifier.
 /// </summary>
-public sealed class GetUserDetailsQueryHandler : IRequestHandler<GetUserDetailsQuery, UserDetailsResponseDTO>
+public sealed class GetUserDetailsQueryHandler(IIdentityService identityService)
+    : IRequestHandler<GetUserDetailsQuery, UserDetailsResponseDto>
 {
-    private readonly IIdentityService _identityService;
-
-    public GetUserDetailsQueryHandler(IIdentityService identityService)
-    {
-        _identityService = identityService;
-    }
-
-    public async Task<UserDetailsResponseDTO> Handle(
-        GetUserDetailsQuery request,
-        CancellationToken cancellationToken)
+    public async Task<UserDetailsResponseDto> Handle(GetUserDetailsQuery request, CancellationToken cancellationToken)
     {
         var (userId, fullName, userName, email, roles) =
-            await _identityService.GetUserDetailsAsync(request.UserId);
+            await identityService.GetUserDetailsAsync(request.UserId, cancellationToken);
 
-        return new UserDetailsResponseDTO
+        return new UserDetailsResponseDto
         {
             Id = userId,
             FullName = fullName,

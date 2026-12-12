@@ -5,10 +5,8 @@ namespace Portfolio.Domain.Entities.Email;
 /// <summary>
 /// Represents a recipient and delivery state for an email campaign.
 /// </summary>
-public sealed class EmailCampaignRecipientEntity
+public sealed class EmailCampaignRecipientEntity : BaseEntity
 {
-    public Guid Id { get; set; }
-
     public Guid CampaignId { get; set; }
 
     public EmailCampaignEntity? Campaign { get; set; }

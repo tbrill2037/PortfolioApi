@@ -1,95 +1,80 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Domain.Entities;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Data;
-using System.Text.Json;
 
 namespace Portfolio.Infra.Services.Email;
 
 /// <summary>
 /// Persists email messages and their outbox entries.
 /// </summary>
-public sealed class EmailQueue : IEmailQueue
+public sealed class EmailQueue(
+    IEmailRepository emailRepository,
+    IEmailOutboxRepository outboxRepository,
+    ApplicationDbContext dbContext,
+    IHttpContextAccessor httpContextAccessor,
+    IEmailOutboxNotifier outboxNotifier,
+    ILogger<EmailQueue> logger)
+    : IEmailQueue
 {
-    private readonly ILogger<EmailQueue> _logger;
-    private readonly IEmailRepository _emailRepository;
-    private readonly IEmailOutboxRepository _outboxRepository;
-    private readonly ApplicationDbContext _dbContext;
-    private readonly IHttpContextAccessor _httpContextAccessor;
-    private readonly IEmailOutboxNotifier _outboxNotifier;
-
-    public EmailQueue(
-        ILogger<EmailQueue> logger,
-        IEmailRepository emailRepository,
-        IEmailOutboxRepository outboxRepository,
-        ApplicationDbContext dbContext,
-        IHttpContextAccessor httpContextAccessor,
-        IEmailOutboxNotifier outboxNotifier)
+    public async Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken)
     {
-        _logger = logger;
-        _emailRepository = emailRepository;
-        _outboxRepository = outboxRepository;
-        _dbContext = dbContext;
-        _httpContextAccessor = httpContextAccessor;
-        _outboxNotifier = outboxNotifier;
-    }
-
-    public async Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken = default)
-    {
-        using var scope = _logger.BeginScope(new Dictionary<string, object?>
+        using var scope = logger.BeginScope(new Dictionary<string, object?>
         {
             [LoggingProperties.Operation] = LoggingOperations.QueueEmail,
             [LoggingProperties.EmailId] = message.Id,
             [LoggingProperties.CorrelationId] = message.CorrelationId,
             [LoggingProperties.CampaignId] = message.CampaignId,
             [LoggingProperties.EmailTemplateType] = message.TemplateType,
-            [LoggingProperties.RequestId] = _httpContextAccessor.HttpContext?.TraceIdentifier,
+            [LoggingProperties.RequestId] = httpContextAccessor.HttpContext?.TraceIdentifier,
         });
 
-        _logger.LogInformation("{EventName} | Queue request received.", EmailLogEvents.Queue.QueueRequested);
+        logger.LogInformation("{EventName} | Queue request received.", EmailLogEvents.Queue.QueueRequested);
 
-        _logger.LogInformation("{EventName} | Persisting email.", EmailLogEvents.Queue.PersistingEmail);
+        logger.LogInformation("{EventName} | Persisting email.", EmailLogEvents.Queue.PersistingEmail);
 
-        var strategy = _dbContext.Database.CreateExecutionStrategy();
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
         await strategy.ExecuteAsync(async () =>
         {
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
             try
             {
                 var campaignRecipient = await GetCampaignRecipientAsync(message, cancellationToken);
 
-                var existingEmail = await _emailRepository.GetByIdAsync(message.Id, cancellationToken);
+                var existingEmail = await emailRepository.GetByIdAsync(message.Id, cancellationToken);
 
                 if (existingEmail is not null)
                 {
                     if (existingEmail.CampaignId != message.CampaignId)
                     {
-                        throw new InvalidOperationException($"Email {message.Id} already exists but belongs to a different campaign.");
+                        throw new InvalidOperationException(
+                            $"Email {message.Id} already exists but belongs to a different campaign.");
                     }
 
                     if (message.CampaignRecipientId.HasValue && campaignRecipient?.EmailMessageId != message.Id)
                     {
-                        throw new InvalidOperationException($"Email {message.Id} already exists but is not associated with campaign recipient {message.CampaignRecipientId}.");
+                        throw new InvalidOperationException(
+                            $"Email {message.Id} already exists but is not associated with campaign recipient {message.CampaignRecipientId}.");
                     }
 
-                    _logger.LogInformation("{EventName} | Email already exists. Skipping duplicate enqueue.", EmailLogEvents.Queue.EmailPersisted);
+                    logger.LogInformation(
+                        "{EventName} | Email already exists. Skipping duplicate enqueue.", EmailLogEvents.Queue.EmailPersisted);
 
                     await transaction.CommitAsync(cancellationToken);
 
                     return;
                 }
 
-                var emailEntity = new EmailMessageEntity
+                var emailEntity = new EmailMessageEntity(message.Id)
                 {
-                    Id = message.Id,
                     CorrelationId = message.CorrelationId,
                     CampaignId = message.CampaignId,
                     Recipient = message.RecipientEmail.Address,
@@ -100,21 +85,19 @@ public sealed class EmailQueue : IEmailQueue
                     TemplateType = message.TemplateType,
                     TemplatePath = message.TemplatePath,
                     Status = EmailStatus.Pending,
-                    RetryCount = 0,
-                    CreatedUtc = DateTime.UtcNow,
+                    RetryCount = 0
                 };
 
-                await _emailRepository.AddAsync(emailEntity, cancellationToken);
+                await emailRepository.AddAsync(emailEntity, cancellationToken);
 
                 var outbox = new EmailOutboxEntity
                 {
-                    Id = Guid.NewGuid(),
                     EmailMessageId = message.Id,
                     PayloadJson = JsonSerializer.Serialize(message),
                     CreatedUtc = DateTime.UtcNow,
                 };
 
-                await _outboxRepository.AddAsync(outbox, cancellationToken);
+                await outboxRepository.AddAsync(outbox, cancellationToken);
 
                 if (campaignRecipient is not null)
                 {
@@ -123,19 +106,19 @@ public sealed class EmailQueue : IEmailQueue
                     campaignRecipient.QueuedUtc = DateTime.UtcNow;
                 }
 
-                await _dbContext.SaveChangesAsync(cancellationToken);
+                await dbContext.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
 
-                _logger.LogInformation("{EventName} | Email persisted in outbox.", EmailLogEvents.Queue.EmailPersisted);
+                logger.LogInformation("{EventName} | Email persisted in outbox.", EmailLogEvents.Queue.EmailPersisted);
             }
             catch (Exception ex)
             {
-                _logger.LogError(
+                logger.LogError(
                     ex,
                     "{EventName} | Failed to persist email in outbox.",
                     EmailLogEvents.Queue.PersistenceFailed);
 
-                await transaction.RollbackAsync(cancellationToken);
+                await transaction.RollbackAsync(CancellationToken.None);
 
                 throw;
             }
@@ -143,45 +126,63 @@ public sealed class EmailQueue : IEmailQueue
 
         try
         {
-            await _outboxNotifier.NotifyAsync(message.Id, cancellationToken);
+            await outboxNotifier.NotifyAsync(message.Id, cancellationToken);
+        }
+        catch (OperationCanceledException ex)
+        {
+            logger.LogDebug(
+                ex,
+                "Outbox notification cancelled for email {EmailId}.",
+                message.Id);
+
+            throw;
         }
         catch (Exception ex)
         {
-            _logger.LogError(
+            logger.LogError(
                 ex,
                 "Failed to notify outbox worker for email {EmailId}. The email remains persisted and will be picked up by scheduled reconciliation.",
                 message.Id);
         }
     }
 
-    private async Task<EmailCampaignRecipientEntity?> GetCampaignRecipientAsync(EmailMessage message, CancellationToken cancellationToken)
+    private async Task<EmailCampaignRecipientEntity?> GetCampaignRecipientAsync(
+        EmailMessage message,
+        CancellationToken cancellationToken)
     {
         if (message.CampaignRecipientId is null)
             return null;
 
-        var recipient = await _dbContext.EmailCampaignRecipients.SingleOrDefaultAsync(x => x.Id == message.CampaignRecipientId.Value, cancellationToken);
+        var recipient = await dbContext.EmailCampaignRecipients.SingleOrDefaultAsync(
+            x => x.Id == message.CampaignRecipientId.Value,
+            cancellationToken);
 
         switch (recipient)
         {
             case null:
-                throw new InvalidOperationException($"Campaign recipient {message.CampaignRecipientId} was not found.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {message.CampaignRecipientId} was not found.");
 
             case { CampaignId: var campaignId } when campaignId != message.CampaignId:
-                throw new InvalidOperationException($"Campaign recipient {recipient.Id} does not belong to campaign {message.CampaignId}.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {recipient.Id} does not belong to campaign {message.CampaignId}.");
 
             case { EmailMessageId: var emailId }
                 when emailId.HasValue && emailId != message.Id:
-                throw new InvalidOperationException($"Campaign recipient {recipient.Id} is already associated with another email.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {recipient.Id} is already associated with another email.");
 
             case { Status: EmailCampaignRecipientStatus.Pending }:
                 break;
 
             case { Status: EmailCampaignRecipientStatus.Queued, EmailMessageId: var emailId }
                 when emailId == message.Id:
+
                 break;
 
             default:
-                throw new InvalidOperationException($"Campaign recipient {recipient.Id} cannot be queued from status {recipient.Status}.");
+                throw new InvalidOperationException(
+                    $"Campaign recipient {recipient.Id} cannot be queued from status {recipient.Status}.");
         }
 
         return recipient;

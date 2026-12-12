@@ -1,14 +1,14 @@
-﻿using FluentAssertions;
+﻿using System.Text.Json;
+using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Email.Configuration;
 using Portfolio.Infra.Services.Email;
-using System.Text.Json;
 using Xunit;
 
 namespace Portfolio.UnitTests.Email;
@@ -24,18 +24,13 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -44,7 +39,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -59,7 +53,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         outboxRepository
             .Setup(x => x.MarkPublishedAsync(
@@ -78,10 +72,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -121,18 +112,13 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -141,7 +127,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -156,7 +141,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
@@ -168,10 +153,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -213,18 +195,13 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -233,7 +210,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -249,7 +225,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
@@ -261,10 +237,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -307,7 +280,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = "null",
             CreatedUtc = DateTime.UtcNow,
@@ -322,16 +294,13 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         var options = Options.Create(new EmailProcessingOptions
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -372,7 +341,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = "{",
             CreatedUtc = DateTime.UtcNow,
@@ -387,16 +355,13 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         var options = Options.Create(new EmailProcessingOptions
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -437,18 +402,13 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -457,7 +417,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -472,7 +431,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
@@ -491,10 +450,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(
@@ -547,18 +503,13 @@ public sealed class EmailOutboxProcessorTests
 
         var email = new EmailMessage
         {
-            Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -567,7 +518,6 @@ public sealed class EmailOutboxProcessorTests
 
         var outbox = new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
@@ -582,7 +532,7 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<int>(),
                 It.IsAny<DateTime>(),
                 cancellationToken))
-            .ReturnsAsync(new List<EmailOutboxEntity> { outbox });
+            .ReturnsAsync([outbox]);
 
         queuePublisher
             .Setup(x => x.PublishAsync(
@@ -594,10 +544,7 @@ public sealed class EmailOutboxProcessorTests
         {
             ApplicationMaxEmailsPerSecond = 10,
             ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3,
-            MaxEmailRetries = 3,
-            MaxDLQRetries = 3,
-            MaxEventRetries = 3
+            MaxOutboxRetries = 3
         });
 
         var processor = new EmailOutboxProcessor(

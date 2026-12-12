@@ -10,59 +10,46 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Builds and persists campaign recipient snapshots.
 /// </summary>
-public sealed class EmailCampaignAudienceService : IEmailCampaignAudienceService
+public sealed class EmailCampaignAudienceService(
+    ApplicationDbContext dbContext,
+    IEmailMarketingEligibilityService eligibilityService)
+    : IEmailCampaignAudienceService
 {
-    private readonly ApplicationDbContext _dbContext;
-    private readonly IEmailMarketingEligibilityService _eligibilityService;
-
-    public EmailCampaignAudienceService(
-        ApplicationDbContext dbContext,
-        IEmailMarketingEligibilityService eligibilityService)
+    public async Task<int> BuildAudienceAsync(Guid campaignId, CancellationToken cancellationToken)
     {
-        _dbContext = dbContext;
-        _eligibilityService = eligibilityService;
-    }
-
-    public async Task<int> BuildAudienceAsync(
-        Guid campaignId,
-        CancellationToken cancellationToken)
-    {
-        var campaign = await _dbContext.EmailCampaigns
+        var campaign = await dbContext.EmailCampaigns
             .FirstOrDefaultAsync(
                 x => x.Id == campaignId,
                 cancellationToken);
 
         if (campaign is null)
-            throw new KeyNotFoundException(
-                $"Email campaign '{campaignId}' was not found.");
+            throw new KeyNotFoundException($"Email campaign '{campaignId}' was not found.");
 
-        if (campaign.Status is not EmailCampaignStatus.Draft
-            and not EmailCampaignStatus.Scheduled)
+        if (campaign.Status is not EmailCampaignStatus.Draft and not EmailCampaignStatus.Scheduled)
         {
             throw new InvalidOperationException(
                 $"Cannot build an audience for a campaign with status '{campaign.Status}'.");
         }
 
         if (!Enum.IsDefined(campaign.Category))
-            throw new InvalidOperationException(
-                $"Campaign '{campaignId}' has an invalid marketing category.");
+            throw new InvalidOperationException($"Campaign '{campaignId}' has an invalid marketing category.");
 
-        var existingUserIds = await _dbContext.EmailCampaignRecipients
+        var existingUserIds = await dbContext.EmailCampaignRecipients
             .Where(x => x.CampaignId == campaignId)
             .Select(x => x.UserId)
             .ToHashSetAsync(cancellationToken);
 
-        var eligibleUserIds = await _eligibilityService
+        var eligibleUserIds = await eligibilityService
             .GetEligibleUserIdsAsync(
-                campaign.Category,
-                cancellationToken);
+            campaign.Category,
+            cancellationToken);
 
         eligibleUserIds.ExceptWith(existingUserIds);
 
         if (eligibleUserIds.Count == 0)
             return 0;
 
-        var users = await _dbContext.Users
+        var users = await dbContext.Users
             .AsNoTracking()
             .Where(x => eligibleUserIds.Contains(x.Id))
             .ToListAsync(cancellationToken);
@@ -72,7 +59,6 @@ public sealed class EmailCampaignAudienceService : IEmailCampaignAudienceService
         var recipients = users.Select(user =>
             new EmailCampaignRecipientEntity
             {
-                Id = Guid.NewGuid(),
                 CampaignId = campaignId,
                 UserId = user.Id,
                 EmailAddress = user.Email!,
@@ -81,11 +67,9 @@ public sealed class EmailCampaignAudienceService : IEmailCampaignAudienceService
                 CreatedUtc = now
             }).ToList();
 
-        await _dbContext.EmailCampaignRecipients.AddRangeAsync(
-            recipients,
-            cancellationToken);
+        await dbContext.EmailCampaignRecipients.AddRangeAsync(recipients, cancellationToken);
 
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
 
         return recipients.Count;
     }

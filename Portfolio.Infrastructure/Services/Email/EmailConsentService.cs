@@ -7,15 +7,8 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Manages master and category-level marketing consent.
 /// </summary>
-public sealed class EmailConsentService : IEmailConsentService
+public sealed class EmailConsentService(IEmailConsentRepository consentRepository) : IEmailConsentService
 {
-    private readonly IEmailConsentRepository _consentRepository;
-
-    public EmailConsentService(IEmailConsentRepository consentRepository)
-    {
-        _consentRepository = consentRepository;
-    }
-
     public async Task SetMasterConsentAsync(
         string userId,
         bool isOptedIn,
@@ -24,9 +17,7 @@ public sealed class EmailConsentService : IEmailConsentService
         string? ipAddress,
         CancellationToken cancellationToken)
     {
-        var preference = await _consentRepository.GetPreferenceAsync(
-            userId,
-            cancellationToken);
+        var preference = await consentRepository.GetPreferenceAsync(userId, cancellationToken);
 
         var isNewPreference = preference is null;
 
@@ -37,9 +28,7 @@ public sealed class EmailConsentService : IEmailConsentService
                 UserId = userId
             };
 
-            await _consentRepository.AddPreferenceAsync(
-                preference,
-                cancellationToken);
+            await consentRepository.AddPreferenceAsync(preference, cancellationToken);
         }
 
         if (!isNewPreference && preference.MarketingOptIn == isOptedIn)
@@ -54,7 +43,7 @@ public sealed class EmailConsentService : IEmailConsentService
         else
             preference.UnsubscribedUtc = now;
 
-        await _consentRepository.AddHistoryAsync(
+        await consentRepository.AddHistoryAsync(
             CreateHistory(
                 userId,
                 isOptedIn,
@@ -64,7 +53,7 @@ public sealed class EmailConsentService : IEmailConsentService
                 now),
             cancellationToken);
 
-        await _consentRepository.SaveChangesAsync(cancellationToken);
+        await consentRepository.SaveChangesAsync(cancellationToken);
     }
 
     public async Task SetCategoryConsentAsync(
@@ -76,9 +65,7 @@ public sealed class EmailConsentService : IEmailConsentService
         string? ipAddress,
         CancellationToken cancellationToken)
     {
-        var preference = await _consentRepository.GetPreferenceAsync(
-            userId,
-            cancellationToken);
+        var preference = await consentRepository.GetPreferenceAsync(userId, cancellationToken);
 
         if (preference is null)
         {
@@ -87,12 +74,10 @@ public sealed class EmailConsentService : IEmailConsentService
                 UserId = userId
             };
 
-            await _consentRepository.AddPreferenceAsync(
-                preference,
-                cancellationToken);
+            await consentRepository.AddPreferenceAsync(preference, cancellationToken);
         }
 
-        var categoryPreference = await _consentRepository.GetCategoryPreferenceAsync(
+        var categoryPreference = await consentRepository.GetCategoryPreferenceAsync(
             userId,
             category,
             cancellationToken);
@@ -107,9 +92,7 @@ public sealed class EmailConsentService : IEmailConsentService
                 Category = category
             };
 
-            await _consentRepository.AddCategoryPreferenceAsync(
-                categoryPreference,
-                cancellationToken);
+            await consentRepository.AddCategoryPreferenceAsync(categoryPreference, cancellationToken);
         }
 
         if (!isNewCategoryPreference && categoryPreference.IsOptedIn == isOptedIn)
@@ -124,7 +107,7 @@ public sealed class EmailConsentService : IEmailConsentService
         else
             categoryPreference.UnsubscribedUtc = now;
 
-        await _consentRepository.AddHistoryAsync(
+        await consentRepository.AddHistoryAsync(
             CreateHistory(
                 userId,
                 isOptedIn,
@@ -135,7 +118,7 @@ public sealed class EmailConsentService : IEmailConsentService
                 category),
             cancellationToken);
 
-        await _consentRepository.SaveChangesAsync(cancellationToken);
+        await consentRepository.SaveChangesAsync(cancellationToken);
     }
 
     private static EmailConsentHistoryEntity CreateHistory(

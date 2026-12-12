@@ -5,11 +5,11 @@ using Amazon.Lambda.SQSEvents;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Portfolio.Application.Common.AWS;
 using Portfolio.Application.Common.Exceptions;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Interfaces.Execution;
 using Portfolio.Application.Common.Logging;
-using Portfolio.Application.Common.AWS;
 using Portfolio.Infra.AWS.Configuration;
 using Portfolio.Infra.AWS.Utilities;
 
@@ -22,12 +22,7 @@ namespace Portfolio.EmailEventWorker;
 /// </summary>
 public sealed class Function
 {
-    private readonly Lazy<Task<IServiceProvider>> _serviceProvider;
-
-    public Function()
-    {
-        _serviceProvider = new Lazy<Task<IServiceProvider>>(Startup.ConfigureAsync);
-    }
+    private readonly Lazy<Task<IServiceProvider>> _serviceProvider = new(Startup.ConfigureAsync);
 
     /// <summary>
     /// Processes email events received from the SQS queue.
@@ -74,9 +69,7 @@ public sealed class Function
             var receiveCount = SqsMessageHelper.GetReceiveCount(record);
             var sentTimestamp = SqsMessageHelper.GetSentTimestamp(record);
 
-            TimeSpan? messageAge = sentTimestamp.HasValue
-                ? DateTimeOffset.UtcNow - sentTimestamp.Value
-                : null;
+            TimeSpan? messageAge = sentTimestamp.HasValue ? DateTimeOffset.UtcNow - sentTimestamp.Value : null;
 
             try
             {
@@ -91,13 +84,9 @@ public sealed class Function
 
                 var emailEvent = emailEventParser.Parse(record.Body);
 
-                logger.LogInformation(
-                    "{EventName} | Email event received.",
-                    EmailLogEvents.Worker.MessageReceived);
+                logger.LogInformation("{EventName} | Email event received.", EmailLogEvents.Worker.MessageReceived);
 
-                using var timeout = timeoutProvider.CreateTimeout(
-                    context.RemainingTime,
-                    buffer);
+                using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
                 if (timeout is null)
                 {
@@ -123,8 +112,7 @@ public sealed class Function
             }
             catch (OperationCanceledException ex)
             {
-                logger.LogWarning(
-                    ex,
+                logger.LogWarning(ex,
                     "{EventName} | Email event processing cancelled.",
                     EmailLogEvents.Worker.ProcessingCancelled);
 

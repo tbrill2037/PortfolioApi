@@ -28,9 +28,7 @@ public sealed class EmailSuppressionServiceTests
     public async Task ProcessAsync_PermanentBounce_CreatesHardBounceSuppression()
     {
         // Arrange
-        var emailEvent = CreateEmailEvent(
-            EmailEventType.Bounce,
-            EmailBounceType.Permanent);
+        var emailEvent = CreateEmailEvent(EmailEventType.Bounce, EmailBounceType.Permanent);
 
         _suppressionRepository
             .Setup(x => x.ExistsAsync(
@@ -40,10 +38,7 @@ public sealed class EmailSuppressionServiceTests
             .ReturnsAsync(false);
 
         // Act
-        await _sut.ProcessAsync(
-            "recipient@example.com",
-            emailEvent,
-            CancellationToken.None);
+        await _sut.ProcessAsync("recipient@example.com", emailEvent, CancellationToken.None);
 
         // Assert
         _suppressionRepository.Verify(
@@ -70,10 +65,7 @@ public sealed class EmailSuppressionServiceTests
             .ReturnsAsync(false);
 
         // Act
-        await _sut.ProcessAsync(
-            "recipient@example.com",
-            emailEvent,
-            CancellationToken.None);
+        await _sut.ProcessAsync("recipient@example.com", emailEvent, CancellationToken.None);
 
         // Assert
         _suppressionRepository.Verify(
@@ -89,19 +81,13 @@ public sealed class EmailSuppressionServiceTests
     [InlineData(EmailBounceType.Transient)]
     [InlineData(EmailBounceType.Undetermined)]
     [InlineData(EmailBounceType.Unknown)]
-    public async Task ProcessAsync_NonPermanentBounce_DoesNotCreateSuppression(
-        EmailBounceType bounceType)
+    public async Task ProcessAsync_NonPermanentBounce_DoesNotCreateSuppression(EmailBounceType bounceType)
     {
         // Arrange
-        var emailEvent = CreateEmailEvent(
-            EmailEventType.Bounce,
-            bounceType);
+        var emailEvent = CreateEmailEvent(EmailEventType.Bounce, bounceType);
 
         // Act
-        await _sut.ProcessAsync(
-            "recipient@example.com",
-            emailEvent,
-            CancellationToken.None);
+        await _sut.ProcessAsync("recipient@example.com", emailEvent, CancellationToken.None);
 
         // Assert
         _suppressionRepository.Verify(
@@ -122,9 +108,7 @@ public sealed class EmailSuppressionServiceTests
     public async Task ProcessAsync_AlreadySuppressed_DoesNotCreateDuplicate()
     {
         // Arrange
-        var emailEvent = CreateEmailEvent(
-            EmailEventType.Bounce,
-            EmailBounceType.Permanent);
+        var emailEvent = CreateEmailEvent(EmailEventType.Bounce, EmailBounceType.Permanent);
 
         _suppressionRepository
             .Setup(x => x.ExistsAsync(
@@ -134,10 +118,7 @@ public sealed class EmailSuppressionServiceTests
             .ReturnsAsync(true);
 
         // Act
-        await _sut.ProcessAsync(
-            "recipient@example.com",
-            emailEvent,
-            CancellationToken.None);
+        await _sut.ProcessAsync("recipient@example.com", emailEvent, CancellationToken.None);
 
         // Assert
         _suppressionRepository.Verify(
@@ -163,8 +144,7 @@ public sealed class EmailSuppressionServiceTests
         string expectedNormalizedAddress)
     {
         // Arrange
-        var emailEvent = CreateEmailEvent(
-            EmailEventType.Complaint);
+        var emailEvent = CreateEmailEvent(EmailEventType.Complaint);
 
         _suppressionRepository
             .Setup(x => x.ExistsAsync(
@@ -174,10 +154,7 @@ public sealed class EmailSuppressionServiceTests
             .ReturnsAsync(false);
 
         // Act
-        await _sut.ProcessAsync(
-            recipientEmail,
-            emailEvent,
-            CancellationToken.None);
+        await _sut.ProcessAsync(recipientEmail, emailEvent, CancellationToken.None);
 
         // Assert
         _suppressionRepository.Verify(
@@ -195,10 +172,7 @@ public sealed class EmailSuppressionServiceTests
         var emailEvent = CreateEmailEvent(EmailEventType.Delivery);
 
         // Act
-        await _sut.ProcessAsync(
-            "recipient@example.com",
-            emailEvent,
-            CancellationToken.None);
+        await _sut.ProcessAsync("recipient@example.com", emailEvent, CancellationToken.None);
 
         // Assert
         _suppressionRepository.Verify(
@@ -215,9 +189,7 @@ public sealed class EmailSuppressionServiceTests
             Times.Never);
     }
 
-    private static EmailEvent CreateEmailEvent(
-        EmailEventType eventType,
-        EmailBounceType? bounceType = null)
+    private static EmailEvent CreateEmailEvent(EmailEventType eventType, EmailBounceType? bounceType = null)
     {
         return new EmailEvent
         {

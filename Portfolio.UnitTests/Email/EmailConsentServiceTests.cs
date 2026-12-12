@@ -28,8 +28,7 @@ public sealed class EmailConsentServiceTests
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((UserEmailPreferenceEntity?)null);
 
-        await _service.SetMasterConsentAsync(
-            userId, true, "AccountSettings", "v1", null, CancellationToken.None);
+        await _service.SetMasterConsentAsync(userId, true, "AccountSettings", "v1", null, CancellationToken.None);
 
         _repository.Verify(x => x.AddPreferenceAsync(
             It.Is<UserEmailPreferenceEntity>(p =>
@@ -60,8 +59,7 @@ public sealed class EmailConsentServiceTests
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((UserEmailPreferenceEntity?)null);
 
-        await _service.SetMasterConsentAsync(
-            userId, false, "UnsubscribeLink", "v1", null, CancellationToken.None);
+        await _service.SetMasterConsentAsync(userId, false, "UnsubscribeLink", "v1", null, CancellationToken.None);
 
         _repository.Verify(x => x.AddHistoryAsync(
             It.Is<EmailConsentHistoryEntity>(h =>
@@ -87,8 +85,7 @@ public sealed class EmailConsentServiceTests
                 MarketingOptIn = true
             });
 
-        await _service.SetMasterConsentAsync(
-            userId, true, "AccountSettings", "v1", null, CancellationToken.None);
+        await _service.SetMasterConsentAsync(userId, true, "AccountSettings", "v1", null, CancellationToken.None);
 
         _repository.Verify(
             x => x.AddHistoryAsync(
@@ -116,8 +113,7 @@ public sealed class EmailConsentServiceTests
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(preference);
 
-        await _service.SetMasterConsentAsync(
-            userId, false, "AccountSettings", "v1", null, CancellationToken.None);
+        await _service.SetMasterConsentAsync(userId, false, "AccountSettings", "v1", null, CancellationToken.None);
 
         preference.MarketingOptIn.Should().BeFalse();
 

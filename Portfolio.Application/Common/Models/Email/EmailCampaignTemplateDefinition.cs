@@ -2,6 +2,7 @@
 
 namespace Portfolio.Application.Common.Models.Email;
 
-public sealed record EmailCampaignTemplateDefinition(
-    EmailType EmailType,
-    string TemplatePath);
+/// <summary>
+/// Defines the email type and template path used to render an email campaign.
+/// </summary>
+public sealed record EmailCampaignTemplateDefinition(EmailType EmailType, string TemplatePath);

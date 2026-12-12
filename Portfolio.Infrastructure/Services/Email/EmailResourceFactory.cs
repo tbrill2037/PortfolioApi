@@ -13,9 +13,7 @@ public static class EmailResourceFactory
     /// <summary>
     /// Creates an embedded email resource loaded from application assembly assets.
     /// </summary>
-    public static EmailResource CreateEmbedded(
-        string fileName,
-        string contentId)
+    public static EmailResource CreateEmbedded(string fileName, string contentId)
     {
         return new EmailResource
         {

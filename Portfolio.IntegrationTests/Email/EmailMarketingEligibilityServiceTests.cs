@@ -178,9 +178,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         result.Should().Contain(user.Id);
@@ -201,9 +199,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         result.Should().NotContain(user.Id);
@@ -224,9 +220,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         result.Should().NotContain(user.Id);
@@ -247,9 +241,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         result.Should().NotContain(user.Id);
@@ -273,9 +265,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         result.Should().NotContain(user.Id);
@@ -299,9 +289,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         result.Should().NotContain(user.Id);
@@ -322,9 +310,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         result.Should().NotContain(user.Id);
@@ -345,26 +331,20 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var service = CreateService(dbContext);
 
         // Act
-        var result = await service.GetEligibleUserIdsAsync(
-            EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+        var result = await service.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, cancellationToken);
 
         // Assert
         user.Email.Should().BeNull();
         result.Should().NotContain(user.Id);
     }
 
-    private static EmailMarketingEligibilityService CreateService(
-        ApplicationDbContext dbContext)
+    private static EmailMarketingEligibilityService CreateService(ApplicationDbContext dbContext)
     {
         var consentRepository = new EmailConsentRepository(dbContext);
         var suppressionRepository = new EmailSuppressionRepository(dbContext);
         var eligibilityRepository = new EmailMarketingEligibilityRepository(dbContext);
 
-        return new EmailMarketingEligibilityService(
-            consentRepository,
-            suppressionRepository,
-            eligibilityRepository);
+        return new EmailMarketingEligibilityService(consentRepository, suppressionRepository, eligibilityRepository);
     }
 
     private static async Task<ApplicationUser> AddUserWithConsentAsync(
@@ -378,9 +358,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
     {
         var userId = Guid.NewGuid().ToString();
         var userName = $"eligibility-{Guid.NewGuid():N}";
-        var email = includeEmail
-            ? $"eligibility-{Guid.NewGuid():N}@example.com"
-            : null;
+        var email = includeEmail ? $"eligibility-{Guid.NewGuid():N}@example.com" : null;
 
         var user = new ApplicationUser
         {
@@ -402,9 +380,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         };
 
         await dbContext.Users.AddAsync(user, cancellationToken);
-        await dbContext.UserEmailPreferences.AddAsync(
-            preference,
-            cancellationToken);
+        await dbContext.UserEmailPreferences.AddAsync(preference, cancellationToken);
 
         if (addCategoryPreference)
         {
@@ -415,9 +391,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
                 IsOptedIn = categoryOptIn
             };
 
-            await dbContext.UserEmailCategoryPreferences.AddAsync(
-                categoryPreference,
-                cancellationToken);
+            await dbContext.UserEmailCategoryPreferences.AddAsync(categoryPreference, cancellationToken);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -433,16 +407,13 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
     {
         var suppression = new EmailSuppressionEntity
         {
-            Id = Guid.NewGuid(),
             NormalizedEmailAddress = email.Trim().ToUpperInvariant(),
             Reason = reason,
             CreatedUtc = DateTime.UtcNow,
             ProviderMessageId = $"provider-message-{Guid.NewGuid():N}"
         };
 
-        await dbContext.EmailSuppressions.AddAsync(
-            suppression,
-            cancellationToken);
+        await dbContext.EmailSuppressions.AddAsync(suppression, cancellationToken);
 
         await dbContext.SaveChangesAsync(cancellationToken);
     }

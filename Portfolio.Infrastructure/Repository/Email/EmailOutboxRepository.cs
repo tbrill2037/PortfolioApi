@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Portfolio.Application.Common.Interfaces.Email;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Infra.Data;
 
 namespace Portfolio.Infra.Repository.Email;
@@ -8,18 +8,11 @@ namespace Portfolio.Infra.Repository.Email;
 /// <summary>
 /// Provides persistence operations for email outbox processing.
 /// </summary>
-public sealed class EmailOutboxRepository : IEmailOutboxRepository
+public sealed class EmailOutboxRepository(ApplicationDbContext dbContext) : IEmailOutboxRepository
 {
-    private readonly ApplicationDbContext _context;
-
-    public EmailOutboxRepository(ApplicationDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task AddAsync(EmailOutboxEntity entity, CancellationToken cancellationToken)
     {
-        await _context.EmailOutboxes.AddAsync(entity, cancellationToken);
+        await dbContext.EmailOutboxes.AddAsync(entity, cancellationToken);
     }
 
     public async Task<List<EmailOutboxEntity>> ClaimPendingAsync(
@@ -27,15 +20,15 @@ public sealed class EmailOutboxRepository : IEmailOutboxRepository
         DateTime lockUntilUtc,
         CancellationToken cancellationToken)
     {
-        var strategy = _context.Database.CreateExecutionStrategy();
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
         return await strategy.ExecuteAsync(async () =>
         {
             var now = DateTime.UtcNow;
 
-            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            var messages = await _context.EmailOutboxes
+            var messages = await dbContext.EmailOutboxes
                 .FromSqlInterpolated($@"
                 SELECT *
                 FROM ""EmailOutboxes""
@@ -56,7 +49,7 @@ public sealed class EmailOutboxRepository : IEmailOutboxRepository
                 message.ProcessingUtc = now;
             }
 
-            await _context.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
             return messages;
@@ -65,7 +58,7 @@ public sealed class EmailOutboxRepository : IEmailOutboxRepository
 
     public async Task<bool> MarkPublishedAsync(Guid outboxId, Guid lockToken, CancellationToken cancellationToken)
     {
-        var rows = await _context.EmailOutboxes
+        var rows = await dbContext.EmailOutboxes
             .Where(x => x.Id == outboxId)
             .Where(x => x.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(
@@ -80,7 +73,7 @@ public sealed class EmailOutboxRepository : IEmailOutboxRepository
 
     public async Task<bool> ReleaseProcessingLockAsync(Guid outboxId, Guid lockToken, CancellationToken cancellationToken)
     {
-        var rows = await _context.EmailOutboxes
+        var rows = await dbContext.EmailOutboxes
             .Where(x => x.Id == outboxId)
             .Where(x => x.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(
@@ -94,7 +87,7 @@ public sealed class EmailOutboxRepository : IEmailOutboxRepository
 
     public async Task<bool> MarkFailedAsync(Guid outboxId, Guid lockToken, string errorMessage, CancellationToken cancellationToken)
     {
-        var rows = await _context.EmailOutboxes
+        var rows = await dbContext.EmailOutboxes
             .Where(x => x.Id == outboxId)
             .Where(x => x.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(
@@ -110,7 +103,7 @@ public sealed class EmailOutboxRepository : IEmailOutboxRepository
 
     public async Task<bool> IncrementRetryAsync(Guid outboxId, Guid lockToken, string errorMessage, CancellationToken cancellationToken)
     {
-        var rows = await _context.EmailOutboxes
+        var rows = await dbContext.EmailOutboxes
             .Where(x => x.Id == outboxId)
             .Where(x => x.ProcessingLockToken == lockToken)
             .ExecuteUpdateAsync(

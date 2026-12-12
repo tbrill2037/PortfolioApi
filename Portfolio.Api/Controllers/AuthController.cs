@@ -1,34 +1,30 @@
 ﻿using MediatR;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Portfolio.Application.Commands.Auth;
-using Portfolio.Application.Common.Responses;
+using Portfolio.Application.Dtos;
 
 namespace Portfolio.Api.Controllers;
 
 /// <summary>
 /// Handles authentication requests.
 /// </summary>
-[ApiExplorerSettings(IgnoreApi = true)]
 [Route("[controller]")]
-[ApiController]
-[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+[NonController]
 [EnableRateLimiting("AuthPolicy")]
-public class AuthController : ControllerBase
+public class AuthController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public AuthController(IMediator mediator) =>
-        _mediator = mediator;
-
     [HttpPost("Login")]
-    [ProducesDefaultResponseType(typeof(ApiResponse))]
-    public async Task<ActionResult<ApiResponse>> Login([FromBody] AuthCommand command)
+    [Consumes("application/json")]
+    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<ActionResult<AuthResponseDto>> Login([FromBody] AuthCommand command)
     {
-        await _mediator.Send(command);
+        var result = await mediator.Send(command);
 
-        return Ok(ApiResponseFactory.Success("User login was successful.", HttpContext.TraceIdentifier));
+        return Ok(result);
     }
 }

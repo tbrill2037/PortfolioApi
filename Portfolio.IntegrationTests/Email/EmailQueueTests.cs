@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
-using Portfolio.Domain.Entities;
+using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Repository.Email;
 using Portfolio.Infra.Services.Email;
@@ -13,8 +13,7 @@ using Portfolio.IntegrationTests.Fixtures;
 
 namespace Portfolio.IntegrationTests.Email;
 
-public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
-    : IClassFixture<PostgreSqlFixtures>
+public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<PostgreSqlFixtures>
 {
     [Fact]
     public async Task EnqueueAsync_ShouldPersistEmailAndOutboxMessage()
@@ -25,16 +24,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -46,12 +41,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         var notifier = new Mock<IEmailOutboxNotifier>();
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
@@ -89,16 +84,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -109,7 +100,6 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
 
         await setupContext.EmailOutboxes.AddAsync(new EmailOutboxEntity
         {
-            Id = Guid.NewGuid(),
             EmailMessageId = message.Id,
             PayloadJson = """{"existing":true}""",
             CreatedUtc = DateTime.UtcNow
@@ -122,12 +112,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         var notifier = new Mock<IEmailOutboxNotifier>();
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         var act = () => queue.EnqueueAsync(message, cancellationToken);
@@ -161,16 +151,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -186,12 +172,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
             .ThrowsAsync(new InvalidOperationException("Notification failed."));
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         var act = () => queue.EnqueueAsync(message, cancellationToken);
@@ -223,16 +209,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress
-            {
-                Address = "recipient@example.com",
-                DisplayName = "Recipient"
-            },
-            SenderEmail = new EmailAddress
-            {
-                Address = "sender@example.com",
-                DisplayName = "Sender"
-            },
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
@@ -259,12 +241,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture)
             });
 
         var queue = new EmailQueue(
-            NullLogger<EmailQueue>.Instance,
             new EmailRepository(dbContext),
             new EmailOutboxRepository(dbContext),
             dbContext,
             new HttpContextAccessor(),
-            notifier.Object);
+            notifier.Object,
+            NullLogger<EmailQueue>.Instance);
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);

@@ -1,27 +1,24 @@
-﻿using FluentAssertions;
+﻿using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using FluentAssertions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Moq.Protected;
 using Portfolio.Infra.Configuration.Security;
 using Portfolio.Infra.Services.Security;
-using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Xunit;
 
 namespace Portfolio.UnitTests.Security;
 
 public sealed class TurnstileValidatorTests
 {
-    private const string VerificationSite =
-        "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+    private const string VerificationSite = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
     private const string SecretKey = "test-secret";
     private const string Hostname = "tonybrill.dev";
 
-    private static TurnstileValidator CreateValidator(
-        HttpClient httpClient,
-        string[]? allowedHostnames = null)
+    private static TurnstileValidator CreateValidator(HttpClient httpClient, string[]? allowedHostnames = null)
     {
         var options = Options.Create(new TurnstileOptions
         {
@@ -33,8 +30,7 @@ public sealed class TurnstileValidatorTests
         return new TurnstileValidator(httpClient, options);
     }
 
-    private static Mock<HttpMessageHandler> CreateHandler(
-        HttpResponseMessage response)
+    private static Mock<HttpMessageHandler> CreateHandler(HttpResponseMessage response)
     {
         var handler = new Mock<HttpMessageHandler>();
 
@@ -71,10 +67,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        var result = await validator.ValidateAsync(
-            "invalid-token",
-            "contact",
-            cancellationToken);
+        var result = await validator.ValidateAsync("invalid-token", "contact", cancellationToken);
 
         result.Should().BeFalse();
     }
@@ -101,10 +94,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        var result = await validator.ValidateAsync(
-            "valid-token",
-            "contact",
-            cancellationToken);
+        var result = await validator.ValidateAsync("valid-token", "contact", cancellationToken);
 
         result.Should().BeFalse();
     }
@@ -131,10 +121,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        var result = await validator.ValidateAsync(
-            "valid-token",
-            "contact",
-            cancellationToken);
+        var result = await validator.ValidateAsync("valid-token", "contact", cancellationToken);
 
         result.Should().BeFalse();
     }
@@ -161,10 +148,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        var result = await validator.ValidateAsync(
-            "valid-token",
-            "contact",
-            cancellationToken);
+        var result = await validator.ValidateAsync("valid-token", "contact", cancellationToken);
 
         result.Should().BeTrue();
     }
@@ -183,10 +167,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        var act = async () => await validator.ValidateAsync(
-            "valid-token",
-            "contact",
-            cancellationToken);
+        var act = async () => await validator.ValidateAsync("valid-token", "contact", cancellationToken);
 
         await act.Should().ThrowAsync<HttpRequestException>();
     }
@@ -207,10 +188,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        var result = await validator.ValidateAsync(
-            token,
-            "contact",
-            cancellationToken);
+        var result = await validator.ValidateAsync(token, "contact", cancellationToken);
 
         result.Should().BeFalse();
 
@@ -243,10 +221,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        var result = await validator.ValidateAsync(
-            "valid-token",
-            "contact",
-            cancellationToken);
+        var result = await validator.ValidateAsync("valid-token", "contact", cancellationToken);
 
         result.Should().BeTrue();
     }
@@ -287,10 +262,7 @@ public sealed class TurnstileValidatorTests
 
         var validator = CreateValidator(httpClient);
 
-        await validator.ValidateAsync(
-            token,
-            "contact",
-            cancellationToken);
+        await validator.ValidateAsync(token, "contact", cancellationToken);
 
         capturedRequest.Should().NotBeNull();
         capturedRequest!.Method.Should().Be(HttpMethod.Post);

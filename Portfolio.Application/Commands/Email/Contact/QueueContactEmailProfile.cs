@@ -10,6 +10,6 @@ public sealed class QueueContactEmailProfile : Profile
 {
     public QueueContactEmailProfile()
     {
-        CreateMap<QueueContactEmailCommand, ContactEmailRequestDTO>();
+        CreateMap<QueueContactEmailCommand, ContactEmailRequest>();
     }
 }

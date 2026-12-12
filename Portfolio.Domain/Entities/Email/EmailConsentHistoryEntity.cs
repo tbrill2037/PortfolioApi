@@ -5,10 +5,8 @@ namespace Portfolio.Domain.Entities.Email;
 /// <summary>
 /// Records an auditable marketing consent action.
 /// </summary>
-public sealed class EmailConsentHistoryEntity
+public sealed class EmailConsentHistoryEntity : BaseEntity
 {
-    public Guid Id { get; set; }
-
     public required string UserId { get; set; }
 
     public UserEmailPreferenceEntity? Preference { get; set; }

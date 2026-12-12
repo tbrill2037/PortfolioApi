@@ -6,9 +6,7 @@
 public enum EmailStatus
 {
     Pending = 1,
-
     Processing = 2,
-
     Retrying = 3,
 
     /// <summary>
@@ -22,40 +20,12 @@ public enum EmailStatus
     Failed = 5,
 
     Rejected = 6,
-
-    /// <summary>
-    /// Email delivery event received.
-    /// </summary>
     Delivered = 7,
-
-    /// <summary>
-    /// Email bounce event received.
-    /// </summary>
     Bounced = 8,
-
-    /// <summary>
-    /// Email complaint event received.
-    /// </summary>
     Complained = 9,
-
-    /// <summary>
-    /// Email open event received.
-    /// </summary>
     Opened = 10,
-
-    /// <summary>
-    /// Email click event received.
-    /// </summary>
     Clicked = 11,
-
-    /// <summary>
-    /// Email delivery delay event received.
-    /// </summary>
     DeliveryDelay = 12,
-
-    /// <summary>
-    /// Email subscription event received.
-    /// </summary>
     Subscription = 13,
 
     /// <summary>

@@ -11,7 +11,4 @@ public sealed class EmailProcessingOptions
     public required int ApplicationMaxEmailsPerSecond { get; init; }
     public required int ApplicationRateLimitQueueLimit { get; init; }
     public required int MaxOutboxRetries { get; init; }
-    public required int MaxEmailRetries { get; init; }
-    public required int MaxDLQRetries { get; init; }
-    public required int MaxEventRetries { get; init; }
 }

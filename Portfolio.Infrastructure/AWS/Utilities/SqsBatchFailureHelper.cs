@@ -7,9 +7,6 @@ namespace Portfolio.Infra.AWS.Utilities;
 /// </summary>
 public static class SqsBatchFailureHelper
 {
-    /// <summary>
-    /// Adds a failed SQS message identifier to the batch failure response.
-    /// </summary>
     public static void AddFailure(ICollection<SQSBatchResponse.BatchItemFailure> failures, SQSEvent.SQSMessage record)
     {
         failures.Add(new SQSBatchResponse.BatchItemFailure

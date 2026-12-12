@@ -7,17 +7,10 @@ namespace Portfolio.Infra.Repository.Email;
 /// <summary>
 /// Provides persistence operations for email dead letter records.
 /// </summary>
-public sealed class EmailDeadLetterRepository : IEmailDeadLetterRepository
+public sealed class EmailDeadLetterRepository(ApplicationDbContext dbContext) : IEmailDeadLetterRepository
 {
-    private readonly ApplicationDbContext _dbContext;
-
-    public EmailDeadLetterRepository(ApplicationDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public async Task AddAsync(EmailDeadLetterEntity entity, CancellationToken cancellationToken)
     {
-        await _dbContext.EmailDeadLetters.AddAsync(entity, cancellationToken);
+        await dbContext.EmailDeadLetters.AddAsync(entity, cancellationToken);
     }
 }
