@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Portfolio.Application.Common.AWS;
+using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Interfaces.Execution;
 using Portfolio.Application.Common.Logging;
@@ -24,7 +25,17 @@ namespace Portfolio.EmailWorker;
 /// </summary>
 public sealed class Function
 {
-    private readonly Lazy<Task<IServiceProvider>> _serviceProvider = new(Startup.ConfigureAsync);
+    private readonly Lazy<Task<IServiceProvider>> _serviceProvider;
+
+    public Function()
+    {
+        _serviceProvider = new Lazy<Task<IServiceProvider>>(Startup.ConfigureAsync);
+    }
+
+    public Function(IServiceProvider serviceProvider)
+    {
+        _serviceProvider = new Lazy<Task<IServiceProvider>>(() => Task.FromResult(serviceProvider));
+    }
 
     /// <summary>
     /// Processes email dispatch messages received from SQS.
@@ -40,6 +51,7 @@ public sealed class Function
         var lambdaOptions = serviceProvider.GetRequiredService<IOptions<LambdaOptions>>().Value;
         var logger = serviceProvider.GetRequiredService<ILogger<Function>>();
         var timeoutProvider = serviceProvider.GetRequiredService<IExecutionTimeoutProvider>();
+        var metricsRecorder = serviceProvider.GetRequiredService<IMetricsRecorder>();
 
         var queueName = AwsResourceParser.GetQueueNameFromUrl(sqsOptions.EmailQueueUrl);
         var buffer = lambdaOptions.EmailProcessorBuffer;
@@ -130,7 +142,7 @@ public sealed class Function
 
                 var result = await processor.ProcessAsync(email, timeout.Token);
 
-                HandleProcessingResult(result, email, record, failures, logger);
+                HandleProcessingResult(result, email, record, failures, metricsRecorder, logger);
             }
             catch (JsonException ex)
             {
@@ -183,6 +195,7 @@ public sealed class Function
         EmailMessage email,
         SQSEvent.SQSMessage record,
         List<SQSBatchResponse.BatchItemFailure> failures,
+        IMetricsRecorder metricsRecorder,
         ILogger logger)
     {
         switch (result.Result)
@@ -244,9 +257,23 @@ public sealed class Function
 
             case EmailProcessResult.PermanentFailure:
                 {
+                    // Record the email's terminal failure
+                    metricsRecorder.EmailFailed();
+
                     logger.LogError(
                         "{EventName} | Permanent email failure recorded. Message will not be retried.",
                         EmailLogEvents.Worker.ProcessingFailed);
+
+                    break;
+                }
+
+            case EmailProcessResult.PermanentFailureNotRecorded:
+                {
+                    logger.LogWarning(
+                        "{EventName} | Permanent failure could not be recorded. Returning message to SQS.",
+                        EmailLogEvents.Worker.LockLost);
+
+                    SqsBatchFailureHelper.AddFailure(failures, record);
 
                     break;
                 }

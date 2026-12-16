@@ -17,7 +17,7 @@ namespace Portfolio.Infra.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.9")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -255,30 +255,6 @@ namespace Portfolio.Infra.Migrations
                         .IsUnique();
 
                     b.ToTable("EmailCampaignRecipients");
-                });
-
-            modelBuilder.Entity("Portfolio.Domain.Entities.Email.EmailCategoryUserPreferenceEntity", b =>
-                {
-                    b.Property<string>("UserId")
-                        .HasColumnType("text");
-
-                    b.Property<int>("Category")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("IsOptedIn")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime?>("OptedInUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("UnsubscribedUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("UserId", "Category");
-
-                    b.HasIndex("Category", "IsOptedIn");
-
-                    b.ToTable("UserEmailCategoryPreferences");
                 });
 
             modelBuilder.Entity("Portfolio.Domain.Entities.Email.EmailConsentHistoryEntity", b =>
@@ -601,7 +577,31 @@ namespace Portfolio.Infra.Migrations
                     b.ToTable("EmailSuppressions");
                 });
 
-            modelBuilder.Entity("Portfolio.Domain.Entities.Email.EmailUserPreferenceEntity", b =>
+            modelBuilder.Entity("Portfolio.Domain.Entities.Email.UserEmailCategoryPreferenceEntity", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsOptedIn")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("OptedInUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UnsubscribedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "Category");
+
+                    b.HasIndex("Category", "IsOptedIn");
+
+                    b.ToTable("UserEmailCategoryPreferences");
+                });
+
+            modelBuilder.Entity("Portfolio.Domain.Entities.Email.UserEmailPreferenceEntity", b =>
                 {
                     b.Property<string>("UserId")
                         .HasColumnType("text");
@@ -618,6 +618,39 @@ namespace Portfolio.Infra.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("UserEmailPreferences");
+                });
+
+            modelBuilder.Entity("Portfolio.Domain.Entities.Monitoring.ApiRequestMetricEntity", b =>
+                {
+                    b.Property<DateTime>("TimeBucketUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Route")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Method")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("MaxDurationMs")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("MinDurationMs")
+                        .HasColumnType("double precision");
+
+                    b.Property<long>("RequestCount")
+                        .HasColumnType("bigint");
+
+                    b.Property<double>("TotalDurationMs")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("TimeBucketUtc", "Route", "Method", "StatusCode");
+
+                    b.ToTable("ApiRequestMetrics");
                 });
 
             modelBuilder.Entity("Portfolio.Infra.Identity.ApplicationUser", b =>
@@ -771,20 +804,9 @@ namespace Portfolio.Infra.Migrations
                     b.Navigation("EmailMessage");
                 });
 
-            modelBuilder.Entity("Portfolio.Domain.Entities.Email.EmailCategoryUserPreferenceEntity", b =>
-                {
-                    b.HasOne("Portfolio.Domain.Entities.Email.EmailUserPreferenceEntity", "Preference")
-                        .WithMany("CategoryPreferences")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Preference");
-                });
-
             modelBuilder.Entity("Portfolio.Domain.Entities.Email.EmailConsentHistoryEntity", b =>
                 {
-                    b.HasOne("Portfolio.Domain.Entities.Email.EmailUserPreferenceEntity", "Preference")
+                    b.HasOne("Portfolio.Domain.Entities.Email.UserEmailPreferenceEntity", "Preference")
                         .WithMany("ConsentHistory")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -814,11 +836,22 @@ namespace Portfolio.Infra.Migrations
                     b.Navigation("Campaign");
                 });
 
-            modelBuilder.Entity("Portfolio.Domain.Entities.Email.EmailUserPreferenceEntity", b =>
+            modelBuilder.Entity("Portfolio.Domain.Entities.Email.UserEmailCategoryPreferenceEntity", b =>
+                {
+                    b.HasOne("Portfolio.Domain.Entities.Email.UserEmailPreferenceEntity", "Preference")
+                        .WithMany("CategoryPreferences")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Preference");
+                });
+
+            modelBuilder.Entity("Portfolio.Domain.Entities.Email.UserEmailPreferenceEntity", b =>
                 {
                     b.HasOne("Portfolio.Infra.Identity.ApplicationUser", null)
                         .WithOne()
-                        .HasForeignKey("Portfolio.Domain.Entities.Email.EmailUserPreferenceEntity", "UserId")
+                        .HasForeignKey("Portfolio.Domain.Entities.Email.UserEmailPreferenceEntity", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -835,7 +868,7 @@ namespace Portfolio.Infra.Migrations
                     b.Navigation("Events");
                 });
 
-            modelBuilder.Entity("Portfolio.Domain.Entities.Email.EmailUserPreferenceEntity", b =>
+            modelBuilder.Entity("Portfolio.Domain.Entities.Email.UserEmailPreferenceEntity", b =>
                 {
                     b.Navigation("CategoryPreferences");
 

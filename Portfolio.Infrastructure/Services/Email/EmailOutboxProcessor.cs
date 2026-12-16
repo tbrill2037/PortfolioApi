@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
@@ -16,6 +17,7 @@ namespace Portfolio.Infra.Services.Email;
 public sealed class EmailOutboxProcessor(
     IEmailOutboxRepository outboxRepository,
     IEmailQueuePublisher queuePublisher,
+    IMetricsRecorder metricsRecorder,
     IOptions<EmailProcessingOptions> processingOptions,
     ILogger<EmailOutboxProcessor> logger)
     : IEmailOutboxProcessor
@@ -79,6 +81,9 @@ public sealed class EmailOutboxProcessor(
                 logger.LogInformation("{EventName} | Publishing email message to queue.", EmailLogEvents.Outbox.PublishingStarted);
 
                 var queueMessageId = await queuePublisher.PublishAsync(email, cancellationToken);
+
+                // Record the email as successfully published to the message queue.
+                metricsRecorder.EmailPublished();
 
                 var published = await outboxRepository.MarkPublishedAsync(
                     message.Id,

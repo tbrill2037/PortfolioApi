@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Infra;
 
 namespace Portfolio.IntegrationTests.Infrastructure;

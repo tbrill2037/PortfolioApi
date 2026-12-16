@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Application.Common.Serialization;
@@ -41,6 +42,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var queue = new EmailQueue(
             new EmailRepository(dbContext),
@@ -48,6 +50,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act
@@ -75,6 +78,8 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         notifier.Verify(
             x => x.NotifyAsync(message.Id, cancellationToken),
             Times.Once);
+
+        metricsRecorder.Verify(x => x.EmailQueued(), Times.Once);
     }
 
     [Fact]
@@ -112,6 +117,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var queue = new EmailQueue(
             new EmailRepository(dbContext),
@@ -119,6 +125,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act
@@ -142,6 +149,8 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         notifier.Verify(
             x => x.NotifyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailQueued(), Times.Never);
     }
 
     [Fact]
@@ -168,6 +177,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         notifier
             .Setup(x => x.NotifyAsync(message.Id, cancellationToken))
@@ -179,6 +189,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act
@@ -200,6 +211,8 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         notifier.Verify(
             x => x.NotifyAsync(message.Id, cancellationToken),
             Times.Once);
+
+        metricsRecorder.Verify(x => x.EmailQueued(), Times.Once());
     }
 
     [Fact]
@@ -226,6 +239,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         notifier
             .Setup(x => x.NotifyAsync(message.Id, cancellationToken))
@@ -248,6 +262,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act
@@ -282,6 +297,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var queue = new EmailQueue(
             new EmailRepository(dbContext),
@@ -289,6 +305,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act
@@ -337,6 +354,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var queue = new EmailQueue(
             new EmailRepository(dbContext),
@@ -344,6 +362,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act
@@ -392,6 +411,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var queue = new EmailQueue(
             new EmailRepository(dbContext),
@@ -399,6 +419,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act
@@ -452,6 +473,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         await using var dbContext = fixture.CreateDbContext();
 
         var notifier = new Mock<IEmailOutboxNotifier>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var queue = new EmailQueue(
             new EmailRepository(dbContext),
@@ -459,6 +481,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             dbContext,
             new HttpContextAccessor(),
             notifier.Object,
+            metricsRecorder.Object,
             NullLogger<EmailQueue>.Instance);
 
         // Act

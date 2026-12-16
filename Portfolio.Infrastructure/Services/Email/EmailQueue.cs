@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
@@ -20,6 +21,7 @@ public sealed class EmailQueue(
     ApplicationDbContext dbContext,
     IHttpContextAccessor httpContextAccessor,
     IEmailOutboxNotifier outboxNotifier,
+    IMetricsRecorder metricsRecorder,
     ILogger<EmailQueue> logger)
     : IEmailQueue
 {
@@ -116,6 +118,9 @@ public sealed class EmailQueue(
 
                 await dbContext.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
+
+                // Record the email as successfully queued in the database outbox.
+                metricsRecorder.EmailQueued();
 
                 logger.LogInformation("{EventName} | Email persisted in outbox.", EmailLogEvents.Queue.EmailPersisted);
             }

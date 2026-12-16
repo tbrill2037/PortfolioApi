@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Portfolio.Application.Common.Exceptions.Email;
+using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Domain.Enums.Email;
@@ -27,6 +28,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         emailRepository
             .Setup(x => x.TryAcquireProcessingLockAsync(
@@ -46,6 +48,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         var email = new EmailMessage
@@ -100,6 +103,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         emailRepository
             .Setup(x => x.TryAcquireProcessingLockAsync(
@@ -119,6 +123,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         var email = new EmailMessage
@@ -173,6 +178,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         emailRepository
             .Setup(x => x.TryAcquireProcessingLockAsync(
@@ -192,6 +198,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         var email = new EmailMessage
@@ -248,6 +255,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -305,6 +313,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -346,6 +355,8 @@ public sealed class EmailProcessorTests
                 providerMessageId,
                 cancellationToken),
             Times.Once);
+
+        metricsRecorder.Verify(x => x.EmailDispatched(), Times.Once);
     }
 
     [Fact]
@@ -364,6 +375,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -415,6 +427,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -451,6 +464,8 @@ public sealed class EmailProcessorTests
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
     }
 
     [Fact]
@@ -469,6 +484,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -518,6 +534,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -554,6 +571,115 @@ public sealed class EmailProcessorTests
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
+    }
+
+    [Fact]
+    public async Task ProcessAsync_ShouldReturnPermanentFailureNotRecordedWhenTemplateModelIsInvalidAndMarkFailedReturnsFalse()
+    {
+        // Arrange
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var emailId = Guid.NewGuid();
+        var correlationId = Guid.NewGuid();
+        var lockToken = Guid.NewGuid();
+        const string templatePath = "emails/contact.scriban";
+
+        var emailRepository = new Mock<IEmailRepository>();
+        var composer = new Mock<IEmailComposer>();
+        var sender = new Mock<IEmailSender>();
+        var quotaService = new Mock<IEmailQuotaService>();
+        var rateLimiter = new Mock<IEmailRateLimiter>();
+        var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
+
+        var email = new EmailMessage
+        {
+            Id = emailId,
+            CorrelationId = correlationId,
+            RecipientEmail = new EmailAddress(
+                Address: "recipient@example.com",
+                DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(
+                Address: "sender@example.com",
+                DisplayName: "Sender"),
+            Subject = "Integration test",
+            TemplateType = EmailType.Contact,
+            TemplatePath = templatePath,
+            Resources = []
+        };
+
+        var exception = new InvalidTemplateModelException(templatePath);
+
+        emailRepository
+            .Setup(x => x.TryAcquireProcessingLockAsync(
+                emailId,
+                It.IsAny<DateTime>(),
+                cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(
+                true,
+                lockToken,
+                null,
+                ProcessingLockFailureReason.None));
+
+        composer
+            .Setup(x => x.ComposeAsync(email, cancellationToken))
+            .ThrowsAsync(exception);
+
+        emailRepository
+            .Setup(x => x.MarkFailedAsync(
+                emailId,
+                lockToken,
+                exception.Message,
+                cancellationToken))
+            .ReturnsAsync(false);
+
+        var processor = new EmailProcessor(
+            emailRepository.Object,
+            composer.Object,
+            sender.Object,
+            quotaService.Object,
+            rateLimiter.Object,
+            providerRateLimiter.Object,
+            metricsRecorder.Object,
+            NullLogger<EmailProcessor>.Instance);
+
+        // Act
+        var result = await processor.ProcessAsync(email, cancellationToken);
+
+        // Assert
+        result.Result.Should().Be(EmailProcessResult.PermanentFailureNotRecorded);
+        result.CorrelationId.Should().Be(correlationId);
+
+        emailRepository.Verify(
+            x => x.MarkFailedAsync(
+                emailId,
+                lockToken,
+                exception.Message,
+                cancellationToken),
+            Times.Once);
+
+        quotaService.Verify(
+            x => x.CheckAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        rateLimiter.Verify(
+            x => x.WaitAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        providerRateLimiter.Verify(
+            x => x.WaitAsync(It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        sender.Verify(
+            x => x.SendAsync(
+                It.IsAny<EmailMessage>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
     }
 
     [Fact]
@@ -571,6 +697,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -632,6 +759,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -681,6 +809,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -742,6 +871,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -767,6 +897,8 @@ public sealed class EmailProcessorTests
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailDispatched(), Times.Never);
     }
 
     [Fact]
@@ -785,6 +917,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -854,6 +987,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -879,10 +1013,12 @@ public sealed class EmailProcessorTests
                 expectedError,
                 cancellationToken),
             Times.Once);
+
+        metricsRecorder.Verify(x => x.EmailDispatched(), Times.Once);
     }
 
     [Fact]
-    public async Task ProcessAsync_ShouldReturnPermanentFailureWhenMarkFailedReturnsFalse()
+    public async Task ProcessAsync_ShouldReturnPermanentFailureNotRecordedWhenMarkFailedReturnsFalse()
     {
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -897,6 +1033,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -948,13 +1085,14 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
 
         // Assert
-        result.Result.Should().Be(EmailProcessResult.PermanentFailure);
+        result.Result.Should().Be(EmailProcessResult.PermanentFailureNotRecorded);
         result.CorrelationId.Should().Be(correlationId);
 
         emailRepository.Verify(
@@ -984,6 +1122,8 @@ public sealed class EmailProcessorTests
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
     }
 
     [Fact]
@@ -1001,6 +1141,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -1062,6 +1203,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -1094,6 +1236,8 @@ public sealed class EmailProcessorTests
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailDispatched(), Times.Never);
     }
 
     [Fact]
@@ -1110,6 +1254,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -1145,6 +1290,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act
@@ -1193,6 +1339,7 @@ public sealed class EmailProcessorTests
         var quotaService = new Mock<IEmailQuotaService>();
         var rateLimiter = new Mock<IEmailRateLimiter>();
         var providerRateLimiter = new Mock<IEmailProviderRateLimiter>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         var email = new EmailMessage
         {
@@ -1234,6 +1381,7 @@ public sealed class EmailProcessorTests
             quotaService.Object,
             rateLimiter.Object,
             providerRateLimiter.Object,
+            metricsRecorder.Object,
             NullLogger<EmailProcessor>.Instance);
 
         // Act

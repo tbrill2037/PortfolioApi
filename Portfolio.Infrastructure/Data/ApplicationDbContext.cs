@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Domain.Entities;
 using Portfolio.Domain.Entities.Email;
+using Portfolio.Domain.Entities.Monitoring;
 using Portfolio.Infra.Identity;
 
 namespace Portfolio.Infra.Data;
@@ -12,6 +13,7 @@ namespace Portfolio.Infra.Data;
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> dbContextOptions)
     : IdentityDbContext<ApplicationUser>(dbContextOptions)
 {
+    // Email entities
     public DbSet<EmailMessageEntity> EmailMessages { get; set; }
     public DbSet<EmailCampaignEntity> EmailCampaigns { get; set; }
     public DbSet<EmailCampaignRecipientEntity> EmailCampaignRecipients { get; set; }
@@ -23,6 +25,9 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<EmailEventEntity> EmailEvents { get; set; }
     public DbSet<EmailOutboxEntity> EmailOutboxes { get; set; }
     public DbSet<EmailDeadLetterEntity> EmailDeadLetters { get; set; }
+
+    // Monitoring entities
+    public DbSet<ApiRequestMetricEntity> ApiRequestMetrics { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -241,6 +246,27 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             // Lookup indexes
             // Optimize queries retrieving dead-letter records by email message.
             entity.HasIndex(x => x.EmailMessageId);
+        });
+
+        modelBuilder.Entity<ApiRequestMetricEntity>(entity =>
+        {
+            // Confirms the composite primary key and provides necessary index for lookup/updates
+            entity.HasKey(x => new
+            {
+                x.TimeBucketUtc,
+                x.Route,
+                x.Method,
+                x.StatusCode
+            });
+
+            // Configure database column lengths and nullability
+            entity.Property(x => x.Route)
+                .HasMaxLength(256)
+                .IsRequired();
+
+            entity.Property(x => x.Method)
+                .HasMaxLength(10)
+                .IsRequired();
         });
     }
 

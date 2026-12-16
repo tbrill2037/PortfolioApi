@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Interfaces.Messaging;
+using Portfolio.Application.Common.Interfaces.Monitoring;
 using Portfolio.Application.Common.Interfaces.Security;
 using Portfolio.Domain.Repositories.Command.Base;
 using Portfolio.Domain.Repositories.Query.Base;
@@ -21,9 +22,12 @@ using Portfolio.Infra.Email;
 using Portfolio.Infra.Identity;
 using Portfolio.Infra.Repository.Command.Base;
 using Portfolio.Infra.Repository.Email;
+using Portfolio.Infra.Repository.Monitoring;
 using Portfolio.Infra.Repository.Query.Base;
 using Portfolio.Infra.Services;
 using Portfolio.Infra.Services.Messaging;
+using Portfolio.Infra.Services.Metrics;
+using Portfolio.Infra.Services.Monitoring;
 using Portfolio.Infra.Services.Security;
 
 namespace Portfolio.Infra;
@@ -77,6 +81,8 @@ public static class DependencyInjection
         // Add repositories for dependency injection
         services.AddScoped(typeof(IQueryRepository<>), typeof(QueryRepository<>));
         services.AddScoped(typeof(ICommandRepository<>), typeof(CommandRepository<>));
+
+        // Email repositories
         services.AddScoped<IEmailRepository, EmailRepository>();
         services.AddScoped<IEmailCooldownRepository, EmailCooldownRepository>();
         services.AddScoped<IEmailSuppressionRepository, EmailSuppressionRepository>();
@@ -85,6 +91,9 @@ public static class DependencyInjection
         services.AddScoped<IEmailEventRepository, EmailEventRepository>();
         services.AddScoped<IEmailOutboxRepository, EmailOutboxRepository>();
         services.AddScoped<IEmailDeadLetterRepository, EmailDeadLetterRepository>();
+
+        // Monitoring repositories
+        services.AddScoped<IMonitoringMetricsRepository, MonitoringMetricsRepository>();
 
         return services;
     }
@@ -220,6 +229,15 @@ public static class DependencyInjection
         return services;
     }
 
+    public static IServiceCollection AddApiMonitoring(this IServiceCollection services)
+    {
+        services.AddSingleton<IMetricsRecorder, OpenTelemetryMetricsRecorder>();
+        services.AddScoped<IMonitoringMetricsRecorder, MonitoringMetricsRecorder>();
+        services.AddScoped<IMonitoringMetricsService, MonitoringMetricsService>();
+
+        return services;
+    }
+
     public static IServiceCollection AddApiInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         // Core infrastructure
@@ -233,6 +251,9 @@ public static class DependencyInjection
 
         // Cloud provider
         services.AddCloudProvider(configuration);
+
+        // Add monitoring
+        services.AddApiMonitoring();
 
         // Shared infrastructure
         services.AddEmail(configuration);
@@ -262,6 +283,8 @@ public static class DependencyInjection
 
     public static IServiceCollection AddCommonInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddMemoryCache();
+
         services.AddOptions<EnvironmentOptions>().Bind(configuration.GetSection(EnvironmentOptions.SectionName));
 
         services.AddSingleton<ICorrelationIdGenerator, CorrelationIdGenerator>();
