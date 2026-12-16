@@ -298,8 +298,8 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
 
         var repository = new MonitoringMetricsRepository(dbContext);
 
-        var startUtc = new DateTime(2026, 12, 12, 18, 0, 0, DateTimeKind.Utc);
-        var endUtc = new DateTime(2026, 12, 12, 19, 0, 0, DateTimeKind.Utc);
+        var startUtc = new DateTime(2026, 12, 13, 18, 0, 0, DateTimeKind.Utc);
+        var endUtc = startUtc.AddHours(1);
 
         var metrics = new[]
         {
@@ -330,7 +330,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
 
         var repository = new MonitoringMetricsRepository(dbContext);
 
-        var startUtc = new DateTime(2026, 12, 12, 18, 0, 0, DateTimeKind.Utc);
+        var startUtc = new DateTime(2026, 12, 14, 18, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
         var metric = CreateMetric(startUtc.AddMinutes(-1), "/integration-test-query-before");
@@ -354,7 +354,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
 
         var repository = new MonitoringMetricsRepository(dbContext);
 
-        var startUtc = new DateTime(2026, 12, 12, 18, 0, 0, DateTimeKind.Utc);
+        var startUtc = new DateTime(2026, 12, 15, 18, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
         var metric = CreateMetric(endUtc, "/integration-test-query-end");
