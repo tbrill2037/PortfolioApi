@@ -70,6 +70,7 @@ public static class EmailLogEvents
         public const string AlreadyProcessed = "Email.AlreadyProcessed";
         public const string UnknownProcessResult = "Email.UnknownProcessResult";
         public const string Locked = "Email.Locked";
+        public const string LockLost = "Email.LockLost";
         public const string Retrying = "Email.Retrying";
         public const string TemporarilyFailed = "Email.TemporarilyFailed";
         public const string ProcessingFailed = "Email.ProcessingFailed";

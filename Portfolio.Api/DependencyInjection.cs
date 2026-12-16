@@ -3,10 +3,17 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using Portfolio.Api.Configuration;
+using Portfolio.Infra.Services.Metrics;
 
 namespace Portfolio.Api;
 
+/// <summary>
+/// Provides dependency injection and configuration extensions for API services, middleware, rate limiting, OpenAPI, and telemetry.
+/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection ConfigureForwardedHeaders(this IServiceCollection services)
@@ -161,6 +168,21 @@ public static class DependencyInjection
                     });
             };
 
+            options.AddPolicy("MonitoringRequestPolicy", httpContext =>
+            {
+                var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
+
+                return RateLimitPartition.GetFixedWindowLimiter(
+                    key,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 30,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+                    });
+            });
+
             options.AddPolicy("EmailRequestPolicy", httpContext =>
             {
                 var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
@@ -175,7 +197,6 @@ public static class DependencyInjection
                         QueueProcessingOrder = QueueProcessingOrder.OldestFirst
                     });
             });
-
 
             options.AddPolicy("AuthPolicy", httpContext =>
             {
@@ -208,6 +229,27 @@ public static class DependencyInjection
                     });
             });
         });
+
+        return services;
+    }
+
+    public static IServiceCollection AddOpenTelemetryInstrumentation(this IServiceCollection services)
+    {
+        services.AddOpenTelemetry()
+            .ConfigureResource(resource => resource
+                .AddService(
+                    serviceName: OpenTelemetryMetricsRecorder.ServiceName,
+                    serviceVersion: typeof(DependencyInjection).Assembly.GetName().Version?.ToString()))
+            .WithTracing(tracing => tracing
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
+                .AddConsoleExporter())
+            .WithMetrics(metrics => metrics
+                .AddMeter(OpenTelemetryMetricsRecorder.MeterName)
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
+                .AddRuntimeInstrumentation()
+                .AddConsoleExporter());
 
         return services;
     }

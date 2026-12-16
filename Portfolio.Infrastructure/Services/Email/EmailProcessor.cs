@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Portfolio.Application.Common.Exceptions.Email;
+using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Application.Common.Models.Email;
@@ -18,6 +19,7 @@ public sealed class EmailProcessor(
     IEmailQuotaService quotaService,
     IEmailRateLimiter rateLimiter,
     IEmailProviderRateLimiter providerRateLimiter,
+    IMetricsRecorder metricsRecorder,
     ILogger<EmailProcessor> logger)
     : IEmailProcessor
 {
@@ -106,6 +108,9 @@ public sealed class EmailProcessor(
                 content.TextBody,
                 cancellationToken);
 
+            // Record the email as successfully submitted to the email provider.
+            metricsRecorder.EmailDispatched();
+
             var sent = await emailRepository.MarkSentAsync(
                 email.Id,
                 lockToken,
@@ -147,8 +152,11 @@ public sealed class EmailProcessor(
 
             return new EmailProcessResultModel
             {
-                Result = EmailProcessResult.PermanentFailure,
-                CorrelationId = email.CorrelationId
+                Result = failed
+                    ? EmailProcessResult.PermanentFailure
+                    : EmailProcessResult.PermanentFailureNotRecorded,
+                CorrelationId = email.CorrelationId,
+                ErrorMessage = ex.Message
             };
         }
         catch (InvalidTemplateModelException ex)
@@ -168,8 +176,11 @@ public sealed class EmailProcessor(
 
             return new EmailProcessResultModel
             {
-                Result = EmailProcessResult.PermanentFailure,
-                CorrelationId = email.CorrelationId
+                Result = failed
+                    ? EmailProcessResult.PermanentFailure
+                    : EmailProcessResult.PermanentFailureNotRecorded,
+                CorrelationId = email.CorrelationId,
+                ErrorMessage = ex.Message
             };
         }
         catch (OperationCanceledException)

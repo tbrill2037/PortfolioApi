@@ -1,5 +1,5 @@
 using Portfolio.Api;
-using Portfolio.Api.Middleware;
+using Portfolio.Api.Extensions;
 using Portfolio.Application;
 using Portfolio.Application.Common.Logging;
 using Portfolio.Infra;
@@ -20,49 +20,30 @@ builder.Services.ConfigureForwardedHeaders();
 builder.Services.AddApiControllers();
 builder.Services.AddHealthChecks();
 builder.Services.AddApiProblemDetails();
-
 builder.Services.AddOpenAPIServices(builder.Configuration, builder.Environment);
-
 builder.Services.AddAWSLambdaHosting(LambdaEventSource.HttpApi);
+builder.Services.AddOpenTelemetryInstrumentation();
 
 // Cross-cutting
 builder.Services.AddApiCors(builder.Configuration);
-
 builder.Services.AddApiRateLimiting();
-
 builder.Services.AddStructuredLogging(builder.Configuration, WorkerNames.API);
 
 // Application
 builder.Services.AddApplicationServices(builder.Configuration);
-
 builder.Services.AddApiInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-// Centralized exception handling.
-app.UseMiddleware<ApiExceptionMiddleware>();
+// Add middleware
+app.UseApiMiddleware();
 
-app.UseStatusCodePages();
-
-app.UseForwardedHeaders();
-app.UseHttpsRedirection();
-
-app.UseRouting();
-
-app.UseCors("CorsPolicy");
-
-app.UseRateLimiter();
-
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.UseApiDocumentationRobots();
-
+// Map health checks, API controllers, and OpenAPI endpoints.
 app.MapHealthChecks("/health");
 app.MapControllers();
-
 app.MapOpenApi();
 
+// Configure the Scalar API reference interface.
 app.MapScalarApiReference(options =>
 {
     options

@@ -3,6 +3,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using Portfolio.Application.Common.Interfaces;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
 using Portfolio.Domain.Entities.Email;
@@ -47,6 +48,7 @@ public sealed class EmailOutboxProcessorTests
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
         var queuePublisher = new Mock<IEmailQueuePublisher>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
             .Setup(x => x.ClaimPendingAsync(
@@ -78,6 +80,7 @@ public sealed class EmailOutboxProcessorTests
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
+            metricsRecorder.Object,
             options,
             NullLogger<EmailOutboxProcessor>.Instance);
 
@@ -101,6 +104,8 @@ public sealed class EmailOutboxProcessorTests
                 lockToken,
                 cancellationToken),
             Times.Once);
+
+        metricsRecorder.Verify(x => x.EmailPublished(), Times.Once);
     }
 
     [Fact]
@@ -135,6 +140,7 @@ public sealed class EmailOutboxProcessorTests
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
         var queuePublisher = new Mock<IEmailQueuePublisher>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
             .Setup(x => x.ClaimPendingAsync(
@@ -159,6 +165,7 @@ public sealed class EmailOutboxProcessorTests
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
+            metricsRecorder.Object,
             options,
             NullLogger<EmailOutboxProcessor>.Instance);
 
@@ -184,6 +191,8 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<Guid>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailPublished(), Times.Never);
     }
 
     [Fact]
@@ -219,6 +228,7 @@ public sealed class EmailOutboxProcessorTests
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
         var queuePublisher = new Mock<IEmailQueuePublisher>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
             .Setup(x => x.ClaimPendingAsync(
@@ -243,6 +253,7 @@ public sealed class EmailOutboxProcessorTests
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
+            metricsRecorder.Object,
             options,
             NullLogger<EmailOutboxProcessor>.Instance);
 
@@ -269,6 +280,8 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailPublished(), Times.Never);
     }
 
     [Fact]
@@ -288,6 +301,7 @@ public sealed class EmailOutboxProcessorTests
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
         var queuePublisher = new Mock<IEmailQueuePublisher>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
             .Setup(x => x.ClaimPendingAsync(
@@ -306,6 +320,7 @@ public sealed class EmailOutboxProcessorTests
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
+            metricsRecorder.Object,
             options,
             NullLogger<EmailOutboxProcessor>.Instance);
 
@@ -330,6 +345,8 @@ public sealed class EmailOutboxProcessorTests
                 It.IsAny<EmailMessage>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+
+        metricsRecorder.Verify(x => x.EmailPublished(), Times.Never);
     }
 
     [Fact]
@@ -349,6 +366,7 @@ public sealed class EmailOutboxProcessorTests
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
         var queuePublisher = new Mock<IEmailQueuePublisher>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
             .Setup(x => x.ClaimPendingAsync(
@@ -367,6 +385,7 @@ public sealed class EmailOutboxProcessorTests
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
+            metricsRecorder.Object,
             options,
             NullLogger<EmailOutboxProcessor>.Instance);
 
@@ -425,6 +444,7 @@ public sealed class EmailOutboxProcessorTests
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
         var queuePublisher = new Mock<IEmailQueuePublisher>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
             .Setup(x => x.ClaimPendingAsync(
@@ -456,6 +476,7 @@ public sealed class EmailOutboxProcessorTests
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
+            metricsRecorder.Object,
             options,
             NullLogger<EmailOutboxProcessor>.Instance);
 
@@ -526,6 +547,7 @@ public sealed class EmailOutboxProcessorTests
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
         var queuePublisher = new Mock<IEmailQueuePublisher>();
+        var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
             .Setup(x => x.ClaimPendingAsync(
@@ -550,6 +572,7 @@ public sealed class EmailOutboxProcessorTests
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
+            metricsRecorder.Object,
             options,
             NullLogger<EmailOutboxProcessor>.Instance);
 
