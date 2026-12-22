@@ -43,13 +43,16 @@ public static class DependencyInjection
     public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         // Add and validate database options on startup
-        services.AddOptions<DatabaseOptions>()
+        services
+            .AddOptions<DatabaseOptions>()
             .Bind(configuration.GetSection(DatabaseOptions.SectionName))
             .Validate(
-                options => !string.IsNullOrWhiteSpace(options.Server) &&
-                           !string.IsNullOrWhiteSpace(options.Database) &&
-                           !string.IsNullOrWhiteSpace(options.UserId),
-                "Database connection settings are not fully configured.")
+                options =>
+                    !string.IsNullOrWhiteSpace(options.Server)
+                    && !string.IsNullOrWhiteSpace(options.Database)
+                    && !string.IsNullOrWhiteSpace(options.UserId),
+                "Database connection settings are not fully configured."
+            )
             .ValidateOnStart();
 
         // Register the Postgres connection string factory with dependency injection
@@ -59,19 +62,16 @@ public static class DependencyInjection
         services.AddDbContext<ApplicationDbContext>(
             (serviceProvider, options) =>
             {
-                var connectionFactory = serviceProvider
-                    .GetRequiredService<PostgresConnectionStringFactory>();
+                var connectionFactory = serviceProvider.GetRequiredService<PostgresConnectionStringFactory>();
 
-                options.UseNpgsql(
-                    connectionFactory.Create(),
-                    npgSqlOptions =>
-                    {
-                        npgSqlOptions.MigrationsAssembly(
-                            typeof(ApplicationDbContext).Assembly.FullName);
+                options.UseNpgsql(connectionFactory.Create(), npgSqlOptions =>
+                {
+                    npgSqlOptions.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
 
-                        npgSqlOptions.EnableRetryOnFailure();
-                    });
-            });
+                    npgSqlOptions.EnableRetryOnFailure();
+                });
+            }
+        );
 
         return services;
     }
@@ -101,20 +101,13 @@ public static class DependencyInjection
     public static IServiceCollection AddApiCors(this IServiceCollection services, IConfiguration configuration)
     {
         // Configure CORS policy for the API based on allowed origins from configuration
-        var allowedOrigins = configuration
-            .GetSection("Cors:AllowedOrigins")
-            .Get<string[]>()
-            ?? [];
+        var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
         services.AddCors(options =>
         {
             options.AddPolicy("CorsPolicy", builder =>
             {
-                builder
-                    .WithOrigins(allowedOrigins)
-                    .WithMethods("GET")
-                    .WithMethods("POST")
-                    .WithHeaders("Content-Type");
+                builder.WithOrigins(allowedOrigins).WithMethods("GET").WithMethods("POST").WithHeaders("Content-Type");
             });
         });
 
@@ -123,7 +116,8 @@ public static class DependencyInjection
 
     public static IServiceCollection AddIdentity(this IServiceCollection services)
     {
-        services.AddIdentityCore<ApplicationUser>()
+        services
+            .AddIdentityCore<ApplicationUser>()
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
 
@@ -160,28 +154,29 @@ public static class DependencyInjection
 
         services.AddSingleton<ITokenGenerator>(new TokenGenerator(key, issuer, audience, expiryMinutes));
 
-        services.AddAuthentication(x =>
-        {
-            x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            x.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(x =>
-        {
-            x.RequireHttpsMetadata = false;
-            x.SaveToken = true;
-            x.TokenValidationParameters = new TokenValidationParameters
+        services
+            .AddAuthentication(x =>
             {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidAudience = audience,
-                ValidIssuer = issuer,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
-                ClockSkew = TimeSpan.FromMinutes(expiryMinutes)
-            };
-        });
+                x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                x.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(x =>
+            {
+                x.RequireHttpsMetadata = false;
+                x.SaveToken = true;
+                x.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidAudience = audience,
+                    ValidIssuer = issuer,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+                    ClockSkew = TimeSpan.FromMinutes(expiryMinutes),
+                };
+            });
 
         return services;
     }
@@ -192,7 +187,9 @@ public static class DependencyInjection
         var azureEnabled = configuration.GetValue<bool>("Azure:Enabled");
 
         if (awsEnabled == azureEnabled)
-            throw new InvalidOperationException("Exactly one cloud provider must be enabled. Please check the configuration settings for AWS and Azure.");
+            throw new InvalidOperationException(
+                "Exactly one cloud provider must be enabled. Please check the configuration settings for AWS and Azure."
+            );
 
         if (awsEnabled)
             services.AddAws(configuration);
@@ -204,24 +201,25 @@ public static class DependencyInjection
 
     public static IServiceCollection AddCloudflare(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<TurnstileOptions>()
-            .Bind(configuration.GetSection(
-                $"{CloudflareOptions.SectionName}:{TurnstileOptions.SectionName}"))
+        services
+            .AddOptions<TurnstileOptions>()
+            .Bind(configuration.GetSection($"{CloudflareOptions.SectionName}:{TurnstileOptions.SectionName}"))
             .Validate(
                 options => !string.IsNullOrWhiteSpace(options.SecretKey),
-                "Cloudflare Turnstile secret key is not configured.")
+                "Cloudflare Turnstile secret key is not configured."
+            )
             .Validate(
-                options => Uri.TryCreate(
-                    options.VerificationSite,
-                    UriKind.Absolute,
-                    out var uri) &&
-                    uri.Scheme == Uri.UriSchemeHttps,
-                "Cloudflare Turnstile verification site must be a valid HTTPS URL.")
+                options =>
+                    Uri.TryCreate(options.VerificationSite, UriKind.Absolute, out var uri)
+                    && uri.Scheme == Uri.UriSchemeHttps,
+                "Cloudflare Turnstile verification site must be a valid HTTPS URL."
+            )
             .Validate(
-                options => options.AllowedHostnames is { Length: > 0 } &&
-                    options.AllowedHostnames.All(
-                        hostname => !string.IsNullOrWhiteSpace(hostname)),
-                "Cloudflare Turnstile allowed hostnames are not configured correctly.")
+                options =>
+                    options.AllowedHostnames is { Length: > 0 }
+                    && options.AllowedHostnames.All(hostname => !string.IsNullOrWhiteSpace(hostname)),
+                "Cloudflare Turnstile allowed hostnames are not configured correctly."
+            )
             .ValidateOnStart();
 
         services.AddHttpClient<ITurnstileValidator, TurnstileValidator>();
@@ -238,7 +236,10 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddApiInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddApiInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         // Core infrastructure
         services.AddDatabase(configuration);
@@ -265,7 +266,10 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddEmailWorkerInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddEmailWorkerInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         // Core infrastructure
         services.AddDatabase(configuration);
@@ -281,7 +285,10 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddCommonInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddCommonInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         services.AddMemoryCache();
 

@@ -14,10 +14,7 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
     /// <summary>
     /// Renders a full email template.
     /// </summary>
-    public async Task<string> RenderAsync(
-        string templatePath,
-        object model,
-        CancellationToken cancellationToken)
+    public async Task<string> RenderAsync(string templatePath, object model, CancellationToken cancellationToken)
     {
         var template = await LoadTemplateAsync(templatePath, cancellationToken);
 
@@ -29,10 +26,7 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
     /// <summary>
     /// Renders a partial email template.
     /// </summary>
-    public async Task<string> RenderPartialAsync(
-        string templatePath,
-        object model,
-        CancellationToken cancellationToken)
+    public async Task<string> RenderPartialAsync(string templatePath, object model, CancellationToken cancellationToken)
     {
         var template = await LoadTemplateAsync(templatePath, cancellationToken);
 
@@ -49,20 +43,18 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
         string bodyContent,
         string header,
         string footer,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var layoutTemplate = await LoadTemplateAsync(EmailTemplatePaths.Layout, cancellationToken);
 
-        var context = new TemplateContext
-        {
-            MemberRenamer = member => member.Name
-        };
+        var context = new TemplateContext { MemberRenamer = member => member.Name };
 
         var scriptObject = new ScriptObject
         {
             ["Header"] = header,
             ["BodyContent"] = bodyContent,
-            ["Footer"] = footer
+            ["Footer"] = footer,
         };
 
         context.PushGlobal(scriptObject);
@@ -70,13 +62,9 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
         return await layoutTemplate.RenderAsync(context);
     }
 
-    private static TemplateContext CreateTemplateContext(
-        object model)
+    private static TemplateContext CreateTemplateContext(object model)
     {
-        var context = new TemplateContext
-        {
-            MemberRenamer = member => member.Name
-        };
+        var context = new TemplateContext { MemberRenamer = member => member.Name };
 
         var scriptObject = new ScriptObject();
 
@@ -84,39 +72,29 @@ public sealed class ScribanViewRenderer(IEmailTemplateLoader templateLoader) : I
         {
             var message = new ScriptObject();
 
-            message.Import(
-                emailContext.Message,
-                renamer: member => member.Name);
+            message.Import(emailContext.Message, renamer: member => member.Name);
 
             scriptObject["Message"] = message;
 
             scriptObject["TemplateModel"] = ScribanTemplateModelFactory.Create(emailContext.TemplateModel);
 
-
             var branding = new ScriptObject();
 
-            branding.Import(
-                emailContext.Branding,
-                renamer: member => member.Name);
+            branding.Import(emailContext.Branding, renamer: member => member.Name);
 
             scriptObject["Branding"] = branding;
         }
         else
         {
-            scriptObject.Import(
-                model,
-                renamer: member => member.Name);
+            scriptObject.Import(model, renamer: member => member.Name);
         }
-
 
         context.PushGlobal(scriptObject);
 
         return context;
     }
 
-    private async Task<Template> LoadTemplateAsync(
-        string templatePath,
-        CancellationToken cancellationToken)
+    private async Task<Template> LoadTemplateAsync(string templatePath, CancellationToken cancellationToken)
     {
         var text = await templateLoader.LoadAsync(templatePath, cancellationToken);
 

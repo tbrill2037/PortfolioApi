@@ -9,14 +9,15 @@ namespace Portfolio.Infra.Services.Email;
 public sealed class EmailMarketingEligibilityService(
     IEmailConsentRepository consentRepository,
     IEmailSuppressionRepository suppressionRepository,
-    IEmailMarketingEligibilityRepository eligibilityRepository)
-    : IEmailMarketingEligibilityService
+    IEmailMarketingEligibilityRepository eligibilityRepository
+) : IEmailMarketingEligibilityService
 {
     public async Task<bool> IsEligibleAsync(
         string userId,
         string emailAddress,
         EmailMarketingCategory category,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var preference = await consentRepository.GetPreferenceAsync(userId, cancellationToken);
 
@@ -24,9 +25,10 @@ public sealed class EmailMarketingEligibilityService(
             return false;
 
         var categoryPreference = await consentRepository.GetCategoryPreferenceAsync(
-                userId,
-                category,
-                cancellationToken);
+            userId,
+            category,
+            cancellationToken
+        );
 
         if (categoryPreference is null || !categoryPreference.IsOptedIn)
             return false;
@@ -36,7 +38,8 @@ public sealed class EmailMarketingEligibilityService(
         var isHardBounceSuppressed = await suppressionRepository.ExistsAsync(
             normalizedEmailAddress,
             EmailSuppressionReason.HardBounce,
-            cancellationToken);
+            cancellationToken
+        );
 
         if (isHardBounceSuppressed)
             return false;
@@ -44,12 +47,16 @@ public sealed class EmailMarketingEligibilityService(
         var isComplaintSuppressed = await suppressionRepository.ExistsAsync(
             normalizedEmailAddress,
             EmailSuppressionReason.Complaint,
-            cancellationToken);
+            cancellationToken
+        );
 
         return !isComplaintSuppressed;
     }
 
-    public Task<HashSet<string>> GetEligibleUserIdsAsync(EmailMarketingCategory category, CancellationToken cancellationToken)
+    public Task<HashSet<string>> GetEligibleUserIdsAsync(
+        EmailMarketingCategory category,
+        CancellationToken cancellationToken
+    )
     {
         return eligibilityRepository.GetEligibleUserIdsAsync(category, cancellationToken);
     }
@@ -57,7 +64,8 @@ public sealed class EmailMarketingEligibilityService(
     public Task<HashSet<Guid>> GetEligibleRecipientIdsAsync(
         Guid campaignId,
         EmailMarketingCategory category,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         return eligibilityRepository.GetEligibleRecipientIdsAsync(campaignId, category, cancellationToken);
     }

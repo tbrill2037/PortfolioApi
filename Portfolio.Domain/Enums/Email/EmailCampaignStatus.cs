@@ -10,5 +10,5 @@ public enum EmailCampaignStatus
     Processing = 3,
     Completed = 4,
     Cancelled = 5,
-    Failed = 6
+    Failed = 6,
 }

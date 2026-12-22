@@ -16,7 +16,8 @@ public sealed class EmailEventRepository(ApplicationDbContext dbContext) : IEmai
         EmailMessageEntity email,
         EmailEvent emailEvent,
         EmailEventType eventType,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var entity = new EmailEventEntity
         {
@@ -27,7 +28,7 @@ public sealed class EmailEventRepository(ApplicationDbContext dbContext) : IEmai
             EventType = eventType,
             PayloadJson = emailEvent.RawPayload,
             ReceivedUtc = emailEvent.ReceivedUtc,
-            CreatedUtc = DateTime.UtcNow
+            CreatedUtc = DateTime.UtcNow,
         };
 
         await dbContext.EmailEvents.AddAsync(entity, cancellationToken);
@@ -35,8 +36,6 @@ public sealed class EmailEventRepository(ApplicationDbContext dbContext) : IEmai
 
     public Task<bool> ExistsAsync(string transportMessageId, CancellationToken cancellationToken)
     {
-        return dbContext.EmailEvents.AnyAsync(
-            x => x.TransportMessageId == transportMessageId,
-            cancellationToken);
+        return dbContext.EmailEvents.AnyAsync(x => x.TransportMessageId == transportMessageId, cancellationToken);
     }
 }

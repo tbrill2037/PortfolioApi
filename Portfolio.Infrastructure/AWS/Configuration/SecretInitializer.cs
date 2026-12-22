@@ -12,8 +12,7 @@ public static class SecretInitializer
 {
     public static async Task LoadAsync(ConfigurationManager configuration, string? secretName)
     {
-        var environment =
-            configuration["ASPNETCORE_ENVIRONMENT"]
+        var environment = configuration["ASPNETCORE_ENVIRONMENT"]
             ?? configuration["DOTNET_ENVIRONMENT"]
             ?? "Production";
 
@@ -29,11 +28,7 @@ public static class SecretInitializer
 
         using var client = new AmazonSecretsManagerClient();
 
-        var response = await client.GetSecretValueAsync(
-            new GetSecretValueRequest
-            {
-                SecretId = secretName
-            });
+        var response = await client.GetSecretValueAsync(new GetSecretValueRequest { SecretId = secretName });
 
         if (string.IsNullOrWhiteSpace(response.SecretString))
         {

@@ -11,5 +11,6 @@ public interface IMonitoringMetricsRecorder
         int statusCode,
         double durationMs,
         DateTime timestampUtc,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 }

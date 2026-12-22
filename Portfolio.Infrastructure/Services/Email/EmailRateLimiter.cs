@@ -10,23 +10,22 @@ namespace Portfolio.Infra.Services.Email;
 /// </summary>
 public sealed class EmailRateLimiter(IOptions<EmailProcessingOptions> options) : IEmailRateLimiter
 {
-    private readonly RateLimiter _limiter =
-        new TokenBucketRateLimiter(
-            new TokenBucketRateLimiterOptions
-            {
-                TokenLimit = options.Value.ApplicationMaxEmailsPerSecond,
-                TokensPerPeriod = options.Value.ApplicationMaxEmailsPerSecond,
-                ReplenishmentPeriod = TimeSpan.FromSeconds(1),
-                AutoReplenishment = true,
-                QueueLimit = options.Value.ApplicationRateLimitQueueLimit,
-                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-            });
+    private readonly RateLimiter _limiter = new TokenBucketRateLimiter(
+        new TokenBucketRateLimiterOptions
+        {
+            TokenLimit = options.Value.ApplicationMaxEmailsPerSecond,
+            TokensPerPeriod = options.Value.ApplicationMaxEmailsPerSecond,
+            ReplenishmentPeriod = TimeSpan.FromSeconds(1),
+            AutoReplenishment = true,
+            QueueLimit = options.Value.ApplicationRateLimitQueueLimit,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+        }
+    );
 
     /// <summary>
     /// Waits until a rate limit token is available before allowing email processing to continue.
     /// </summary>
-    public async Task WaitAsync(
-        CancellationToken cancellationToken)
+    public async Task WaitAsync(CancellationToken cancellationToken)
     {
         using var lease = await _limiter.AcquireAsync(1, cancellationToken);
 

@@ -8,5 +8,5 @@ public enum ProcessingLockFailureReason
     None = 0,
     AlreadyLocked = 1,
     AlreadyCompleted = 2,
-    NotFound = 3
+    NotFound = 3,
 }

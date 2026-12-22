@@ -13,7 +13,8 @@ public interface IEmailEventRepository
         EmailMessageEntity email,
         EmailEvent emailEvent,
         EmailEventType eventType,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task<bool> ExistsAsync(string transportMessageId, CancellationToken cancellationToken);
 }

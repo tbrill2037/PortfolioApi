@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Application.Common.Models.Email;
@@ -19,9 +18,7 @@ public sealed class EmailSuppressionServiceTests
 
     public EmailSuppressionServiceTests()
     {
-        _sut = new EmailSuppressionService(
-            _suppressionRepository.Object,
-            _logger.Object);
+        _sut = new EmailSuppressionService(_suppressionRepository.Object, _logger.Object);
     }
 
     [Fact]
@@ -31,10 +28,9 @@ public sealed class EmailSuppressionServiceTests
         var emailEvent = CreateEmailEvent(EmailEventType.Bounce, EmailBounceType.Permanent);
 
         _suppressionRepository
-            .Setup(x => x.ExistsAsync(
-                "RECIPIENT@EXAMPLE.COM",
-                EmailSuppressionReason.HardBounce,
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.ExistsAsync("RECIPIENT@EXAMPLE.COM", EmailSuppressionReason.HardBounce, It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(false);
 
         // Act
@@ -42,13 +38,17 @@ public sealed class EmailSuppressionServiceTests
 
         // Assert
         _suppressionRepository.Verify(
-            x => x.AddAsync(
-                It.Is<EmailSuppressionEntity>(s =>
-                    s.NormalizedEmailAddress == "RECIPIENT@EXAMPLE.COM" &&
-                    s.Reason == EmailSuppressionReason.HardBounce &&
-                    s.ProviderMessageId == emailEvent.ProviderMessageId),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.AddAsync(
+                    It.Is<EmailSuppressionEntity>(s =>
+                        s.NormalizedEmailAddress == "RECIPIENT@EXAMPLE.COM"
+                        && s.Reason == EmailSuppressionReason.HardBounce
+                        && s.ProviderMessageId == emailEvent.ProviderMessageId
+                    ),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
     }
 
     [Fact]
@@ -58,10 +58,9 @@ public sealed class EmailSuppressionServiceTests
         var emailEvent = CreateEmailEvent(EmailEventType.Complaint);
 
         _suppressionRepository
-            .Setup(x => x.ExistsAsync(
-                "RECIPIENT@EXAMPLE.COM",
-                EmailSuppressionReason.Complaint,
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.ExistsAsync("RECIPIENT@EXAMPLE.COM", EmailSuppressionReason.Complaint, It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(false);
 
         // Act
@@ -69,12 +68,16 @@ public sealed class EmailSuppressionServiceTests
 
         // Assert
         _suppressionRepository.Verify(
-            x => x.AddAsync(
-                It.Is<EmailSuppressionEntity>(s =>
-                    s.NormalizedEmailAddress == "RECIPIENT@EXAMPLE.COM" &&
-                    s.Reason == EmailSuppressionReason.Complaint),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.AddAsync(
+                    It.Is<EmailSuppressionEntity>(s =>
+                        s.NormalizedEmailAddress == "RECIPIENT@EXAMPLE.COM"
+                        && s.Reason == EmailSuppressionReason.Complaint
+                    ),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
     }
 
     [Theory]
@@ -91,17 +94,14 @@ public sealed class EmailSuppressionServiceTests
 
         // Assert
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailSuppressionReason>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<EmailSuppressionReason>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
         _suppressionRepository.Verify(
-            x => x.AddAsync(
-                It.IsAny<EmailSuppressionEntity>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.AddAsync(It.IsAny<EmailSuppressionEntity>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -111,10 +111,9 @@ public sealed class EmailSuppressionServiceTests
         var emailEvent = CreateEmailEvent(EmailEventType.Bounce, EmailBounceType.Permanent);
 
         _suppressionRepository
-            .Setup(x => x.ExistsAsync(
-                "RECIPIENT@EXAMPLE.COM",
-                EmailSuppressionReason.HardBounce,
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.ExistsAsync("RECIPIENT@EXAMPLE.COM", EmailSuppressionReason.HardBounce, It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(true);
 
         // Act
@@ -122,17 +121,19 @@ public sealed class EmailSuppressionServiceTests
 
         // Assert
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                "RECIPIENT@EXAMPLE.COM",
-                EmailSuppressionReason.HardBounce,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.ExistsAsync(
+                    "RECIPIENT@EXAMPLE.COM",
+                    EmailSuppressionReason.HardBounce,
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
 
         _suppressionRepository.Verify(
-            x => x.AddAsync(
-                It.IsAny<EmailSuppressionEntity>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.AddAsync(It.IsAny<EmailSuppressionEntity>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Theory]
@@ -141,16 +142,20 @@ public sealed class EmailSuppressionServiceTests
     [InlineData("RECIPIENT@EXAMPLE.COM", "RECIPIENT@EXAMPLE.COM")]
     public async Task ProcessAsync_ValidEvent_NormalizesRecipientAddress(
         string recipientEmail,
-        string expectedNormalizedAddress)
+        string expectedNormalizedAddress
+    )
     {
         // Arrange
         var emailEvent = CreateEmailEvent(EmailEventType.Complaint);
 
         _suppressionRepository
-            .Setup(x => x.ExistsAsync(
-                expectedNormalizedAddress,
-                EmailSuppressionReason.Complaint,
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.ExistsAsync(
+                    expectedNormalizedAddress,
+                    EmailSuppressionReason.Complaint,
+                    It.IsAny<CancellationToken>()
+                )
+            )
             .ReturnsAsync(false);
 
         // Act
@@ -158,11 +163,14 @@ public sealed class EmailSuppressionServiceTests
 
         // Assert
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                expectedNormalizedAddress,
-                EmailSuppressionReason.Complaint,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.ExistsAsync(
+                    expectedNormalizedAddress,
+                    EmailSuppressionReason.Complaint,
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
     }
 
     [Fact]
@@ -176,17 +184,14 @@ public sealed class EmailSuppressionServiceTests
 
         // Assert
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailSuppressionReason>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<EmailSuppressionReason>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
         _suppressionRepository.Verify(
-            x => x.AddAsync(
-                It.IsAny<EmailSuppressionEntity>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.AddAsync(It.IsAny<EmailSuppressionEntity>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     private static EmailEvent CreateEmailEvent(EmailEventType eventType, EmailBounceType? bounceType = null)
@@ -197,7 +202,7 @@ public sealed class EmailSuppressionServiceTests
             EventType = eventType,
             BounceType = bounceType,
             RawPayload = "{}",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
     }
 }

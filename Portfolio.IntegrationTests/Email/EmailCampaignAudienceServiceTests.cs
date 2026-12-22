@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
@@ -28,12 +27,14 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         var firstUser = await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
-            $"first-{Guid.NewGuid():N}@example.com");
+            $"first-{Guid.NewGuid():N}@example.com"
+        );
 
         var secondUser = await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
-            $"second-{Guid.NewGuid():N}@example.com");
+            $"second-{Guid.NewGuid():N}@example.com"
+        );
 
         // Act
         var result = await service.BuildAudienceAsync(campaign.Id, cancellationToken);
@@ -41,8 +42,8 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         // Assert
         result.Should().Be(2);
 
-        var recipients = await dbContext.EmailCampaignRecipients
-            .AsNoTracking()
+        var recipients = await dbContext
+            .EmailCampaignRecipients.AsNoTracking()
             .Where(x => x.CampaignId == campaign.Id)
             .ToListAsync(cancellationToken);
 
@@ -53,15 +54,19 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         recipients.Should().OnlyContain(x => x.EmailMessageId == null);
         recipients.Should().OnlyContain(x => x.CreatedUtc != default);
 
-        recipients.Should().ContainSingle(
-            x => x.UserId == firstUser.Id
-                && x.EmailAddress == firstUser.Email
-                && x.RecipientName == firstUser.FullName);
+        recipients
+            .Should()
+            .ContainSingle(x =>
+                x.UserId == firstUser.Id && x.EmailAddress == firstUser.Email && x.RecipientName == firstUser.FullName
+            );
 
-        recipients.Should().ContainSingle(
-            x => x.UserId == secondUser.Id
+        recipients
+            .Should()
+            .ContainSingle(x =>
+                x.UserId == secondUser.Id
                 && x.EmailAddress == secondUser.Email
-                && x.RecipientName == secondUser.FullName);
+                && x.RecipientName == secondUser.FullName
+            );
     }
 
     [Fact]
@@ -79,47 +84,50 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         var eligibleUser = await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
-            $"eligible-{Guid.NewGuid():N}@example.com");
+            $"eligible-{Guid.NewGuid():N}@example.com"
+        );
 
         await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
             $"master-opted-out-{Guid.NewGuid():N}@example.com",
-            masterOptIn: false);
+            masterOptIn: false
+        );
 
         await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
             $"category-opted-out-{Guid.NewGuid():N}@example.com",
-            categoryOptIn: false);
+            categoryOptIn: false
+        );
 
         await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
             $"unconfirmed-{Guid.NewGuid():N}@example.com",
-            emailConfirmed: false);
+            emailConfirmed: false
+        );
 
         var hardBounceUser = await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
-            $"hard-bounce-{Guid.NewGuid():N}@example.com");
+            $"hard-bounce-{Guid.NewGuid():N}@example.com"
+        );
 
         await AddSuppressionAsync(
             dbContext,
             hardBounceUser.Email!,
             EmailSuppressionReason.HardBounce,
-            cancellationToken);
+            cancellationToken
+        );
 
         var complaintUser = await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
-            $"complaint-{Guid.NewGuid():N}@example.com");
+            $"complaint-{Guid.NewGuid():N}@example.com"
+        );
 
-        await AddSuppressionAsync(
-            dbContext,
-            complaintUser.Email!,
-            EmailSuppressionReason.Complaint,
-            cancellationToken);
+        await AddSuppressionAsync(dbContext, complaintUser.Email!, EmailSuppressionReason.Complaint, cancellationToken);
 
         // Act
         var result = await service.BuildAudienceAsync(campaign.Id, cancellationToken);
@@ -127,8 +135,8 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         // Assert
         result.Should().Be(1);
 
-        var recipients = await dbContext.EmailCampaignRecipients
-            .AsNoTracking()
+        var recipients = await dbContext
+            .EmailCampaignRecipients.AsNoTracking()
             .Where(x => x.CampaignId == campaign.Id)
             .ToListAsync(cancellationToken);
 
@@ -153,7 +161,8 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         var user = await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
-            $"existing-{Guid.NewGuid():N}@example.com");
+            $"existing-{Guid.NewGuid():N}@example.com"
+        );
 
         await dbContext.EmailCampaignRecipients.AddAsync(
             new EmailCampaignRecipientEntity
@@ -163,9 +172,10 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
                 EmailAddress = user.Email!,
                 RecipientName = user.FullName,
                 Status = EmailCampaignRecipientStatus.Pending,
-                CreatedUtc = DateTime.UtcNow
+                CreatedUtc = DateTime.UtcNow,
             },
-            cancellationToken);
+            cancellationToken
+        );
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -175,10 +185,10 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         // Assert
         result.Should().Be(0);
 
-        var recipientCount = await dbContext.EmailCampaignRecipients
-            .CountAsync(
-                x => x.CampaignId == campaign.Id,
-                cancellationToken);
+        var recipientCount = await dbContext.EmailCampaignRecipients.CountAsync(
+            x => x.CampaignId == campaign.Id,
+            cancellationToken
+        );
 
         recipientCount.Should().Be(1);
     }
@@ -206,10 +216,10 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         firstResult.Should().Be(1);
         secondResult.Should().Be(0);
 
-        var recipientCount = await dbContext.EmailCampaignRecipients
-            .CountAsync(
-                x => x.CampaignId == campaign.Id,
-                cancellationToken);
+        var recipientCount = await dbContext.EmailCampaignRecipients.CountAsync(
+            x => x.CampaignId == campaign.Id,
+            cancellationToken
+        );
 
         recipientCount.Should().Be(1);
     }
@@ -237,7 +247,8 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
     [InlineData(EmailCampaignStatus.Cancelled)]
     [InlineData(EmailCampaignStatus.Failed)]
     public async Task BuildAudienceAsync_WhenCampaignStatusDoesNotAllowAudienceBuilding_ThrowsInvalidOperationException(
-        EmailCampaignStatus status)
+        EmailCampaignStatus status
+    )
     {
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -247,10 +258,7 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
 
         var service = CreateService(dbContext);
 
-        var campaign = await AddCampaignAsync(
-            dbContext,
-            cancellationToken,
-            status: status);
+        var campaign = await AddCampaignAsync(dbContext, cancellationToken, status: status);
 
         // Act
         var act = () => service.BuildAudienceAsync(campaign.Id, cancellationToken);
@@ -270,10 +278,7 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
 
         var service = CreateService(dbContext);
 
-        var campaign = await AddCampaignAsync(
-            dbContext,
-            cancellationToken,
-            category: (EmailMarketingCategory)999);
+        var campaign = await AddCampaignAsync(dbContext, cancellationToken, category: (EmailMarketingCategory)999);
 
         // Act
         var act = () => service.BuildAudienceAsync(campaign.Id, cancellationToken);
@@ -298,7 +303,8 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
             dbContext,
             cancellationToken,
             $"opted-out-{Guid.NewGuid():N}@example.com",
-            masterOptIn: false);
+            masterOptIn: false
+        );
 
         // Act
         var result = await service.BuildAudienceAsync(campaign.Id, cancellationToken);
@@ -306,10 +312,10 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         // Assert
         result.Should().Be(0);
 
-        var recipientCount = await dbContext.EmailCampaignRecipients
-            .CountAsync(
-                x => x.CampaignId == campaign.Id,
-                cancellationToken);
+        var recipientCount = await dbContext.EmailCampaignRecipients.CountAsync(
+            x => x.CampaignId == campaign.Id,
+            cancellationToken
+        );
 
         recipientCount.Should().Be(0);
     }
@@ -328,13 +334,15 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         var campaign = await AddCampaignAsync(
             dbContext,
             cancellationToken,
-            category: EmailMarketingCategory.ProductUpdates);
+            category: EmailMarketingCategory.ProductUpdates
+        );
 
         await AddUserWithConsentAsync(
             dbContext,
             cancellationToken,
             $"different-category-{Guid.NewGuid():N}@example.com",
-            category: EmailMarketingCategory.Promotions);
+            category: EmailMarketingCategory.Promotions
+        );
 
         // Act
         var result = await service.BuildAudienceAsync(campaign.Id, cancellationToken);
@@ -354,10 +362,7 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
 
         var service = CreateService(dbContext);
 
-        var campaign = await AddCampaignAsync(
-            dbContext,
-            cancellationToken,
-            status: EmailCampaignStatus.Scheduled);
+        var campaign = await AddCampaignAsync(dbContext, cancellationToken, status: EmailCampaignStatus.Scheduled);
 
         await AddUserWithConsentAsync(dbContext, cancellationToken, $"scheduled-{Guid.NewGuid():N}@example.com");
 
@@ -373,13 +378,13 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         var consentRepository = new EmailConsentRepository(dbContext);
         var suppressionRepository = new EmailSuppressionRepository(dbContext);
 
-        var eligibilityRepository =
-            new EmailMarketingEligibilityRepository(dbContext);
+        var eligibilityRepository = new EmailMarketingEligibilityRepository(dbContext);
 
         var eligibilityService = new EmailMarketingEligibilityService(
             consentRepository,
             suppressionRepository,
-            eligibilityRepository);
+            eligibilityRepository
+        );
 
         return new EmailCampaignAudienceService(dbContext, eligibilityService);
     }
@@ -398,9 +403,8 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
 
         await dbContext.UserEmailPreferences.ExecuteDeleteAsync(cancellationToken);
 
-        await dbContext.Users
-            .Where(x => x.Email != null
-                && x.Email.EndsWith("@example.com"))
+        await dbContext
+            .Users.Where(x => x.Email != null && x.Email.EndsWith("@example.com"))
             .ExecuteDeleteAsync(cancellationToken);
     }
 
@@ -408,14 +412,15 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         ApplicationDbContext dbContext,
         CancellationToken cancellationToken,
         EmailCampaignStatus status = EmailCampaignStatus.Draft,
-        EmailMarketingCategory category = EmailMarketingCategory.ProductUpdates)
+        EmailMarketingCategory category = EmailMarketingCategory.ProductUpdates
+    )
     {
         var campaign = new EmailCampaignEntity
         {
             Name = $"Integration Test Campaign {Guid.NewGuid():N}",
             Status = status,
             TemplateKey = "TestTemplate",
-            Category = category
+            Category = category,
         };
 
         await dbContext.EmailCampaigns.AddAsync(campaign, cancellationToken);
@@ -432,7 +437,8 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         bool masterOptIn = true,
         bool categoryOptIn = true,
         bool emailConfirmed = true,
-        EmailMarketingCategory category = EmailMarketingCategory.ProductUpdates)
+        EmailMarketingCategory category = EmailMarketingCategory.ProductUpdates
+    )
     {
         var userId = Guid.NewGuid().ToString();
 
@@ -444,7 +450,7 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
             EmailConfirmed = emailConfirmed,
             FirstName = "Integration",
             LastName = "Test",
-            FullName = "Integration Test"
+            FullName = "Integration Test",
         };
 
         var preference = new UserEmailPreferenceEntity
@@ -452,7 +458,7 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
             UserId = userId,
             MarketingOptIn = masterOptIn,
             OptedInUtc = masterOptIn ? DateTime.UtcNow : null,
-            UnsubscribedUtc = masterOptIn ? null : DateTime.UtcNow
+            UnsubscribedUtc = masterOptIn ? null : DateTime.UtcNow,
         };
 
         var categoryPreference = new UserEmailCategoryPreferenceEntity
@@ -461,7 +467,7 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
             Category = category,
             IsOptedIn = categoryOptIn,
             OptedInUtc = categoryOptIn ? DateTime.UtcNow : null,
-            UnsubscribedUtc = categoryOptIn ? null : DateTime.UtcNow
+            UnsubscribedUtc = categoryOptIn ? null : DateTime.UtcNow,
         };
 
         await dbContext.Users.AddAsync(user, cancellationToken);
@@ -479,13 +485,14 @@ public sealed class EmailCampaignAudienceServiceTests(PostgreSqlFixtures fixture
         ApplicationDbContext dbContext,
         string email,
         EmailSuppressionReason reason,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var suppression = new EmailSuppressionEntity
         {
             NormalizedEmailAddress = email.Trim().ToUpperInvariant(),
             Reason = reason,
-            CreatedUtc = DateTime.UtcNow
+            CreatedUtc = DateTime.UtcNow,
         };
 
         await dbContext.EmailSuppressions.AddAsync(suppression, cancellationToken);

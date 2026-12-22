@@ -9,10 +9,8 @@ public sealed class UpdateUserRolesCommandValidator : AbstractValidator<UpdateUs
 {
     public UpdateUserRolesCommandValidator()
     {
-        RuleFor(x => x.UserName)
-            .NotEmpty().WithMessage("Username is required.");
+        RuleFor(x => x.UserName).NotEmpty().WithMessage("Username is required.");
 
-        RuleFor(x => x.Roles)
-            .NotEmpty().WithMessage("At least one role is required.");
+        RuleFor(x => x.Roles).NotEmpty().WithMessage("At least one role is required.");
     }
 }

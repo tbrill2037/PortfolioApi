@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Domain.Entities.Email;
@@ -21,7 +20,8 @@ public sealed class EmailMarketingEligibilityServiceTests
         _service = new EmailMarketingEligibilityService(
             _consentRepository.Object,
             _suppressionRepository.Object,
-            _eligibilityRepository.Object);
+            _eligibilityRepository.Object
+        );
     }
 
     [Fact]
@@ -39,24 +39,26 @@ public sealed class EmailMarketingEligibilityServiceTests
             userId,
             "john@example.com",
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeFalse();
 
         _consentRepository.Verify(
-            x => x.GetCategoryPreferenceAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailMarketingCategory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.GetCategoryPreferenceAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<EmailMarketingCategory>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailSuppressionReason>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<EmailSuppressionReason>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -67,28 +69,28 @@ public sealed class EmailMarketingEligibilityServiceTests
 
         _consentRepository
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailPreferenceEntity
-            {
-                UserId = userId,
-                MarketingOptIn = false
-            });
+            .ReturnsAsync(new UserEmailPreferenceEntity { UserId = userId, MarketingOptIn = false });
 
         // Act
         var result = await _service.IsEligibleAsync(
             userId,
             "john@example.com",
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeFalse();
 
         _consentRepository.Verify(
-            x => x.GetCategoryPreferenceAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailMarketingCategory>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.GetCategoryPreferenceAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<EmailMarketingCategory>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -100,10 +102,13 @@ public sealed class EmailMarketingEligibilityServiceTests
         SetupMasterConsent(userId, true);
 
         _consentRepository
-            .Setup(x => x.GetCategoryPreferenceAsync(
-                userId,
-                EmailMarketingCategory.ProductUpdates,
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.GetCategoryPreferenceAsync(
+                    userId,
+                    EmailMarketingCategory.ProductUpdates,
+                    It.IsAny<CancellationToken>()
+                )
+            )
             .ReturnsAsync((UserEmailCategoryPreferenceEntity?)null);
 
         // Act
@@ -111,17 +116,16 @@ public sealed class EmailMarketingEligibilityServiceTests
             userId,
             "john@example.com",
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeFalse();
 
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailSuppressionReason>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<EmailSuppressionReason>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -138,17 +142,16 @@ public sealed class EmailMarketingEligibilityServiceTests
             userId,
             "john@example.com",
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeFalse();
 
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailSuppressionReason>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.ExistsAsync(It.IsAny<string>(), It.IsAny<EmailSuppressionReason>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -160,10 +163,9 @@ public sealed class EmailMarketingEligibilityServiceTests
         SetupValidConsent(userId);
 
         _suppressionRepository
-            .Setup(x => x.ExistsAsync(
-                "JOHN@EXAMPLE.COM",
-                EmailSuppressionReason.HardBounce,
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.ExistsAsync("JOHN@EXAMPLE.COM", EmailSuppressionReason.HardBounce, It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(true);
 
         // Act
@@ -171,17 +173,16 @@ public sealed class EmailMarketingEligibilityServiceTests
             userId,
             " john@example.com ",
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeFalse();
 
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                "JOHN@EXAMPLE.COM",
-                EmailSuppressionReason.Complaint,
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.ExistsAsync("JOHN@EXAMPLE.COM", EmailSuppressionReason.Complaint, It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -193,10 +194,9 @@ public sealed class EmailMarketingEligibilityServiceTests
         SetupValidConsent(userId);
 
         _suppressionRepository
-            .Setup(x => x.ExistsAsync(
-                "JOHN@EXAMPLE.COM",
-                EmailSuppressionReason.Complaint,
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.ExistsAsync("JOHN@EXAMPLE.COM", EmailSuppressionReason.Complaint, It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(true);
 
         // Act
@@ -204,7 +204,8 @@ public sealed class EmailMarketingEligibilityServiceTests
             userId,
             "john@example.com",
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeFalse();
@@ -219,10 +220,9 @@ public sealed class EmailMarketingEligibilityServiceTests
         SetupValidConsent(userId);
 
         _suppressionRepository
-            .Setup(x => x.ExistsAsync(
-                It.IsAny<string>(),
-                It.IsAny<EmailSuppressionReason>(),
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.ExistsAsync(It.IsAny<string>(), It.IsAny<EmailSuppressionReason>(), It.IsAny<CancellationToken>())
+            )
             .ReturnsAsync(false);
 
         // Act
@@ -230,46 +230,38 @@ public sealed class EmailMarketingEligibilityServiceTests
             userId,
             "john@example.com",
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeTrue();
 
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                "JOHN@EXAMPLE.COM",
-                EmailSuppressionReason.HardBounce,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+            x => x.ExistsAsync("JOHN@EXAMPLE.COM", EmailSuppressionReason.HardBounce, It.IsAny<CancellationToken>()),
+            Times.Once
+        );
 
         _suppressionRepository.Verify(
-            x => x.ExistsAsync(
-                "JOHN@EXAMPLE.COM",
-                EmailSuppressionReason.Complaint,
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+            x => x.ExistsAsync("JOHN@EXAMPLE.COM", EmailSuppressionReason.Complaint, It.IsAny<CancellationToken>()),
+            Times.Once
+        );
     }
 
     [Fact]
     public async Task GetEligibleUserIdsAsync_WhenRepositoryReturnsEligibleUsers_ReturnsUserIds()
     {
         // Arrange
-        var expectedUserIds = new HashSet<string>
-        {
-            "user-1",
-            "user-2"
-        };
+        var expectedUserIds = new HashSet<string> { "user-1", "user-2" };
 
         _eligibilityRepository
-            .Setup(x => x.GetEligibleUserIdsAsync(
-                EmailMarketingCategory.ProductUpdates,
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, It.IsAny<CancellationToken>()))
             .ReturnsAsync(expectedUserIds);
 
         // Act
         var result = await _service.GetEligibleUserIdsAsync(
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeEquivalentTo(expectedUserIds);
@@ -280,15 +272,14 @@ public sealed class EmailMarketingEligibilityServiceTests
     {
         // Arrange
         _eligibilityRepository
-            .Setup(x => x.GetEligibleUserIdsAsync(
-                EmailMarketingCategory.ProductUpdates,
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetEligibleUserIdsAsync(EmailMarketingCategory.ProductUpdates, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<string>());
 
         // Act
         var result = await _service.GetEligibleUserIdsAsync(
             EmailMarketingCategory.ProductUpdates,
-            CancellationToken.None);
+            CancellationToken.None
+        );
 
         // Assert
         result.Should().BeEmpty();
@@ -298,26 +289,27 @@ public sealed class EmailMarketingEligibilityServiceTests
     {
         _consentRepository
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailPreferenceEntity
-            {
-                UserId = userId,
-                MarketingOptIn = isOptedIn
-            });
+            .ReturnsAsync(new UserEmailPreferenceEntity { UserId = userId, MarketingOptIn = isOptedIn });
     }
 
     private void SetupCategoryConsent(string userId, bool isOptedIn)
     {
         _consentRepository
-            .Setup(x => x.GetCategoryPreferenceAsync(
-                userId,
-                EmailMarketingCategory.ProductUpdates,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailCategoryPreferenceEntity
-            {
-                UserId = userId,
-                Category = EmailMarketingCategory.ProductUpdates,
-                IsOptedIn = isOptedIn
-            });
+            .Setup(x =>
+                x.GetCategoryPreferenceAsync(
+                    userId,
+                    EmailMarketingCategory.ProductUpdates,
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .ReturnsAsync(
+                new UserEmailCategoryPreferenceEntity
+                {
+                    UserId = userId,
+                    Category = EmailMarketingCategory.ProductUpdates,
+                    IsOptedIn = isOptedIn,
+                }
+            );
     }
 
     private void SetupValidConsent(string userId)

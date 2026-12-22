@@ -12,11 +12,13 @@ public sealed class GetApiStatusCodeDistributionQueryHandler(IMonitoringMetricsS
 {
     public async Task<IReadOnlyList<ApiStatusCodeDistributionDto>> Handle(
         GetApiStatusCodeDistributionQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         return await monitoringMetricsService.GetStatusCodeDistributionAsync(
             request.StartUtc,
             request.EndUtc,
-            cancellationToken);
+            cancellationToken
+        );
     }
 }

@@ -8,5 +8,5 @@ public enum EmailBounceType
     Unknown = 0,
     Permanent = 1,
     Transient = 2,
-    Undetermined = 3
+    Undetermined = 3,
 }

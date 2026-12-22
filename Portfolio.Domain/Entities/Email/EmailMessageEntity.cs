@@ -7,13 +7,10 @@ namespace Portfolio.Domain.Entities.Email;
 /// </summary>
 public sealed class EmailMessageEntity : AuditableEntity
 {
-    public EmailMessageEntity()
-    {
-    }
+    public EmailMessageEntity() { }
 
-    public EmailMessageEntity(Guid id) : base(id)
-    {
-    }
+    public EmailMessageEntity(Guid id)
+        : base(id) { }
 
     public Guid CorrelationId { get; set; }
 

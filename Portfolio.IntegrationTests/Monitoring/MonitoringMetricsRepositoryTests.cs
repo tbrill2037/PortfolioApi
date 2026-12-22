@@ -26,20 +26,21 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
             RequestCount = 1,
             TotalDurationMs = 125.5,
             MinDurationMs = 125.5,
-            MaxDurationMs = 125.5
+            MaxDurationMs = 125.5,
         };
 
         // Act
         await repository.UpsertApiRequestMetricAsync(metric, cancellationToken);
 
         // Assert
-        var savedMetric = await dbContext.ApiRequestMetrics
-            .SingleAsync(
-                x => x.TimeBucketUtc == metric.TimeBucketUtc &&
-                     x.Route == metric.Route &&
-                     x.Method == metric.Method &&
-                     x.StatusCode == metric.StatusCode,
-                cancellationToken);
+        var savedMetric = await dbContext.ApiRequestMetrics.SingleAsync(
+            x =>
+                x.TimeBucketUtc == metric.TimeBucketUtc
+                && x.Route == metric.Route
+                && x.Method == metric.Method
+                && x.StatusCode == metric.StatusCode,
+            cancellationToken
+        );
 
         savedMetric.RequestCount.Should().Be(1);
         savedMetric.TotalDurationMs.Should().Be(125.5);
@@ -67,7 +68,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
             RequestCount = 1,
             TotalDurationMs = 100,
             MinDurationMs = 100,
-            MaxDurationMs = 100
+            MaxDurationMs = 100,
         };
 
         var secondMetric = new ApiRequestMetricEntity
@@ -79,7 +80,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
             RequestCount = 1,
             TotalDurationMs = 250,
             MinDurationMs = 250,
-            MaxDurationMs = 250
+            MaxDurationMs = 250,
         };
 
         // Act
@@ -87,13 +88,14 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
         await repository.UpsertApiRequestMetricAsync(secondMetric, cancellationToken);
 
         // Assert
-        var savedMetric = await dbContext.ApiRequestMetrics
-            .SingleAsync(
-                x => x.TimeBucketUtc == timestampUtc &&
-                     x.Route == "/integration-test-aggregate" &&
-                     x.Method == "GET" &&
-                     x.StatusCode == 200,
-                cancellationToken);
+        var savedMetric = await dbContext.ApiRequestMetrics.SingleAsync(
+            x =>
+                x.TimeBucketUtc == timestampUtc
+                && x.Route == "/integration-test-aggregate"
+                && x.Method == "GET"
+                && x.StatusCode == 200,
+            cancellationToken
+        );
 
         savedMetric.RequestCount.Should().Be(2);
         savedMetric.TotalDurationMs.Should().Be(350);
@@ -121,7 +123,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
             RequestCount = 1,
             TotalDurationMs = 50,
             MinDurationMs = 50,
-            MaxDurationMs = 50
+            MaxDurationMs = 50,
         };
 
         var rateLimitedMetric = new ApiRequestMetricEntity
@@ -133,7 +135,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
             RequestCount = 1,
             TotalDurationMs = 10,
             MinDurationMs = 10,
-            MaxDurationMs = 10
+            MaxDurationMs = 10,
         };
 
         // Act
@@ -141,10 +143,10 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
         await repository.UpsertApiRequestMetricAsync(rateLimitedMetric, cancellationToken);
 
         // Assert
-        var savedMetrics = await dbContext.ApiRequestMetrics
-            .Where(x => x.TimeBucketUtc == timestampUtc &&
-                        x.Route == "/integration-test-status" &&
-                        x.Method == "GET")
+        var savedMetrics = await dbContext
+            .ApiRequestMetrics.Where(x =>
+                x.TimeBucketUtc == timestampUtc && x.Route == "/integration-test-status" && x.Method == "GET"
+            )
             .ToListAsync(cancellationToken);
 
         savedMetrics.Should().HaveCount(2);
@@ -177,21 +179,20 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
                     RequestCount = 1,
                     TotalDurationMs = 50,
                     MinDurationMs = 50,
-                    MaxDurationMs = 50
+                    MaxDurationMs = 50,
                 },
-                cancellationToken);
+                cancellationToken
+            );
         }
 
         // Act
-        var savedMetrics = await dbContext.ApiRequestMetrics
-            .Where(x => x.TimeBucketUtc == timestampUtc &&
-                        routes.Contains(x.Route))
+        var savedMetrics = await dbContext
+            .ApiRequestMetrics.Where(x => x.TimeBucketUtc == timestampUtc && routes.Contains(x.Route))
             .ToListAsync(cancellationToken);
 
         // Assert
         savedMetrics.Should().HaveCount(2);
-        savedMetrics.Select(x => x.Route).Should()
-            .BeEquivalentTo(routes);
+        savedMetrics.Select(x => x.Route).Should().BeEquivalentTo(routes);
     }
 
     [Fact]
@@ -219,21 +220,20 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
                     RequestCount = 1,
                     TotalDurationMs = 50,
                     MinDurationMs = 50,
-                    MaxDurationMs = 50
+                    MaxDurationMs = 50,
                 },
-                cancellationToken);
+                cancellationToken
+            );
         }
 
         // Act
-        var savedMetrics = await dbContext.ApiRequestMetrics
-            .Where(x => x.TimeBucketUtc == timestampUtc &&
-                        x.Route == "/integration-test-method")
+        var savedMetrics = await dbContext
+            .ApiRequestMetrics.Where(x => x.TimeBucketUtc == timestampUtc && x.Route == "/integration-test-method")
             .ToListAsync(cancellationToken);
 
         // Assert
         savedMetrics.Should().HaveCount(2);
-        savedMetrics.Select(x => x.Method).Should()
-            .BeEquivalentTo(methods);
+        savedMetrics.Select(x => x.Method).Should().BeEquivalentTo(methods);
     }
 
     [Fact]
@@ -246,7 +246,8 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
         const int requestCount = 10;
 
         // Act
-        var tasks = Enumerable.Range(0, requestCount)
+        var tasks = Enumerable
+            .Range(0, requestCount)
             .Select(async i =>
             {
                 await using var dbContext = fixture.CreateDbContext();
@@ -263,7 +264,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
                     RequestCount = 1,
                     TotalDurationMs = durationMs,
                     MinDurationMs = durationMs,
-                    MaxDurationMs = durationMs
+                    MaxDurationMs = durationMs,
                 };
 
                 await repository.UpsertApiRequestMetricAsync(metric, cancellationToken);
@@ -274,20 +275,20 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var savedMetric = await verificationContext.ApiRequestMetrics
-            .SingleAsync(
-                x => x.TimeBucketUtc == timestampUtc &&
-                     x.Route == "/integration-test-concurrent" &&
-                     x.Method == "GET" &&
-                     x.StatusCode == 200,
-                cancellationToken);
+        var savedMetric = await verificationContext.ApiRequestMetrics.SingleAsync(
+            x =>
+                x.TimeBucketUtc == timestampUtc
+                && x.Route == "/integration-test-concurrent"
+                && x.Method == "GET"
+                && x.StatusCode == 200,
+            cancellationToken
+        );
 
         savedMetric.RequestCount.Should().Be(requestCount);
         savedMetric.TotalDurationMs.Should().Be(550);
         savedMetric.MinDurationMs.Should().Be(10);
         savedMetric.MaxDurationMs.Should().Be(100);
     }
-
 
     [Fact]
     public async Task GetApiRequestMetricsAsync_ShouldReturnMetricsWithinDateRange()
@@ -305,7 +306,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
         {
             CreateMetric(startUtc, "/integration-test-query/first"),
             CreateMetric(startUtc.AddMinutes(30), "/integration-test-query/second"),
-            CreateMetric(endUtc, "/integration-test-query/third")
+            CreateMetric(endUtc, "/integration-test-query/third"),
         };
 
         await dbContext.ApiRequestMetrics.AddRangeAsync(metrics, cancellationToken);
@@ -316,9 +317,10 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
 
         // Assert
         results.Should().HaveCount(2);
-        results.Select(x => x.Route).Should().BeEquivalentTo(
-            "/integration-test-query/first",
-            "/integration-test-query/second");
+        results
+            .Select(x => x.Route)
+            .Should()
+            .BeEquivalentTo("/integration-test-query/first", "/integration-test-query/second");
     }
 
     [Fact]
@@ -385,7 +387,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
         {
             CreateMetric(startUtc.AddMinutes(30), "/integration-test-query-order-third"),
             CreateMetric(startUtc, "/integration-test-query-order-first"),
-            CreateMetric(startUtc.AddMinutes(15), "/integration-test-query-order-second")
+            CreateMetric(startUtc.AddMinutes(15), "/integration-test-query-order-second"),
         };
 
         await dbContext.ApiRequestMetrics.AddRangeAsync(metrics, cancellationToken);
@@ -417,9 +419,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
         results.Should().BeEmpty();
     }
 
-    private static ApiRequestMetricEntity CreateMetric(
-        DateTime timestampUtc,
-        string route)
+    private static ApiRequestMetricEntity CreateMetric(DateTime timestampUtc, string route)
     {
         return new ApiRequestMetricEntity
         {
@@ -430,7 +430,7 @@ public sealed class MonitoringMetricsRepositoryTests(PostgreSqlFixtures fixture)
             RequestCount = 1,
             TotalDurationMs = 50,
             MinDurationMs = 50,
-            MaxDurationMs = 50
+            MaxDurationMs = 50,
         };
     }
 }

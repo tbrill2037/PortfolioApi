@@ -9,8 +9,7 @@ namespace Portfolio.Infra.Services.Email;
 /// <summary>
 /// Resolves serialized campaign template data into strongly typed email template models.
 /// </summary>
-public sealed class EmailCampaignContentResolver(
-    IEmailCampaignTemplateResolver templateResolver)
+public sealed class EmailCampaignContentResolver(IEmailCampaignTemplateResolver templateResolver)
     : IEmailCampaignContentResolver
 {
     public IEmailTemplateModel Resolve(string templateKey, string templateData)
@@ -23,14 +22,16 @@ public sealed class EmailCampaignContentResolver(
         {
             "Newsletter" => ResolveNewsletter(templateData),
 
-            _ => throw new InvalidTemplateModelException(templateKey)
+            _ => throw new InvalidTemplateModelException(templateKey),
         };
     }
 
     private static NewsletterEmailModel ResolveNewsletter(string templateData)
     {
-        var content = JsonSerializer.Deserialize<EmailCampaignNewsletterContent>(templateData, JsonSerializerOptionsDefaults.Default)
-            ?? throw new InvalidTemplateModelException("Newsletter");
+        var content = JsonSerializer.Deserialize<EmailCampaignNewsletterContent>(
+            templateData,
+            JsonSerializerOptionsDefaults.Default
+        ) ?? throw new InvalidTemplateModelException("Newsletter");
 
         return new NewsletterEmailModel
         {
@@ -38,7 +39,7 @@ public sealed class EmailCampaignContentResolver(
             Introduction = content.Introduction,
             Sections = content.Sections,
             CallToActionText = content.CallToActionText,
-            CallToActionUrl = content.CallToActionUrl
+            CallToActionUrl = content.CallToActionUrl,
         };
     }
 }

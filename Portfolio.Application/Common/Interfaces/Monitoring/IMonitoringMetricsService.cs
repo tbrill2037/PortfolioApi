@@ -10,20 +10,24 @@ public interface IMonitoringMetricsService
     Task<ApiMonitoringOverviewDto> GetMonitoringOverviewAsync(
         DateTime startUtc,
         DateTime endUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task<IReadOnlyList<ApiRequestMetricDataPointDto>> GetRequestTimeSeriesAsync(
         DateTime startUtc,
         DateTime endUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task<IReadOnlyList<ApiStatusCodeDistributionDto>> GetStatusCodeDistributionAsync(
         DateTime startUtc,
         DateTime endUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task<IReadOnlyList<ApiRouteMetricDto>> GetRouteMetricsAsync(
         DateTime startUtc,
         DateTime endUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Portfolio.Application.Common.Models.Email;
@@ -32,7 +31,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
             Subject = "Test email",
             TemplatePath = "emails/test",
             TemplateType = EmailType.Contact,
-            Status = EmailStatus.Sent
+            Status = EmailStatus.Sent,
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -45,32 +44,28 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
         var message = new EmailDeadLetterMessage(
             QueueMessageId: $"queue-message-{Guid.NewGuid():N}",
             Body: "{\"email\":\"test\"}",
-            ReceiveCount: 3);
+            ReceiveCount: 3
+        );
 
         var emailMessage = CreateEmailMessage(
             email.Id,
             correlationId,
             email.Subject,
             email.TemplateType,
-            email.TemplatePath);
+            email.TemplatePath
+        );
 
         var exception = new Exception("Email sending failure");
 
         // Act
-        await archiver.ArchiveAsync(
-            message,
-            emailMessage,
-            exception,
-            cancellationToken);
+        await archiver.ArchiveAsync(message, emailMessage, exception, cancellationToken);
 
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var deadLetter = await verificationContext.EmailDeadLetters
-            .AsNoTracking()
-            .SingleAsync(
-                x => x.QueueMessageId == message.QueueMessageId,
-                cancellationToken);
+        var deadLetter = await verificationContext
+            .EmailDeadLetters.AsNoTracking()
+            .SingleAsync(x => x.QueueMessageId == message.QueueMessageId, cancellationToken);
 
         deadLetter.EmailMessageId.Should().Be(email.Id);
         deadLetter.Payload.Should().Be(message.Body);
@@ -78,8 +73,8 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
         deadLetter.ExceptionType.Should().Be(exception.GetType().FullName);
         deadLetter.ReceiveCount.Should().Be(3);
 
-        var updatedEmail = await verificationContext.EmailMessages
-            .AsNoTracking()
+        var updatedEmail = await verificationContext
+            .EmailMessages.AsNoTracking()
             .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
         updatedEmail.Status.Should().Be(EmailStatus.DeadLettered);
@@ -101,28 +96,22 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
         var message = new EmailDeadLetterMessage(
             QueueMessageId: $"queue-message-{Guid.NewGuid():N}",
             Body: "{\"email\":\"unknown\"}",
-            ReceiveCount: 3);
+            ReceiveCount: 3
+        );
 
         // Act
-        await archiver.ArchiveAsync(
-            message,
-            null,
-            null,
-            cancellationToken);
+        await archiver.ArchiveAsync(message, null, null, cancellationToken);
 
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var deadLetter = await verificationContext.EmailDeadLetters
-            .AsNoTracking()
-            .SingleAsync(
-                x => x.QueueMessageId == message.QueueMessageId,
-                cancellationToken);
+        var deadLetter = await verificationContext
+            .EmailDeadLetters.AsNoTracking()
+            .SingleAsync(x => x.QueueMessageId == message.QueueMessageId, cancellationToken);
 
         deadLetter.EmailMessageId.Should().BeNull();
         deadLetter.Payload.Should().Be(message.Body);
-        deadLetter.FailureReason.Should().Be(
-            "Message moved to dead letter queue after retries were exhausted.");
+        deadLetter.FailureReason.Should().Be("Message moved to dead letter queue after retries were exhausted.");
         deadLetter.ExceptionType.Should().BeNull();
         deadLetter.ReceiveCount.Should().Be(3);
     }
@@ -148,7 +137,7 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
             Subject = "Test email",
             TemplatePath = "emails/test",
             TemplateType = EmailType.Contact,
-            Status = EmailStatus.Sent
+            Status = EmailStatus.Sent,
         };
 
         await setupContext.EmailMessages.AddAsync(email, cancellationToken);
@@ -160,9 +149,10 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
                 Payload = "{}",
                 FailureReason = "Existing failure",
                 ReceiveCount = 3,
-                CreatedUtc = DateTime.UtcNow
+                CreatedUtc = DateTime.UtcNow,
             },
-            cancellationToken);
+            cancellationToken
+        );
 
         await setupContext.SaveChangesAsync(cancellationToken);
 
@@ -173,34 +163,32 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
         var message = new EmailDeadLetterMessage(
             QueueMessageId: queueMessageId,
             Body: "{\"email\":\"test\"}",
-            ReceiveCount: 3);
+            ReceiveCount: 3
+        );
 
         var emailMessage = CreateEmailMessage(
             email.Id,
             correlationId,
             email.Subject,
             email.TemplateType,
-            email.TemplatePath);
+            email.TemplatePath
+        );
 
         // Act
-        await archiver.ArchiveAsync(
-            message,
-            emailMessage,
-            new Exception("Email sending failure"),
-            cancellationToken);
+        await archiver.ArchiveAsync(message, emailMessage, new Exception("Email sending failure"), cancellationToken);
 
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var updatedEmail = await verificationContext.EmailMessages
-            .AsNoTracking()
+        var updatedEmail = await verificationContext
+            .EmailMessages.AsNoTracking()
             .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
         updatedEmail.Status.Should().Be(EmailStatus.Sent);
         updatedEmail.DeadLetteredUtc.Should().BeNull();
 
-        var deadLetters = await verificationContext.EmailDeadLetters
-            .AsNoTracking()
+        var deadLetters = await verificationContext
+            .EmailDeadLetters.AsNoTracking()
             .Where(x => x.QueueMessageId == queueMessageId)
             .ToListAsync(cancellationToken);
 
@@ -214,7 +202,8 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
             new EmailDeadLetterRepository(dbContext),
             new EmailRepository(dbContext),
             dbContext,
-            NullLogger<EmailDeadLetterArchiver>.Instance);
+            NullLogger<EmailDeadLetterArchiver>.Instance
+        );
     }
 
     private static EmailMessage CreateEmailMessage(
@@ -222,22 +211,19 @@ public sealed class EmailDeadLetterArchiverTests(PostgreSqlFixtures fixture) : I
         Guid correlationId,
         string subject,
         EmailType templateType,
-        string templatePath)
+        string templatePath
+    )
     {
         return new EmailMessage
         {
             Id = id,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "test@example.com",
-                DisplayName: "Test User"),
-            SenderEmail = new EmailAddress(
-                Address: "noreply@example.com",
-                DisplayName: "Portfolio"),
+            RecipientEmail = new EmailAddress(Address: "test@example.com", DisplayName: "Test User"),
+            SenderEmail = new EmailAddress(Address: "noreply@example.com", DisplayName: "Portfolio"),
             Subject = subject,
             TemplateType = templateType,
             TemplatePath = templatePath,
-            Resources = []
+            Resources = [],
         };
     }
 }

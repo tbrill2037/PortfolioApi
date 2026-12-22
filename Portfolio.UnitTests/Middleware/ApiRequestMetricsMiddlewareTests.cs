@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
@@ -32,13 +31,18 @@ public sealed class ApiRequestMetricsMiddlewareTests
         await middleware.InvokeAsync(context, metricsRecorder.Object);
 
         // Assert
-        metricsRecorder.Verify(x => x.RecordApiRequestAsync(
-            "/email/contact",
-            "POST",
-            StatusCodes.Status202Accepted,
-            It.IsAny<double>(),
-            It.IsAny<DateTime>(),
-            CancellationToken.None), Times.Once);
+        metricsRecorder.Verify(
+            x =>
+                x.RecordApiRequestAsync(
+                    "/email/contact",
+                    "POST",
+                    StatusCodes.Status202Accepted,
+                    It.IsAny<double>(),
+                    It.IsAny<DateTime>(),
+                    CancellationToken.None
+                ),
+            Times.Once
+        );
     }
 
     [Theory]
@@ -61,14 +65,17 @@ public sealed class ApiRequestMetricsMiddlewareTests
 
         // Assert
         metricsRecorder.Verify(
-            x => x.RecordApiRequestAsync(
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<int>(),
-                It.IsAny<double>(),
-                It.IsAny<DateTime>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.RecordApiRequestAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<int>(),
+                    It.IsAny<double>(),
+                    It.IsAny<DateTime>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -91,13 +98,18 @@ public sealed class ApiRequestMetricsMiddlewareTests
         await middleware.InvokeAsync(context, metricsRecorder.Object);
 
         // Assert
-        metricsRecorder.Verify(x => x.RecordApiRequestAsync(
-            "/email/contact",
-            "POST",
-            StatusCodes.Status429TooManyRequests,
-            It.IsAny<double>(),
-            It.IsAny<DateTime>(),
-            CancellationToken.None), Times.Once);
+        metricsRecorder.Verify(
+            x =>
+                x.RecordApiRequestAsync(
+                    "/email/contact",
+                    "POST",
+                    StatusCodes.Status429TooManyRequests,
+                    It.IsAny<double>(),
+                    It.IsAny<DateTime>(),
+                    CancellationToken.None
+                ),
+            Times.Once
+        );
     }
 
     [Fact]
@@ -108,8 +120,7 @@ public sealed class ApiRequestMetricsMiddlewareTests
         var context = CreateContext("/email/contact", "POST");
         context.RequestAborted = cancellationToken;
 
-        RequestDelegate next = _ =>
-            throw new InvalidOperationException("Endpoint failure.");
+        RequestDelegate next = _ => throw new InvalidOperationException("Endpoint failure.");
 
         var middleware = CreateMiddleware(next);
 
@@ -119,13 +130,18 @@ public sealed class ApiRequestMetricsMiddlewareTests
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
 
-        metricsRecorder.Verify(x => x.RecordApiRequestAsync(
-            "/email/contact",
-            "POST",
-            It.IsAny<int>(),
-            It.IsAny<double>(),
-            It.IsAny<DateTime>(),
-            CancellationToken.None), Times.Once);
+        metricsRecorder.Verify(
+            x =>
+                x.RecordApiRequestAsync(
+                    "/email/contact",
+                    "POST",
+                    It.IsAny<int>(),
+                    It.IsAny<double>(),
+                    It.IsAny<DateTime>(),
+                    CancellationToken.None
+                ),
+            Times.Once
+        );
     }
 
     [Fact]
@@ -139,13 +155,16 @@ public sealed class ApiRequestMetricsMiddlewareTests
         context.Response.StatusCode = StatusCodes.Status202Accepted;
 
         metricsRecorder
-            .Setup(x => x.RecordApiRequestAsync(
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<int>(),
-                It.IsAny<double>(),
-                It.IsAny<DateTime>(),
-                It.IsAny<CancellationToken>()))
+            .Setup(x =>
+                x.RecordApiRequestAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<int>(),
+                    It.IsAny<double>(),
+                    It.IsAny<DateTime>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
             .ThrowsAsync(new InvalidOperationException("Database unavailable."));
 
         var middleware = CreateMiddleware(_ => Task.CompletedTask);
@@ -157,14 +176,18 @@ public sealed class ApiRequestMetricsMiddlewareTests
         context.Response.StatusCode.Should().Be(StatusCodes.Status202Accepted);
 
         logger.Verify(
-            x => x.Log(
-                LogLevel.Warning,
-                It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((state, _) =>
-                    state.ToString()!.Contains("Failed to record API request metrics")),
-                It.IsAny<Exception>(),
-                It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-            Times.Once);
+            x =>
+                x.Log(
+                    LogLevel.Warning,
+                    It.IsAny<EventId>(),
+                    It.Is<It.IsAnyType>(
+                        (state, _) => state.ToString()!.Contains("Failed to record API request metrics")
+                    ),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()
+                ),
+            Times.Once
+        );
     }
 
     [Fact]
@@ -175,10 +198,9 @@ public sealed class ApiRequestMetricsMiddlewareTests
         var context = new DefaultHttpContext();
         context.RequestAborted = cancellationToken;
 
-        context.SetEndpoint(new Endpoint(
-            _ => Task.CompletedTask,
-            EndpointMetadataCollection.Empty,
-            "Non-route endpoint"));
+        context.SetEndpoint(
+            new Endpoint(_ => Task.CompletedTask, EndpointMetadataCollection.Empty, "Non-route endpoint")
+        );
 
         var middleware = CreateMiddleware(_ => Task.CompletedTask);
 
@@ -187,14 +209,17 @@ public sealed class ApiRequestMetricsMiddlewareTests
 
         // Assert
         metricsRecorder.Verify(
-            x => x.RecordApiRequestAsync(
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<int>(),
-                It.IsAny<double>(),
-                It.IsAny<DateTime>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.RecordApiRequestAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<int>(),
+                    It.IsAny<double>(),
+                    It.IsAny<DateTime>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -213,13 +238,18 @@ public sealed class ApiRequestMetricsMiddlewareTests
         await middleware.InvokeAsync(context, metricsRecorder.Object);
 
         // Assert
-        metricsRecorder.Verify(x => x.RecordApiRequestAsync(
-            "/api/users/{id}",
-            "GET",
-            StatusCodes.Status200OK,
-            It.IsAny<double>(),
-            It.IsAny<DateTime>(),
-            CancellationToken.None), Times.Once);
+        metricsRecorder.Verify(
+            x =>
+                x.RecordApiRequestAsync(
+                    "/api/users/{id}",
+                    "GET",
+                    StatusCodes.Status200OK,
+                    It.IsAny<double>(),
+                    It.IsAny<DateTime>(),
+                    CancellationToken.None
+                ),
+            Times.Once
+        );
     }
 
     private static DefaultHttpContext CreateContext(string route, string method)
@@ -231,7 +261,8 @@ public sealed class ApiRequestMetricsMiddlewareTests
             RoutePatternFactory.Parse(route),
             0,
             EndpointMetadataCollection.Empty,
-            route);
+            route
+        );
 
         context.SetEndpoint(endpoint);
         context.Request.Method = method;

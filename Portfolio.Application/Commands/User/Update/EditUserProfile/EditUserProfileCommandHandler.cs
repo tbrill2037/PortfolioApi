@@ -16,7 +16,8 @@ public sealed class EditUserProfileCommandHandler(IIdentityService identityServi
             request.Id,
             request.FullName,
             request.Email,
-            request.Roles);
+            request.Roles
+        );
 
         return updated ? 1 : 0;
     }

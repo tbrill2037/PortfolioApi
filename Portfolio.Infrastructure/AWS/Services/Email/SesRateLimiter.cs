@@ -18,8 +18,9 @@ public sealed class SesRateLimiter(IOptions<SesOptions> options) : IEmailProvide
             ReplenishmentPeriod = TimeSpan.FromSeconds(1),
             AutoReplenishment = true,
             QueueLimit = options.Value.RateLimitQueueLimit,
-            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-        });
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+        }
+    );
 
     /// <summary>
     /// Waits until an SES send operation is permitted.

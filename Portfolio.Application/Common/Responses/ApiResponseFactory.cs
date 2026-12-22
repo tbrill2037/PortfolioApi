@@ -19,12 +19,9 @@ public static class ApiResponseFactory
         string message,
         string errorCode,
         IDictionary<string, string[]>? errors = null,
-        string? traceId = null)
+        string? traceId = null
+    )
     {
-        return ApiResponse.FailureResponse(
-            message,
-            errorCode,
-            errors,
-            traceId);
+        return ApiResponse.FailureResponse(message, errorCode, errors, traceId);
     }
 }

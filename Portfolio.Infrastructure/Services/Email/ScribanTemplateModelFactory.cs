@@ -26,7 +26,7 @@ public static class ScribanTemplateModelFactory
 
             NewsletterEmailModel newsletter => CreateNewsletterEmailModel(newsletter),
 
-            _ => throw new InvalidOperationException($"Unsupported email template model '{model.GetType().Name}'.")
+            _ => throw new InvalidOperationException($"Unsupported email template model '{model.GetType().Name}'."),
         };
     }
 
@@ -39,26 +39,25 @@ public static class ScribanTemplateModelFactory
         {
             ["Name"] = Encode(model.Name),
             ["Email"] = Encode(model.Email),
-            ["Message"] = Encode(model.Message)
+            ["Message"] = Encode(model.Message),
         };
     }
 
-    private static ScriptObject CreateNewsletterEmailModel(
-    NewsletterEmailModel model)
+    private static ScriptObject CreateNewsletterEmailModel(NewsletterEmailModel model)
     {
         return new ScriptObject
         {
             ["Title"] = Encode(model.Title),
             ["Introduction"] = Encode(model.Introduction),
-            ["Sections"] = model.Sections.Select(section => new ScriptObject
-            {
-                ["Heading"] = Encode(section.Heading),
-                ["Content"] = Encode(section.Content)
-            }).ToArray(),
-            ["CallToActionText"] = model.CallToActionText is null
-                ? null
-                : Encode(model.CallToActionText),
-            ["CallToActionUrl"] = EncodeNewsletterUrl(model.CallToActionUrl)
+            ["Sections"] = model
+                .Sections.Select(section => new ScriptObject
+                {
+                    ["Heading"] = Encode(section.Heading),
+                    ["Content"] = Encode(section.Content),
+                })
+                .ToArray(),
+            ["CallToActionText"] = model.CallToActionText is null ? null : Encode(model.CallToActionText),
+            ["CallToActionUrl"] = EncodeNewsletterUrl(model.CallToActionUrl),
         };
     }
 

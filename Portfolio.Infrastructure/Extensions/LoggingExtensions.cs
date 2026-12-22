@@ -14,7 +14,8 @@ public static class LoggingExtensions
     public static IServiceCollection AddStructuredLogging(
         this IServiceCollection services,
         IConfiguration configuration,
-        string serviceName)
+        string serviceName
+    )
     {
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()

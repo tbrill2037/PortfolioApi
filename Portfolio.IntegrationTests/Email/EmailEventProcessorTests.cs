@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Portfolio.Application.Common.Models.Email;
@@ -37,7 +36,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             ProviderMessageId = providerMessageId,
             EventType = EmailEventType.Delivery,
             RawPayload = """{"event":"delivery"}""",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
 
         // Act
@@ -46,16 +45,16 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var persistedEmail = await verificationContext.EmailMessages
-            .AsNoTracking()
+        var persistedEmail = await verificationContext
+            .EmailMessages.AsNoTracking()
             .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
-        var persistedEvent = await verificationContext.EmailEvents
-            .AsNoTracking()
+        var persistedEvent = await verificationContext
+            .EmailEvents.AsNoTracking()
             .SingleAsync(
-                x => x.ProviderMessageId == providerMessageId
-                     && x.EventType == EmailEventType.Delivery,
-                cancellationToken);
+                x => x.ProviderMessageId == providerMessageId && x.EventType == EmailEventType.Delivery,
+                cancellationToken
+            );
 
         persistedEmail.Status.Should().Be(EmailStatus.Delivered);
 
@@ -89,7 +88,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             TransportMessageId = "transport-message-id",
             EventType = EmailEventType.Delivery,
             RawPayload = """{"event":"delivery"}""",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
 
         // Act
@@ -99,11 +98,10 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var eventCount = await verificationContext.EmailEvents
-            .CountAsync(
-                x => x.ProviderMessageId == providerMessageId
-                     && x.EventType == EmailEventType.Delivery,
-                cancellationToken);
+        var eventCount = await verificationContext.EmailEvents.CountAsync(
+            x => x.ProviderMessageId == providerMessageId && x.EventType == EmailEventType.Delivery,
+            cancellationToken
+        );
 
         eventCount.Should().Be(1);
     }
@@ -123,7 +121,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             ProviderMessageId = $"missing-email-{Guid.NewGuid():N}",
             EventType = EmailEventType.Delivery,
             RawPayload = """{"event":"delivery"}""",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
 
         // Act
@@ -132,10 +130,10 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var eventCount = await verificationContext.EmailEvents
-            .CountAsync(
-                x => x.ProviderMessageId == emailEvent.ProviderMessageId,
-                cancellationToken);
+        var eventCount = await verificationContext.EmailEvents.CountAsync(
+            x => x.ProviderMessageId == emailEvent.ProviderMessageId,
+            cancellationToken
+        );
 
         eventCount.Should().Be(0);
     }
@@ -163,7 +161,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             ProviderMessageId = providerMessageId,
             EventType = EmailEventType.Open,
             RawPayload = """{"event":"open"}""",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
 
         // Act
@@ -172,15 +170,13 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var persistedEmail = await verificationContext.EmailMessages
-            .AsNoTracking()
+        var persistedEmail = await verificationContext
+            .EmailMessages.AsNoTracking()
             .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
-        var persistedEvent = await verificationContext.EmailEvents
-            .AsNoTracking()
-            .SingleAsync(
-                x => x.ProviderMessageId == providerMessageId,
-                cancellationToken);
+        var persistedEvent = await verificationContext
+            .EmailEvents.AsNoTracking()
+            .SingleAsync(x => x.ProviderMessageId == providerMessageId, cancellationToken);
 
         persistedEmail.Status.Should().Be(EmailStatus.Sent);
         persistedEvent.EventType.Should().Be(EmailEventType.Open);
@@ -210,7 +206,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             EventType = EmailEventType.Bounce,
             BounceType = EmailBounceType.Permanent,
             RawPayload = """{"event":"bounce"}""",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
 
         // Act
@@ -219,26 +215,25 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var persistedEmail = await verificationContext.EmailMessages
-            .AsNoTracking()
+        var persistedEmail = await verificationContext
+            .EmailMessages.AsNoTracking()
             .SingleAsync(x => x.Id == email.Id, cancellationToken);
 
         persistedEmail.Status.Should().Be(EmailStatus.Bounced);
 
-        var suppression = await verificationContext.EmailSuppressions
-            .AsNoTracking()
+        var suppression = await verificationContext
+            .EmailSuppressions.AsNoTracking()
             .SingleAsync(
-                x => x.NormalizedEmailAddress == "JOHN.DOE@EXAMPLE.COM"
-                     && x.Reason == EmailSuppressionReason.HardBounce,
-                cancellationToken);
+                x =>
+                    x.NormalizedEmailAddress == "JOHN.DOE@EXAMPLE.COM" && x.Reason == EmailSuppressionReason.HardBounce,
+                cancellationToken
+            );
 
         suppression.ProviderMessageId.Should().Be(providerMessageId);
 
-        var persistedEvent = await verificationContext.EmailEvents
-            .AsNoTracking()
-            .SingleAsync(
-                x => x.ProviderMessageId == providerMessageId,
-                cancellationToken);
+        var persistedEvent = await verificationContext
+            .EmailEvents.AsNoTracking()
+            .SingleAsync(x => x.ProviderMessageId == providerMessageId, cancellationToken);
 
         persistedEvent.EventType.Should().Be(EmailEventType.Bounce);
     }
@@ -259,15 +254,9 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
 
         await using var dbContext = fixture.CreateDbContext();
 
-        var firstEvent = CreateEvent(
-            email.Id,
-            providerMessageId,
-            "transport-message-duplicate");
+        var firstEvent = CreateEvent(email.Id, providerMessageId, "transport-message-duplicate");
 
-        var duplicateEvent = CreateEvent(
-            email.Id,
-            providerMessageId,
-            "transport-message-duplicate");
+        var duplicateEvent = CreateEvent(email.Id, providerMessageId, "transport-message-duplicate");
 
         // Act
         await dbContext.EmailEvents.AddAsync(firstEvent, cancellationToken);
@@ -306,7 +295,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             TransportMessageId = "transport-message-complaint",
             EventType = EmailEventType.Complaint,
             RawPayload = """{"event":"complaint"}""",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
 
         // Act
@@ -315,12 +304,12 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var suppression = await verificationContext.EmailSuppressions
-            .AsNoTracking()
+        var suppression = await verificationContext
+            .EmailSuppressions.AsNoTracking()
             .SingleAsync(
-                x => x.NormalizedEmailAddress == "JOHN.DOE@EXAMPLE.COM"
-                     && x.Reason == EmailSuppressionReason.Complaint,
-                cancellationToken);
+                x => x.NormalizedEmailAddress == "JOHN.DOE@EXAMPLE.COM" && x.Reason == EmailSuppressionReason.Complaint,
+                cancellationToken
+            );
 
         suppression.ProviderMessageId.Should().Be(providerMessageId);
     }
@@ -352,7 +341,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             EventType = EmailEventType.Bounce,
             BounceType = EmailBounceType.Transient,
             RawPayload = """{"event":"bounce","bounceType":"Transient"}""",
-            ReceivedUtc = DateTime.UtcNow
+            ReceivedUtc = DateTime.UtcNow,
         };
 
         // Act
@@ -361,10 +350,10 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var suppressionExists = await verificationContext.EmailSuppressions
-            .AnyAsync(
-                x => x.NormalizedEmailAddress == recipientEmail.ToUpperInvariant(),
-                cancellationToken);
+        var suppressionExists = await verificationContext.EmailSuppressions.AnyAsync(
+            x => x.NormalizedEmailAddress == recipientEmail.ToUpperInvariant(),
+            cancellationToken
+        );
 
         suppressionExists.Should().BeFalse();
     }
@@ -382,14 +371,15 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             TemplatePath = "ContactMe",
             TemplateType = EmailType.Contact,
             Status = EmailStatus.Sent,
-            ProviderMessageId = providerMessageId
+            ProviderMessageId = providerMessageId,
         };
     }
 
     private static EmailEventEntity CreateEvent(
         Guid emailMessageId,
         string providerMessageId,
-        string transportMessageId)
+        string transportMessageId
+    )
     {
         var now = DateTime.UtcNow;
 
@@ -401,7 +391,7 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
             EventType = EmailEventType.Delivery,
             PayloadJson = """{"event":"delivery"}""",
             CreatedUtc = now,
-            ReceivedUtc = now
+            ReceivedUtc = now,
         };
     }
 
@@ -413,13 +403,15 @@ public sealed class EmailEventProcessorTests(PostgreSqlFixtures fixture) : IClas
 
         var suppressionService = new EmailSuppressionService(
             suppressionRepository,
-            NullLogger<EmailSuppressionService>.Instance);
+            NullLogger<EmailSuppressionService>.Instance
+        );
 
         return new EmailEventProcessor(
             dbContext,
             emailRepository,
             eventRepository,
             suppressionService,
-            NullLogger<EmailEventProcessor>.Instance);
+            NullLogger<EmailEventProcessor>.Instance
+        );
     }
 }

@@ -23,22 +23,26 @@ public sealed class OpenTelemetryMetricsRecorder : IMetricsRecorder, IDisposable
         emailsQueued = meter.CreateCounter<long>(
             "portfolio.email.queued",
             unit: "{email}",
-            description: "Number of emails successfully queued in the database outbox.");
+            description: "Number of emails successfully queued in the database outbox."
+        );
 
         emailsPublished = meter.CreateCounter<long>(
             "portfolio.email.published",
             unit: "{email}",
-            description: "Number of emails successfully published to the message queue.");
+            description: "Number of emails successfully published to the message queue."
+        );
 
         emailsDispatched = meter.CreateCounter<long>(
             "portfolio.email.dispatched",
             unit: "{email}",
-            description: "Number of emails successfully submitted to the email provider.");
+            description: "Number of emails successfully submitted to the email provider."
+        );
 
         emailsFailed = meter.CreateCounter<long>(
             "portfolio.email.failed",
             unit: "{email}",
-            description: "Number of emails that reached a terminal processing failure.");
+            description: "Number of emails that reached a terminal processing failure."
+        );
     }
 
     public void EmailQueued() => emailsQueued.Add(1);

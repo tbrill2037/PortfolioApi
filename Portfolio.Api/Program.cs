@@ -53,9 +53,7 @@ app.MapScalarApiReference(options =>
     options
         .WithTitle("Portfolio API")
         .WithTheme(ScalarTheme.DeepSpace)
-        .WithDefaultHttpClient(
-            ScalarTarget.CSharp,
-            ScalarClient.HttpClient);
+        .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
 });
 
 app.Run();

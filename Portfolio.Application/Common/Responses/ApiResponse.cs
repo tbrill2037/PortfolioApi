@@ -21,7 +21,7 @@ public sealed class ApiResponse
         {
             Success = true,
             Message = message,
-            TraceId = traceId
+            TraceId = traceId,
         };
     }
 
@@ -29,7 +29,8 @@ public sealed class ApiResponse
         string message,
         string errorCode,
         IDictionary<string, string[]>? errors = null,
-        string? traceId = null)
+        string? traceId = null
+    )
     {
         return new ApiResponse
         {
@@ -37,7 +38,7 @@ public sealed class ApiResponse
             Message = message,
             ErrorCode = errorCode,
             Errors = errors,
-            TraceId = traceId
+            TraceId = traceId,
         };
     }
 }
@@ -67,7 +68,7 @@ public sealed class ApiResponse<T>
             Success = true,
             Message = message,
             Data = data,
-            TraceId = traceId
+            TraceId = traceId,
         };
     }
 
@@ -75,7 +76,8 @@ public sealed class ApiResponse<T>
         string message,
         string errorCode,
         IDictionary<string, string[]>? errors = null,
-        string? traceId = null)
+        string? traceId = null
+    )
     {
         return new ApiResponse<T>
         {
@@ -83,7 +85,7 @@ public sealed class ApiResponse<T>
             Message = message,
             ErrorCode = errorCode,
             Errors = errors,
-            TraceId = traceId
+            TraceId = traceId,
         };
     }
 }

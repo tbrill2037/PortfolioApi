@@ -21,21 +21,23 @@ public sealed class ApiRequestMetricsMiddleware(RequestDelegate next, ILogger<Ap
         {
             stopwatch.Stop();
 
-            if (context.GetEndpoint() is RouteEndpoint endpoint &&
-                endpoint.RoutePattern.RawText is { } route &&
-                !context.Request.Path.StartsWithSegments("/scalar") &&
-                !context.Request.Path.StartsWithSegments("/openapi"))
+            if (
+                context.GetEndpoint() is RouteEndpoint endpoint
+                && endpoint.RoutePattern.RawText is { } route
+                && !context.Request.Path.StartsWithSegments("/scalar")
+                && !context.Request.Path.StartsWithSegments("/openapi")
+            )
             {
                 try
                 {
-
                     await metricsRecorder.RecordApiRequestAsync(
                         route,
                         context.Request.Method,
                         context.Response.StatusCode,
                         stopwatch.Elapsed.TotalMilliseconds,
                         timestampUtc,
-                        CancellationToken.None);
+                        CancellationToken.None
+                    );
                 }
                 catch (Exception exception)
                 {

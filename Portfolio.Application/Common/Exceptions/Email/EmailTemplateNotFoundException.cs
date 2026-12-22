@@ -6,5 +6,5 @@
 public sealed class EmailTemplateNotFoundException(string templatePath, Exception innerException)
     : EmailException($"Email template '{templatePath}' was not found.", innerException)
 {
-        public string TemplatePath = templatePath;
+    public string TemplatePath = templatePath;
 }

@@ -11,12 +11,15 @@ namespace Portfolio.Infra.Repository.Email;
 /// </summary>
 public sealed class EmailCooldownRepository(ApplicationDbContext dbContext) : IEmailCooldownRepository
 {
-    public Task<EmailRequestEntity?> GetLastRequestAsync(EmailCooldownContext cooldownContext, CancellationToken cancellationToken)
+    public Task<EmailRequestEntity?> GetLastRequestAsync(
+        EmailCooldownContext cooldownContext,
+        CancellationToken cancellationToken
+    )
     {
-        return dbContext.EmailRequests
-            .Where(x =>
-                x.EmailAddress == cooldownContext.EmailAddress &&
-                x.EmailType == cooldownContext.EmailType.ToString())
+        return dbContext
+            .EmailRequests.Where(x =>
+                x.EmailAddress == cooldownContext.EmailAddress && x.EmailType == cooldownContext.EmailType.ToString()
+            )
             .OrderByDescending(x => x.RequestedUtc)
             .FirstOrDefaultAsync(cancellationToken);
     }

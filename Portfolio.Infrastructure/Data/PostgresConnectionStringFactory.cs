@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Portfolio.Infra.Data.Configuration;
@@ -38,7 +37,7 @@ public sealed class PostgresConnectionStringFactory(IOptions<DatabaseOptions> op
             Database = options.Value.Database,
             Username = options.Value.UserId,
             Password = password,
-            SslMode = SslMode.Require
+            SslMode = SslMode.Require,
         };
 
         return builder.ConnectionString;

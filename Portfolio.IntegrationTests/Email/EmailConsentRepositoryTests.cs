@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
@@ -27,7 +26,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         {
             UserId = user.Id,
             MarketingOptIn = true,
-            OptedInUtc = DateTime.UtcNow
+            OptedInUtc = DateTime.UtcNow,
         };
 
         await repository.AddPreferenceAsync(preference, cancellationToken);
@@ -53,17 +52,14 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         var repository = new EmailConsentRepository(dbContext);
         var user = await AddUserAsync(dbContext, cancellationToken);
 
-        var preference = new UserEmailPreferenceEntity
-        {
-            UserId = user.Id
-        };
+        var preference = new UserEmailPreferenceEntity { UserId = user.Id };
 
         var categoryPreference = new UserEmailCategoryPreferenceEntity
         {
             UserId = user.Id,
             Category = EmailMarketingCategory.ProductUpdates,
             IsOptedIn = true,
-            OptedInUtc = DateTime.UtcNow
+            OptedInUtc = DateTime.UtcNow,
         };
 
         await repository.AddPreferenceAsync(preference, cancellationToken);
@@ -76,7 +72,8 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         var result = await repository.GetCategoryPreferenceAsync(
             user.Id,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().NotBeNull();
@@ -96,11 +93,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         var repository = new EmailConsentRepository(dbContext);
         var user = await AddUserAsync(dbContext, cancellationToken);
 
-        var preference = new UserEmailPreferenceEntity
-        {
-            UserId = user.Id,
-            MarketingOptIn = true
-        };
+        var preference = new UserEmailPreferenceEntity { UserId = user.Id, MarketingOptIn = true };
 
         var history = new EmailConsentHistoryEntity
         {
@@ -108,7 +101,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
             Action = EmailConsentAction.OptIn,
             CreatedUtc = DateTime.UtcNow,
             Source = "AccountSettings",
-            ConsentVersion = "v1"
+            ConsentVersion = "v1",
         };
 
         await repository.AddPreferenceAsync(preference, cancellationToken);
@@ -120,8 +113,8 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var result = await verificationContext.EmailConsentHistory
-            .AsNoTracking()
+        var result = await verificationContext
+            .EmailConsentHistory.AsNoTracking()
             .SingleAsync(x => x.UserId == user.Id, cancellationToken);
 
         result.UserId.Should().Be(user.Id);
@@ -142,10 +135,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         var repository = new EmailConsentRepository(dbContext);
         var user = await AddUserAsync(dbContext, cancellationToken);
 
-        var preference = new UserEmailPreferenceEntity
-        {
-            UserId = user.Id
-        };
+        var preference = new UserEmailPreferenceEntity { UserId = user.Id };
 
         var history = new EmailConsentHistoryEntity
         {
@@ -154,7 +144,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
             CreatedUtc = DateTime.UtcNow,
             Source = "AccountSettings",
             ConsentVersion = "v1",
-            Category = EmailMarketingCategory.ProductUpdates
+            Category = EmailMarketingCategory.ProductUpdates,
         };
 
         await repository.AddPreferenceAsync(preference, cancellationToken);
@@ -166,8 +156,8 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var result = await verificationContext.EmailConsentHistory
-            .AsNoTracking()
+        var result = await verificationContext
+            .EmailConsentHistory.AsNoTracking()
             .SingleAsync(x => x.UserId == user.Id, cancellationToken);
 
         result.UserId.Should().Be(user.Id);
@@ -186,23 +176,20 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         var repository = new EmailConsentRepository(dbContext);
         var user = await AddUserAsync(dbContext, cancellationToken);
 
-        var preference = new UserEmailPreferenceEntity
-        {
-            UserId = user.Id
-        };
+        var preference = new UserEmailPreferenceEntity { UserId = user.Id };
 
         var productUpdates = new UserEmailCategoryPreferenceEntity
         {
             UserId = user.Id,
             Category = EmailMarketingCategory.ProductUpdates,
-            IsOptedIn = true
+            IsOptedIn = true,
         };
 
         var promotions = new UserEmailCategoryPreferenceEntity
         {
             UserId = user.Id,
             Category = EmailMarketingCategory.Promotions,
-            IsOptedIn = false
+            IsOptedIn = false,
         };
 
         await repository.AddPreferenceAsync(preference, cancellationToken);
@@ -217,12 +204,14 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
         var productResult = await repository.GetCategoryPreferenceAsync(
             user.Id,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         var promotionsResult = await repository.GetCategoryPreferenceAsync(
             user.Id,
             EmailMarketingCategory.Promotions,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         productResult.Should().NotBeNull();
@@ -234,7 +223,8 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
 
     private static async Task<ApplicationUser> AddUserAsync(
         ApplicationDbContext dbContext,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var userId = Guid.NewGuid().ToString();
         var email = $"consent-{Guid.NewGuid():N}@example.com";
@@ -248,7 +238,7 @@ public sealed class EmailConsentRepositoryTests(PostgreSqlFixtures fixture) : IC
             UserName = email,
             NormalizedUserName = email.ToUpperInvariant(),
             Email = email,
-            NormalizedEmail = email.ToUpperInvariant()
+            NormalizedEmail = email.ToUpperInvariant(),
         };
 
         await dbContext.Users.AddAsync(user, cancellationToken);

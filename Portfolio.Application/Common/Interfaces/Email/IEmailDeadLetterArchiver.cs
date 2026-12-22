@@ -11,5 +11,6 @@ public interface IEmailDeadLetterArchiver
         EmailDeadLetterMessage message,
         EmailMessage? email,
         Exception? exception,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

@@ -6,8 +6,7 @@ namespace Portfolio.Infra.Services.Monitoring;
 /// <summary>
 /// Records API request metrics by aggregating requests into UTC minute-based time buckets.
 /// </summary>
-public sealed class MonitoringMetricsRecorder(
-    IMonitoringMetricsRepository metricsRepository)
+public sealed class MonitoringMetricsRecorder(IMonitoringMetricsRepository metricsRepository)
     : IMonitoringMetricsRecorder
 {
     public Task RecordApiRequestAsync(
@@ -16,7 +15,8 @@ public sealed class MonitoringMetricsRecorder(
         int statusCode,
         double durationMs,
         DateTime timestampUtc,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var timeBucketUtc = new DateTime(
             timestampUtc.Year,
@@ -25,7 +25,8 @@ public sealed class MonitoringMetricsRecorder(
             timestampUtc.Hour,
             timestampUtc.Minute,
             0,
-            DateTimeKind.Utc);
+            DateTimeKind.Utc
+        );
 
         var metric = new ApiRequestMetricEntity
         {
@@ -36,7 +37,7 @@ public sealed class MonitoringMetricsRecorder(
             RequestCount = 1,
             TotalDurationMs = durationMs,
             MinDurationMs = durationMs,
-            MaxDurationMs = durationMs
+            MaxDurationMs = durationMs,
         };
 
         return metricsRepository.UpsertApiRequestMetricAsync(metric, cancellationToken);

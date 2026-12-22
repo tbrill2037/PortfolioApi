@@ -17,8 +17,10 @@ public static class SqsMessageHelper
             return 1;
         }
 
-        if (record.Attributes.TryGetValue("ApproximateReceiveCount", out var receiveCount) &&
-            int.TryParse(receiveCount, out var count))
+        if (
+            record.Attributes.TryGetValue("ApproximateReceiveCount", out var receiveCount)
+            && int.TryParse(receiveCount, out var count)
+        )
         {
             return count;
         }
@@ -31,8 +33,10 @@ public static class SqsMessageHelper
     /// </summary>
     public static DateTimeOffset? GetSentTimestamp(SQSEvent.SQSMessage record)
     {
-        if (record.Attributes?.TryGetValue("SentTimestamp", out var timestamp) == true &&
-            long.TryParse(timestamp, out var milliseconds))
+        if (
+            record.Attributes?.TryGetValue("SentTimestamp", out var timestamp) == true
+            && long.TryParse(timestamp, out var milliseconds)
+        )
         {
             return DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
         }
@@ -45,8 +49,10 @@ public static class SqsMessageHelper
     /// </summary>
     public static DateTimeOffset? GetFirstReceiveTimestamp(SQSEvent.SQSMessage record)
     {
-        if (record.Attributes?.TryGetValue("ApproximateFirstReceiveTimestamp", out var timestamp) == true &&
-            long.TryParse(timestamp, out var milliseconds))
+        if (
+            record.Attributes?.TryGetValue("ApproximateFirstReceiveTimestamp", out var timestamp) == true
+            && long.TryParse(timestamp, out var milliseconds)
+        )
         {
             return DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
         }

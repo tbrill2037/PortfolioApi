@@ -9,5 +9,5 @@ public enum EmailType
     Contact = 1,
     PasswordReset = 2,
     Verification = 3,
-    Marketing = 4
+    Marketing = 4,
 }

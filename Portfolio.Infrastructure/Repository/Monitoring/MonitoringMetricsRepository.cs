@@ -43,19 +43,19 @@ public sealed class MonitoringMetricsRepository(ApplicationDbContext dbContext) 
                 "MinDurationMs" = LEAST("ApiRequestMetrics"."MinDurationMs", EXCLUDED."MinDurationMs"),
                 "MaxDurationMs" = GREATEST("ApiRequestMetrics"."MaxDurationMs", EXCLUDED."MaxDurationMs");
             """,
-                cancellationToken);
+            cancellationToken
+        );
     }
 
     public async Task<IReadOnlyList<ApiRequestMetricEntity>> GetApiRequestMetricsAsync(
         DateTime startUtc,
         DateTime endUtc,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
-        return await dbContext.ApiRequestMetrics
-            .AsNoTracking()
-            .Where(x =>
-                x.TimeBucketUtc >= startUtc &&
-                x.TimeBucketUtc < endUtc)
+        return await dbContext
+            .ApiRequestMetrics.AsNoTracking()
+            .Where(x => x.TimeBucketUtc >= startUtc && x.TimeBucketUtc < endUtc)
             .OrderBy(x => x.TimeBucketUtc)
             .ToListAsync(cancellationToken);
     }

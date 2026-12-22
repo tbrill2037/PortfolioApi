@@ -22,19 +22,25 @@ namespace Portfolio.Infra.Migrations
                     RequestCount = table.Column<long>(type: "bigint", nullable: false),
                     TotalDurationMs = table.Column<double>(type: "double precision", nullable: false),
                     MinDurationMs = table.Column<double>(type: "double precision", nullable: false),
-                    MaxDurationMs = table.Column<double>(type: "double precision", nullable: false)
+                    MaxDurationMs = table.Column<double>(type: "double precision", nullable: false),
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ApiRequestMetrics", x => new { x.TimeBucketUtc, x.Route, x.Method, x.StatusCode });
-                });
+                    table.PrimaryKey("PK_ApiRequestMetrics", x => new
+                    {
+                        x.TimeBucketUtc,
+                        x.Route,
+                        x.Method,
+                        x.StatusCode,
+                    });
+                }
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "ApiRequestMetrics");
+            migrationBuilder.DropTable(name: "ApiRequestMetrics");
         }
     }
 }

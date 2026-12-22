@@ -9,7 +9,6 @@ public sealed class RoleCreateCommandValidator : AbstractValidator<RoleCreateCom
 {
     public RoleCreateCommandValidator()
     {
-        RuleFor(x => x.RoleName)
-            .NotEmpty().WithMessage("Role name is required.");
+        RuleFor(x => x.RoleName).NotEmpty().WithMessage("Role name is required.");
     }
 }

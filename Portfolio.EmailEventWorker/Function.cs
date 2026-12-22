@@ -40,21 +40,21 @@ public sealed class Function
         var queueName = AwsResourceParser.GetQueueNameFromUrl(sqsOptions.EmailEventQueueUrl);
         var buffer = lambdaOptions.EmailEventProcessorBuffer;
 
-        using var invocationScope = logger.BeginScope(new Dictionary<string, object?>
-        {
-            [LoggingProperties.Worker] = WorkerNames.EmailEventWorker,
-            [LoggingProperties.FunctionName] = context.FunctionName,
-            [LoggingProperties.QueueName] = queueName,
-            [LoggingProperties.QueueType] = QueueTypes.EmailEvents,
-            [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
-            [LoggingProperties.BatchSize] = sqsEvent?.Records?.Count ?? 0,
-        });
+        using var invocationScope = logger.BeginScope(
+            new Dictionary<string, object?>
+            {
+                [LoggingProperties.Worker] = WorkerNames.EmailEventWorker,
+                [LoggingProperties.FunctionName] = context.FunctionName,
+                [LoggingProperties.QueueName] = queueName,
+                [LoggingProperties.QueueType] = QueueTypes.EmailEvents,
+                [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
+                [LoggingProperties.BatchSize] = sqsEvent?.Records?.Count ?? 0,
+            }
+        );
 
         if (sqsEvent?.Records is null || sqsEvent.Records.Count == 0)
         {
-            logger.LogInformation(
-                "{EventName} | Queue empty.",
-                EmailLogEvents.Worker.QueueEmpty);
+            logger.LogInformation("{EventName} | Queue empty.", EmailLogEvents.Worker.QueueEmpty);
 
             return new SQSBatchResponse([]);
         }
@@ -73,14 +73,16 @@ public sealed class Function
 
             try
             {
-                using var messageScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.QueueMessageId] = record.MessageId,
-                    [LoggingProperties.ReceiveCount] = receiveCount,
-                    [LoggingProperties.SentTimestamp] = sentTimestamp,
-                    [LoggingProperties.FirstReceiveTimestamp] = SqsMessageHelper.GetFirstReceiveTimestamp(record),
-                    [LoggingProperties.MessageAge] = messageAge,
-                });
+                using var messageScope = logger.BeginScope(
+                    new Dictionary<string, object?>
+                    {
+                        [LoggingProperties.QueueMessageId] = record.MessageId,
+                        [LoggingProperties.ReceiveCount] = receiveCount,
+                        [LoggingProperties.SentTimestamp] = sentTimestamp,
+                        [LoggingProperties.FirstReceiveTimestamp] = SqsMessageHelper.GetFirstReceiveTimestamp(record),
+                        [LoggingProperties.MessageAge] = messageAge,
+                    }
+                );
 
                 var emailEvent = emailEventParser.Parse(record.Body);
 
@@ -92,7 +94,8 @@ public sealed class Function
                 {
                     logger.LogWarning(
                         "{EventName} | Not enough Lambda execution time remaining.",
-                        EmailLogEvents.Worker.InsufficientRemainingTime);
+                        EmailLogEvents.Worker.InsufficientRemainingTime
+                    );
 
                     SqsBatchFailureHelper.AddFailure(failures, record);
 
@@ -102,7 +105,8 @@ public sealed class Function
                 logger.LogInformation(
                     "{EventName} | Processing timeout selected. Timeout={Timeout}",
                     EmailLogEvents.Worker.ProcessingTimeoutSelected,
-                    timeout.Timeout.TotalSeconds);
+                    timeout.Timeout.TotalSeconds
+                );
 
                 using var scope = serviceProvider.CreateScope();
 
@@ -112,9 +116,11 @@ public sealed class Function
             }
             catch (OperationCanceledException ex)
             {
-                logger.LogWarning(ex,
+                logger.LogWarning(
+                    ex,
                     "{EventName} | Email event processing cancelled.",
-                    EmailLogEvents.Worker.ProcessingCancelled);
+                    EmailLogEvents.Worker.ProcessingCancelled
+                );
 
                 SqsBatchFailureHelper.AddFailure(failures, record);
             }
@@ -123,7 +129,8 @@ public sealed class Function
                 logger.LogError(
                     ex,
                     "{EventName} | Invalid email event JSON payload.",
-                    EmailLogEvents.Worker.InvalidPayload);
+                    EmailLogEvents.Worker.InvalidPayload
+                );
 
                 SqsBatchFailureHelper.AddFailure(failures, record);
             }
@@ -132,7 +139,8 @@ public sealed class Function
                 logger.LogWarning(
                     ex,
                     "{EventName} | Email record missing. Discarding event.",
-                    EmailLogEvents.Worker.StaleMessageDiscarded);
+                    EmailLogEvents.Worker.StaleMessageDiscarded
+                );
 
                 // Event cannot be recovered through retry.
             }
@@ -141,7 +149,8 @@ public sealed class Function
                 logger.LogError(
                     ex,
                     "{EventName} | Unhandled email event processing failure.",
-                    EmailLogEvents.Worker.ProcessingFailed);
+                    EmailLogEvents.Worker.ProcessingFailed
+                );
 
                 SqsBatchFailureHelper.AddFailure(failures, record);
             }
@@ -150,7 +159,8 @@ public sealed class Function
                 logger.LogInformation(
                     "{EventName} | Message processing completed. DurationMs={DurationMs}",
                     EmailLogEvents.Worker.MessageProcessingCompleted,
-                    messageStopwatch.ElapsedMilliseconds);
+                    messageStopwatch.ElapsedMilliseconds
+                );
             }
         }
 
@@ -159,7 +169,8 @@ public sealed class Function
             EmailLogEvents.Worker.BatchCompleted,
             sqsEvent.Records.Count,
             failures.Count,
-            stopwatch.ElapsedMilliseconds);
+            stopwatch.ElapsedMilliseconds
+        );
 
         return new SQSBatchResponse(failures);
     }

@@ -6,33 +6,22 @@ using Portfolio.Infra.Configuration.Security;
 
 namespace Portfolio.Infra.Services.Security;
 
-public sealed class TurnstileValidator(
-    HttpClient httpClient,
-    IOptions<TurnstileOptions> options)
-    : ITurnstileValidator
+public sealed class TurnstileValidator(HttpClient httpClient, IOptions<TurnstileOptions> options) : ITurnstileValidator
 {
-    public async Task<bool> ValidateAsync(
-        string token,
-        string expectedAction,
-        CancellationToken cancellationToken)
+    public async Task<bool> ValidateAsync(string token, string expectedAction, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(token))
             return false;
 
         var response = await httpClient.PostAsJsonAsync(
             options.Value.VerificationSite,
-            new
-            {
-                secret = options.Value.SecretKey,
-                response = token
-            },
-            cancellationToken);
+            new { secret = options.Value.SecretKey, response = token },
+            cancellationToken
+        );
 
         response.EnsureSuccessStatusCode();
 
-        var result = await response.Content
-            .ReadFromJsonAsync<TurnstileResponse>(
-                cancellationToken: cancellationToken);
+        var result = await response.Content.ReadFromJsonAsync<TurnstileResponse>(cancellationToken: cancellationToken);
 
         return result is { Success: true }
             && result.Action == expectedAction

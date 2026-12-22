@@ -1,5 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
@@ -16,8 +15,7 @@ namespace Portfolio.Infra.Data;
 /// or initializing unrelated application services such as authentication.
 /// The application's normal runtime continues to create the context through dependency injection.
 /// </remarks>
-public sealed class ApplicationDbContextFactory
-    : IDesignTimeDbContextFactory<ApplicationDbContext>
+public sealed class ApplicationDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
 {
     public ApplicationDbContext CreateDbContext(string[] args)
     {
@@ -30,12 +28,13 @@ public sealed class ApplicationDbContextFactory
         {
             Server = configuration["Database:Server"] ?? string.Empty,
             Database = configuration["Database:Database"] ?? string.Empty,
-            UserId = configuration["Database:UserId"] ?? string.Empty
+            UserId = configuration["Database:UserId"] ?? string.Empty,
         };
 
         var connectionStringFactory = new PostgresConnectionStringFactory(
             Options.Create(databaseOptions),
-            configuration);
+            configuration
+        );
 
         var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
 

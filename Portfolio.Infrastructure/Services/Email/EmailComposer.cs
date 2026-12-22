@@ -16,8 +16,8 @@ namespace Portfolio.Infra.Services.Email;
 public sealed class EmailComposer(
     IOptions<EmailBrandingOptions> brandingOptions,
     IEmailViewRenderer renderer,
-    IEmailTemplateModelResolver templateResolver)
-    : IEmailComposer
+    IEmailTemplateModelResolver templateResolver
+) : IEmailComposer
 {
     public async Task<EmailContent> ComposeAsync(EmailMessage message, CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ public sealed class EmailComposer(
         {
             templateModel =
                 JsonSerializer.Deserialize(json.GetRawText(), modelType, JsonSerializerOptionsDefaults.Default)
-                as IEmailTemplateModel
+                    as IEmailTemplateModel
                 ?? throw new InvalidTemplateModelException(message.TemplateType.ToString());
         }
         else if (message.TemplateModel is IEmailTemplateModel existingModel)
@@ -55,35 +55,28 @@ public sealed class EmailComposer(
         {
             Message = message,
             TemplateModel = templateModel,
-            Branding = brandingOptions.Value
+            Branding = brandingOptions.Value,
         };
 
         try
         {
-            var body = await renderer.RenderAsync(
-                message.TemplatePath,
-                context,
-                cancellationToken);
+            var body = await renderer.RenderAsync(message.TemplatePath, context, cancellationToken);
 
             var header = await renderer.RenderPartialAsync(
                 EmailTemplatePaths.GetHeader(message.TemplateType),
                 context,
-                cancellationToken);
+                cancellationToken
+            );
 
             var footer = await renderer.RenderPartialAsync(
                 EmailTemplatePaths.GetFooter(message.TemplateType),
                 context,
-                cancellationToken);
+                cancellationToken
+            );
 
-            var html = await renderer.RenderLayoutAsync(
-                body,
-                header,
-                footer,
-                cancellationToken);
+            var html = await renderer.RenderLayoutAsync(body, header, footer, cancellationToken);
 
-            return new EmailContent(
-                HtmlBody: html,
-                TextBody: GeneratePlainText(html));
+            return new EmailContent(HtmlBody: html, TextBody: GeneratePlainText(html));
         }
         catch (InvalidOperationException ex)
         {
@@ -96,9 +89,6 @@ public sealed class EmailComposer(
     /// </summary>
     private static string GeneratePlainText(string html)
     {
-        return html
-            .Replace("<br>", "\n")
-            .Replace("<p>", "")
-            .Replace("</p>", "\n");
+        return html.Replace("<br>", "\n").Replace("<p>", "").Replace("</p>", "\n");
     }
 }

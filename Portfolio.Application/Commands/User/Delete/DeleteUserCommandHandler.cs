@@ -6,8 +6,7 @@ namespace Portfolio.Application.Commands.User.Delete;
 /// <summary>
 /// Handles requests to delete existing application users.
 /// </summary>
-public sealed class DeleteUserCommandHandler(IIdentityService identityService)
-    : IRequestHandler<DeleteUserCommand, int>
+public sealed class DeleteUserCommandHandler(IIdentityService identityService) : IRequestHandler<DeleteUserCommand, int>
 {
     public async Task<int> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {

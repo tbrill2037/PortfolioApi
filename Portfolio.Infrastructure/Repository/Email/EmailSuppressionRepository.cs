@@ -14,12 +14,13 @@ public sealed class EmailSuppressionRepository(ApplicationDbContext dbContext) :
     public Task<bool> ExistsAsync(
         string normalizedEmailAddress,
         EmailSuppressionReason reason,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         return dbContext.EmailSuppressions.AnyAsync(
-            x => x.NormalizedEmailAddress == normalizedEmailAddress
-                && x.Reason == reason,
-            cancellationToken);
+            x => x.NormalizedEmailAddress == normalizedEmailAddress && x.Reason == reason,
+            cancellationToken
+        );
     }
 
     public async Task AddAsync(EmailSuppressionEntity suppression, CancellationToken cancellationToken)

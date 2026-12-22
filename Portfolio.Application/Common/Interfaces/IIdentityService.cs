@@ -13,15 +13,25 @@ public interface IIdentityService
         string firstName,
         string lastName,
         string fullName,
-        List<string> roles);
+        List<string> roles
+    );
 
     Task<bool> SigninUserAsync(string userName, string password);
 
     Task<string> GetUserIdAsync(string userName, CancellationToken cancellationToken);
 
-    Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(string userId, CancellationToken cancellationToken);
+    Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(
+        string userId,
+        CancellationToken cancellationToken
+    );
 
-    Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsByUserNameAsync(string userName);
+    Task<(
+        string userId,
+        string fullName,
+        string userName,
+        string email,
+        IList<string> roles
+    )> GetUserDetailsByUserNameAsync(string userName);
 
     Task<string> GetUserNameAsync(string userId);
 

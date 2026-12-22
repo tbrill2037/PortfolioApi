@@ -19,8 +19,8 @@ public sealed class EmailOutboxProcessor(
     IEmailQueuePublisher queuePublisher,
     IMetricsRecorder metricsRecorder,
     IOptions<EmailProcessingOptions> processingOptions,
-    ILogger<EmailOutboxProcessor> logger)
-    : IEmailOutboxProcessor
+    ILogger<EmailOutboxProcessor> logger
+) : IEmailOutboxProcessor
 {
     private const int BatchSize = 20;
     private static readonly TimeSpan LockDuration = TimeSpan.FromMinutes(5);
@@ -30,13 +30,15 @@ public sealed class EmailOutboxProcessor(
         var messages = await outboxRepository.ClaimPendingAsync(
             BatchSize,
             DateTime.UtcNow.Add(LockDuration),
-            cancellationToken);
+            cancellationToken
+        );
 
         logger.LogInformation(
             "{EventName} | Email outbox messages claimed. Claimed={Claimed}, LockDurationSeconds={LockDurationSeconds}",
             EmailLogEvents.Outbox.OutboxMessagesClaimed,
             messages.Count,
-            LockDuration.TotalSeconds);
+            LockDuration.TotalSeconds
+        );
 
         var total = messages.Count;
         var succeeded = 0;
@@ -44,15 +46,20 @@ public sealed class EmailOutboxProcessor(
 
         foreach (var message in messages)
         {
-            using var messageScope = logger.BeginScope(new Dictionary<string, object?>
-            {
-                [LoggingProperties.OutboxMessageId] = message.Id,
-                [LoggingProperties.EmailMessageId] = message.EmailMessageId,
-            });
+            using var messageScope = logger.BeginScope(
+                new Dictionary<string, object?>
+                {
+                    [LoggingProperties.OutboxMessageId] = message.Id,
+                    [LoggingProperties.EmailMessageId] = message.EmailMessageId,
+                }
+            );
 
             try
             {
-                var email = JsonSerializer.Deserialize<EmailMessage>(message.PayloadJson, JsonSerializerOptionsDefaults.Default);
+                var email = JsonSerializer.Deserialize<EmailMessage>(
+                    message.PayloadJson,
+                    JsonSerializerOptionsDefaults.Default
+                );
 
                 if (email is null)
                 {
@@ -62,23 +69,29 @@ public sealed class EmailOutboxProcessor(
                         message.Id,
                         message.ProcessingLockToken!.Value,
                         "Email payload was null.",
-                        cancellationToken);
+                        cancellationToken
+                    );
 
                     logger.LogError("{EventName} | Email message was null.", EmailLogEvents.Outbox.MissingPayload);
 
                     continue;
                 }
 
-                using var emailScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.CorrelationId] = email.CorrelationId,
-                    [LoggingProperties.CampaignId] = email.CampaignId,
-                    [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
-                    [LoggingProperties.EmailId] = email.Id,
-                    [LoggingProperties.EmailTemplateType] = email.TemplateType,
-                });
+                using var emailScope = logger.BeginScope(
+                    new Dictionary<string, object?>
+                    {
+                        [LoggingProperties.CorrelationId] = email.CorrelationId,
+                        [LoggingProperties.CampaignId] = email.CampaignId,
+                        [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
+                        [LoggingProperties.EmailId] = email.Id,
+                        [LoggingProperties.EmailTemplateType] = email.TemplateType,
+                    }
+                );
 
-                logger.LogInformation("{EventName} | Publishing email message to queue.", EmailLogEvents.Outbox.PublishingStarted);
+                logger.LogInformation(
+                    "{EventName} | Publishing email message to queue.",
+                    EmailLogEvents.Outbox.PublishingStarted
+                );
 
                 var queueMessageId = await queuePublisher.PublishAsync(email, cancellationToken);
 
@@ -88,13 +101,17 @@ public sealed class EmailOutboxProcessor(
                 var published = await outboxRepository.MarkPublishedAsync(
                     message.Id,
                     message.ProcessingLockToken!.Value,
-                    cancellationToken);
+                    cancellationToken
+                );
 
                 if (!published)
                 {
                     failed++;
 
-                    logger.LogWarning("{EventName} | Lost outbox lock after publishing. Duplicate queue delivery possible.", EmailLogEvents.Outbox.LockLost);
+                    logger.LogWarning(
+                        "{EventName} | Lost outbox lock after publishing. Duplicate queue delivery possible.",
+                        EmailLogEvents.Outbox.LockLost
+                    );
 
                     continue;
                 }
@@ -102,16 +119,19 @@ public sealed class EmailOutboxProcessor(
                 logger.LogDebug(
                     "{EventName} | Outbox marked published and database updated. OutboxMessageId={OutboxMessageId}",
                     EmailLogEvents.Outbox.OutboxMarkedPublished,
-                    message.Id);
+                    message.Id
+                );
 
                 succeeded++;
 
-                using var queueScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.QueueMessageId] = queueMessageId,
-                });
+                using var queueScope = logger.BeginScope(
+                    new Dictionary<string, object?> { [LoggingProperties.QueueMessageId] = queueMessageId }
+                );
 
-                logger.LogInformation("{EventName} | Published email to queue successfully.", EmailLogEvents.Outbox.Published);
+                logger.LogInformation(
+                    "{EventName} | Published email to queue successfully.",
+                    EmailLogEvents.Outbox.Published
+                );
             }
             catch (JsonException ex)
             {
@@ -119,17 +139,15 @@ public sealed class EmailOutboxProcessor(
 
                 await HandleFailureAsync(message, ex.Message, cancellationToken);
 
-                logger.LogError(
-                    ex,
-                    "{EventName} | Invalid email JSON.",
-                    EmailLogEvents.Worker.InvalidPayload);
+                logger.LogError(ex, "{EventName} | Invalid email JSON.", EmailLogEvents.Worker.InvalidPayload);
             }
             catch (OperationCanceledException ex)
             {
                 logger.LogWarning(
                     ex,
                     "{EventName} | Email processing cancelled.",
-                    EmailLogEvents.Worker.ProcessingCancelled);
+                    EmailLogEvents.Worker.ProcessingCancelled
+                );
 
                 throw;
             }
@@ -137,31 +155,23 @@ public sealed class EmailOutboxProcessor(
             {
                 failed++;
 
-                await HandleFailureAsync(
-                    message,
-                    ex.Message,
-                    cancellationToken);
+                await HandleFailureAsync(message, ex.Message, cancellationToken);
 
                 logger.LogError(
                     ex,
                     "{EventName} | Publishing email to queue failed.",
-                    EmailLogEvents.Outbox.PublishFailed);
+                    EmailLogEvents.Outbox.PublishFailed
+                );
             }
         }
 
-        return new EmailOutboxProcessResultModel(
-            Retrieved: total,
-            Succeeded: succeeded,
-            Failed: failed);
+        return new EmailOutboxProcessResultModel(Retrieved: total, Succeeded: succeeded, Failed: failed);
     }
 
-/// <summary>
-/// Handles outbox publishing failures and updates retry state.
-/// </summary>
-private async Task HandleFailureAsync(
-    EmailOutboxEntity message,
-    string error,
-    CancellationToken cancellationToken)
+    /// <summary>
+    /// Handles outbox publishing failures and updates retry state.
+    /// </summary>
+    private async Task HandleFailureAsync(EmailOutboxEntity message, string error, CancellationToken cancellationToken)
     {
         var lockToken = message.ProcessingLockToken!.Value;
 
@@ -169,23 +179,16 @@ private async Task HandleFailureAsync(
 
         if (message.RetryCount >= processingOptions.Value.MaxOutboxRetries)
         {
-            await outboxRepository.MarkFailedAsync(
-                message.Id,
-                lockToken,
-                error,
-                cancellationToken);
+            await outboxRepository.MarkFailedAsync(message.Id, lockToken, error, cancellationToken);
 
             logger.LogError(
                 "{EventName} | Outbox message moved to terminal failure.",
-                EmailLogEvents.Outbox.PublishFailed);
+                EmailLogEvents.Outbox.PublishFailed
+            );
 
             return;
         }
 
-        await outboxRepository.IncrementRetryAsync(
-            message.Id,
-            lockToken,
-            error,
-            cancellationToken);
+        await outboxRepository.IncrementRetryAsync(message.Id, lockToken, error, cancellationToken);
     }
 }

@@ -40,15 +40,17 @@ public sealed class Function
         var queueName = AwsResourceParser.GetQueueNameFromUrl(sqsOptions.EmailDeadLetterQueueUrl);
         var buffer = lambdaOptions.DlqProcessorBuffer;
 
-        using var invocationScope = logger.BeginScope(new Dictionary<string, object?>
-        {
-            [LoggingProperties.Worker] = WorkerNames.EmailDlqWorker,
-            [LoggingProperties.FunctionName] = context.FunctionName,
-            [LoggingProperties.QueueName] = queueName,
-            [LoggingProperties.QueueType] = QueueTypes.EmailDeadLetter,
-            [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
-            [LoggingProperties.BatchSize] = sqsEvent?.Records?.Count ?? 0,
-        });
+        using var invocationScope = logger.BeginScope(
+            new Dictionary<string, object?>
+            {
+                [LoggingProperties.Worker] = WorkerNames.EmailDlqWorker,
+                [LoggingProperties.FunctionName] = context.FunctionName,
+                [LoggingProperties.QueueName] = queueName,
+                [LoggingProperties.QueueType] = QueueTypes.EmailDeadLetter,
+                [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
+                [LoggingProperties.BatchSize] = sqsEvent?.Records?.Count ?? 0,
+            }
+        );
 
         if (sqsEvent?.Records is null || sqsEvent.Records.Count == 0)
         {
@@ -75,35 +77,44 @@ public sealed class Function
 
                 var archiver = scope.ServiceProvider.GetRequiredService<IEmailDeadLetterArchiver>();
 
-                using var messageScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.QueueMessageId] = record.MessageId,
-                    [LoggingProperties.ReceiveCount] = receiveCount,
-                    [LoggingProperties.SentTimestamp] = sentTimestamp,
-                    [LoggingProperties.FirstReceiveTimestamp] = SqsMessageHelper.GetFirstReceiveTimestamp(record),
-                    [LoggingProperties.MessageAge] = messageAge,
-                });
+                using var messageScope = logger.BeginScope(
+                    new Dictionary<string, object?>
+                    {
+                        [LoggingProperties.QueueMessageId] = record.MessageId,
+                        [LoggingProperties.ReceiveCount] = receiveCount,
+                        [LoggingProperties.SentTimestamp] = sentTimestamp,
+                        [LoggingProperties.FirstReceiveTimestamp] = SqsMessageHelper.GetFirstReceiveTimestamp(record),
+                        [LoggingProperties.MessageAge] = messageAge,
+                    }
+                );
 
                 EmailMessage? email = null;
 
                 try
                 {
-                    email = JsonSerializer.Deserialize<EmailMessage>(record.Body, JsonSerializerOptionsDefaults.Default);
+                    email = JsonSerializer.Deserialize<EmailMessage>(
+                        record.Body,
+                        JsonSerializerOptionsDefaults.Default
+                    );
                 }
                 catch (JsonException ex)
                 {
-                    logger.LogError(ex,
+                    logger.LogError(
+                        ex,
                         "{EventName} | Invalid DLQ payload. Archiving raw message.",
-                        EmailLogEvents.Worker.InvalidPayload);
+                        EmailLogEvents.Worker.InvalidPayload
+                    );
 
                     await archiver.ArchiveAsync(
                         new EmailDeadLetterMessage(
                             QueueMessageId: record.MessageId,
                             Body: record.Body,
-                            ReceiveCount: receiveCount),
+                            ReceiveCount: receiveCount
+                        ),
                         null,
                         ex,
-                        CancellationToken.None);
+                        CancellationToken.None
+                    );
 
                     continue;
                 }
@@ -112,33 +123,39 @@ public sealed class Function
                 {
                     logger.LogError(
                         "{EventName} | DLQ payload was empty. Archiving raw message.",
-                        EmailLogEvents.Worker.MissingPayload);
+                        EmailLogEvents.Worker.MissingPayload
+                    );
 
                     await archiver.ArchiveAsync(
                         new EmailDeadLetterMessage(
                             QueueMessageId: record.MessageId,
                             Body: record.Body,
-                            ReceiveCount: receiveCount),
+                            ReceiveCount: receiveCount
+                        ),
                         null,
                         null,
-                        CancellationToken.None);
+                        CancellationToken.None
+                    );
 
                     continue;
                 }
 
-                using var emailScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.CorrelationId] = email.CorrelationId,
-                    [LoggingProperties.CampaignId] = email.CampaignId,
-                    [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
-                    [LoggingProperties.EmailId] = email.Id,
-                    [LoggingProperties.EmailTemplateType] = email.TemplateType,
-                });
+                using var emailScope = logger.BeginScope(
+                    new Dictionary<string, object?>
+                    {
+                        [LoggingProperties.CorrelationId] = email.CorrelationId,
+                        [LoggingProperties.CampaignId] = email.CampaignId,
+                        [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
+                        [LoggingProperties.EmailId] = email.Id,
+                        [LoggingProperties.EmailTemplateType] = email.TemplateType,
+                    }
+                );
 
                 logger.LogInformation(
                     "{EventName} | DLQ message received. ReceiveCount={ReceiveCount}",
                     EmailLogEvents.Worker.DlqMessageReceived,
-                    receiveCount);
+                    receiveCount
+                );
 
                 using var timeout = timeoutProvider.CreateTimeout(context.RemainingTime, buffer);
 
@@ -146,7 +163,8 @@ public sealed class Function
                 {
                     logger.LogWarning(
                         "{EventName} | Not enough Lambda execution time remaining.",
-                        EmailLogEvents.Worker.InsufficientRemainingTime);
+                        EmailLogEvents.Worker.InsufficientRemainingTime
+                    );
 
                     SqsBatchFailureHelper.AddFailure(failures, record);
 
@@ -156,28 +174,33 @@ public sealed class Function
                 logger.LogInformation(
                     "{EventName} | Processing timeout selected. Timeout={TimeoutSeconds}",
                     EmailLogEvents.Worker.ProcessingTimeoutSelected,
-                    timeout.Timeout.TotalSeconds);
+                    timeout.Timeout.TotalSeconds
+                );
 
                 await archiver.ArchiveAsync(
                     new EmailDeadLetterMessage(
                         QueueMessageId: record.MessageId,
                         Body: record.Body,
-                        ReceiveCount: receiveCount),
+                        ReceiveCount: receiveCount
+                    ),
                     email,
                     null,
-                    timeout.Token);
+                    timeout.Token
+                );
 
                 logger.LogInformation(
                     "{EventName} | DLQ message archived successfully. EmailId={EmailId}",
                     EmailLogEvents.Worker.DlqMessageCompleted,
-                    email.Id);
+                    email.Id
+                );
             }
             catch (OperationCanceledException ex)
             {
                 logger.LogWarning(
                     ex,
                     "{EventName} | DLQ processing cancelled.",
-                    EmailLogEvents.Worker.ProcessingCancelled);
+                    EmailLogEvents.Worker.ProcessingCancelled
+                );
 
                 SqsBatchFailureHelper.AddFailure(failures, record);
             }
@@ -192,7 +215,8 @@ public sealed class Function
                 logger.LogInformation(
                     "{EventName} | Message completed. DurationMs={DurationMs}",
                     EmailLogEvents.Worker.DlqProcessingCompleted,
-                    messageStopwatch.ElapsedMilliseconds);
+                    messageStopwatch.ElapsedMilliseconds
+                );
             }
         }
 
@@ -201,7 +225,8 @@ public sealed class Function
             EmailLogEvents.Worker.BatchCompleted,
             sqsEvent.Records.Count,
             failures.Count,
-            stopwatch.ElapsedMilliseconds);
+            stopwatch.ElapsedMilliseconds
+        );
 
         return new SQSBatchResponse(failures);
     }

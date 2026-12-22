@@ -14,14 +14,10 @@ public sealed class SesEventParser : IEmailEventParser
 {
     public EmailEvent Parse(string payload)
     {
-        var snsEvent = JsonSerializer.Deserialize<SnsNotification>(
-            payload,
-            JsonSerializerOptionsDefaults.Default)
+        var snsEvent = JsonSerializer.Deserialize<SnsNotification>(payload, JsonSerializerOptionsDefaults.Default)
             ?? throw new JsonException("SNS payload is invalid.");
 
-        var sesEvent = JsonSerializer.Deserialize<SesEvent>(
-            snsEvent.Message,
-            JsonSerializerOptionsDefaults.Default)
+        var sesEvent = JsonSerializer.Deserialize<SesEvent>(snsEvent.Message, JsonSerializerOptionsDefaults.Default)
             ?? throw new JsonException("SES payload is invalid.");
 
         if (string.IsNullOrWhiteSpace(sesEvent.Mail.MessageId))
@@ -32,15 +28,11 @@ public sealed class SesEventParser : IEmailEventParser
         return new EmailEvent
         {
             ProviderMessageId = sesEvent.Mail.MessageId,
-            TransportMessageId = string.IsNullOrWhiteSpace(snsEvent.MessageId)
-                ? null
-                : snsEvent.MessageId,
-            TransportTopic = string.IsNullOrWhiteSpace(snsEvent.TopicArn)
-                ? null
-                : snsEvent.TopicArn,
+            TransportMessageId = string.IsNullOrWhiteSpace(snsEvent.MessageId) ? null : snsEvent.MessageId,
+            TransportTopic = string.IsNullOrWhiteSpace(snsEvent.TopicArn) ? null : snsEvent.TopicArn,
             EventType = MapEventType(sesEvent.EventType),
             RawPayload = snsEvent.Message,
-            ReceivedUtc = snsEvent.Timestamp
+            ReceivedUtc = snsEvent.Timestamp,
         };
     }
 
@@ -58,7 +50,7 @@ public sealed class SesEventParser : IEmailEventParser
             "Click" => EmailEventType.Click,
             "DeliveryDelay" => EmailEventType.DeliveryDelay,
             "Subscription" => EmailEventType.Subscription,
-            _ => EmailEventType.Unknown
+            _ => EmailEventType.Unknown,
         };
     }
 
@@ -70,7 +62,7 @@ public sealed class SesEventParser : IEmailEventParser
             "Transient" => EmailBounceType.Transient,
             "Undetermined" => EmailBounceType.Undetermined,
             null => null,
-            _ => EmailBounceType.Unknown
+            _ => EmailBounceType.Unknown,
         };
     }
 }

@@ -18,8 +18,8 @@ public sealed class EmailDispatcher(
     IOptions<EmailOptions> options,
     ICorrelationIdGenerator idGenerator,
     IEmailCooldownService cooldownService,
-    IClientIpService clientIpService)
-    : IEmailDispatcher
+    IClientIpService clientIpService
+) : IEmailDispatcher
 {
     public async Task QueueContactEmailAsync(ContactEmailRequest request, CancellationToken cancellationToken)
     {
@@ -30,31 +30,25 @@ public sealed class EmailDispatcher(
             {
                 EmailAddress = request.Email,
                 IpAddress = clientIp,
-                EmailType = EmailType.Contact
+                EmailType = EmailType.Contact,
             },
-            cancellationToken);
+            cancellationToken
+        );
 
         var email = new EmailMessage
         {
             Id = Guid.NewGuid(),
             CorrelationId = idGenerator.CreateCorrelationId(),
 
-            RecipientEmail = new EmailAddress(
-                Address: options.Value.FromEmail,
-                DisplayName: options.Value.FromName),
+            RecipientEmail = new EmailAddress(Address: options.Value.FromEmail, DisplayName: options.Value.FromName),
 
-            SenderEmail = new EmailAddress(
-                Address: request.Email,
-                DisplayName: request.Name),
+            SenderEmail = new EmailAddress(Address: request.Email, DisplayName: request.Name),
 
             Subject = EmailTemplateSubjects.Contact,
             TemplateType = EmailType.Contact,
             TemplatePath = EmailTemplatePaths.Contact,
 
-            TemplateModel = new ContactEmailModel(
-                Name: request.Name,
-                Email: request.Email,
-                Message: request.Message),
+            TemplateModel = new ContactEmailModel(Name: request.Name, Email: request.Email, Message: request.Message),
 
             Resources =
             [
@@ -62,8 +56,8 @@ public sealed class EmailDispatcher(
                 EmailResourceFactory.CreateEmbedded("logo.png", "portfolio-icon"),
                 EmailResourceFactory.CreateEmbedded("github.png", "github-icon"),
                 EmailResourceFactory.CreateEmbedded("linkedin.png", "linkedin-icon"),
-                EmailResourceFactory.CreateEmbedded("stackoverflow.png", "stackoverflow-icon")
-            ]
+                EmailResourceFactory.CreateEmbedded("stackoverflow.png", "stackoverflow-icon"),
+            ],
         };
 
         await emailQueue.EnqueueAsync(email, cancellationToken);
@@ -74,7 +68,8 @@ public sealed class EmailDispatcher(
         EmailCampaignRecipientEntity recipient,
         IEmailTemplateModel templateModel,
         EmailCampaignTemplateDefinition template,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (templateModel is not NewsletterEmailModel newsletterModel)
             throw new InvalidOperationException($"Unexpected template model for campaign {campaign.Id}.");
@@ -87,13 +82,9 @@ public sealed class EmailDispatcher(
 
             CorrelationId = idGenerator.CreateCorrelationId(),
 
-            RecipientEmail = new EmailAddress(
-                Address: recipient.EmailAddress,
-                DisplayName: recipient.RecipientName),
+            RecipientEmail = new EmailAddress(Address: recipient.EmailAddress, DisplayName: recipient.RecipientName),
 
-            SenderEmail = new EmailAddress(
-                Address: options.Value.FromEmail,
-                DisplayName: options.Value.FromName),
+            SenderEmail = new EmailAddress(Address: options.Value.FromEmail, DisplayName: options.Value.FromName),
 
             Subject = newsletterModel.Title,
             TemplateType = template.EmailType,
@@ -106,8 +97,8 @@ public sealed class EmailDispatcher(
                 EmailResourceFactory.CreateEmbedded("logo.png", "portfolio-icon"),
                 EmailResourceFactory.CreateEmbedded("github.png", "github-icon"),
                 EmailResourceFactory.CreateEmbedded("linkedin.png", "linkedin-icon"),
-                EmailResourceFactory.CreateEmbedded("stackoverflow.png", "stackoverflow-icon")
-            ]
+                EmailResourceFactory.CreateEmbedded("stackoverflow.png", "stackoverflow-icon"),
+            ],
         };
 
         await emailQueue.EnqueueAsync(email, cancellationToken);

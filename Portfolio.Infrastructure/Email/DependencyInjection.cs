@@ -15,8 +15,9 @@ public static class DependencyInjection
     public static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IEmailViewRenderer, ScribanViewRenderer>();
-        services.AddSingleton<IEmailTemplateLoader>(
-            _ => new CachedEmailTemplateLoader(new EmbeddedEmailTemplateLoader()));
+        services.AddSingleton<IEmailTemplateLoader>(_ => new CachedEmailTemplateLoader(
+            new EmbeddedEmailTemplateLoader()
+        ));
         services.AddSingleton<IEmailTemplateModelResolver, EmailTemplateModelResolver>();
         services.AddSingleton<IEmailCampaignTemplateResolver, EmailCampaignTemplateResolver>();
         services.AddSingleton<IEmailCampaignContentResolver, EmailCampaignContentResolver>();

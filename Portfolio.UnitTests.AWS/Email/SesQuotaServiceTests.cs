@@ -19,39 +19,34 @@ public sealed class SesQuotaServiceTests
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        ses.Setup(x => x.GetAccountAsync(
-                It.IsAny<GetAccountRequest>(),
-                cancellationToken))
-            .ReturnsAsync(new GetAccountResponse
-            {
-                SendQuota = new SendQuota
+        ses.Setup(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken))
+            .ReturnsAsync(
+                new GetAccountResponse
                 {
-                    Max24HourSend = 100,
-                    SentLast24Hours = 40
+                    SendQuota = new SendQuota { Max24HourSend = 100, SentLast24Hours = 40 },
                 }
-            });
+            );
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+            }
+        );
 
         var logger = Mock.Of<ILogger<SesQuotaService>>();
 
         var service = new SesQuotaService(ses.Object, options, logger);
 
         // Act
-        var act = async () => await service.CheckAsync(
-            cancellationToken);
+        var act = async () => await service.CheckAsync(cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
 
-        ses.Verify(x => x.GetAccountAsync(
-            It.IsAny<GetAccountRequest>(),
-            cancellationToken), Times.Once);
+        ses.Verify(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -62,37 +57,32 @@ public sealed class SesQuotaServiceTests
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        ses.Setup(x => x.GetAccountAsync(
-                It.IsAny<GetAccountRequest>(),
-                cancellationToken))
-            .ReturnsAsync(new GetAccountResponse
-            {
-                SendQuota = new SendQuota
+        ses.Setup(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken))
+            .ReturnsAsync(
+                new GetAccountResponse
                 {
-                    Max24HourSend = 100,
-                    SentLast24Hours = 100
+                    SendQuota = new SendQuota { Max24HourSend = 100, SentLast24Hours = 100 },
                 }
-            });
+            );
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+            }
+        );
 
         var logger = Mock.Of<ILogger<SesQuotaService>>();
 
         var service = new SesQuotaService(ses.Object, options, logger);
 
         // Act
-        var act = async () => await service.CheckAsync(
-            cancellationToken);
+        var act = async () => await service.CheckAsync(cancellationToken);
 
         // Assert
-        await act.Should()
-            .ThrowAsync<InvalidOperationException>()
-            .WithMessage("SES daily sending quota exhausted.");
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("SES daily sending quota exhausted.");
     }
 
     [Fact]
@@ -103,28 +93,24 @@ public sealed class SesQuotaServiceTests
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        ses.Setup(x => x.GetAccountAsync(
-                It.IsAny<GetAccountRequest>(),
-                cancellationToken))
-            .ReturnsAsync(new GetAccountResponse
-            {
-                SendQuota = null
-            });
+        ses.Setup(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken))
+            .ReturnsAsync(new GetAccountResponse { SendQuota = null });
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+            }
+        );
 
         var logger = Mock.Of<ILogger<SesQuotaService>>();
 
         var service = new SesQuotaService(ses.Object, options, logger);
 
         // Act
-        var act = async () => await service.CheckAsync(
-            cancellationToken);
+        var act = async () => await service.CheckAsync(cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
@@ -138,25 +124,24 @@ public sealed class SesQuotaServiceTests
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        ses.Setup(x => x.GetAccountAsync(
-                It.IsAny<GetAccountRequest>(),
-                cancellationToken))
+        ses.Setup(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken))
             .ThrowsAsync(new AmazonSimpleEmailServiceV2Exception("SES unavailable"));
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+            }
+        );
 
         var logger = Mock.Of<ILogger<SesQuotaService>>();
 
         var service = new SesQuotaService(ses.Object, options, logger);
 
         // Act
-        var act = async () => await service.CheckAsync(
-            cancellationToken);
+        var act = async () => await service.CheckAsync(cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
@@ -170,17 +155,17 @@ public sealed class SesQuotaServiceTests
 
         var cancellationToken = new CancellationToken(true);
 
-        ses.Setup(x => x.GetAccountAsync(
-                It.IsAny<GetAccountRequest>(),
-                cancellationToken))
+        ses.Setup(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken))
             .ThrowsAsync(new OperationCanceledException(cancellationToken));
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+            }
+        );
 
         var logger = Mock.Of<ILogger<SesQuotaService>>();
 
@@ -190,12 +175,9 @@ public sealed class SesQuotaServiceTests
         var act = async () => await service.CheckAsync(cancellationToken);
 
         // Assert
-        await act.Should()
-            .ThrowAsync<OperationCanceledException>();
+        await act.Should().ThrowAsync<OperationCanceledException>();
 
-        ses.Verify(x => x.GetAccountAsync(
-            It.IsAny<GetAccountRequest>(),
-            cancellationToken), Times.Once);
+        ses.Verify(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -206,24 +188,22 @@ public sealed class SesQuotaServiceTests
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        ses.Setup(x => x.GetAccountAsync(
-                It.IsAny<GetAccountRequest>(),
-                cancellationToken))
-            .ReturnsAsync(new GetAccountResponse
-            {
-                SendQuota = new SendQuota
+        ses.Setup(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken))
+            .ReturnsAsync(
+                new GetAccountResponse
                 {
-                    Max24HourSend = 100,
-                    SentLast24Hours = 90
+                    SendQuota = new SendQuota { Max24HourSend = 100, SentLast24Hours = 90 },
                 }
-            });
+            );
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+            }
+        );
 
         var logger = new Mock<ILogger<SesQuotaService>>();
 
@@ -234,14 +214,16 @@ public sealed class SesQuotaServiceTests
 
         // Assert
         logger.Verify(
-            x => x.Log(
-                LogLevel.Warning,
-                It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((state, _) =>
-                    state.ToString()!.Contains("SES quota nearly exhausted.")),
-                It.IsAny<Exception?>(),
-                It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-            Times.Never);
+            x =>
+                x.Log(
+                    LogLevel.Warning,
+                    It.IsAny<EventId>(),
+                    It.Is<It.IsAnyType>((state, _) => state.ToString()!.Contains("SES quota nearly exhausted.")),
+                    It.IsAny<Exception?>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -252,44 +234,43 @@ public sealed class SesQuotaServiceTests
 
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        ses.Setup(x => x.GetAccountAsync(
-                It.IsAny<GetAccountRequest>(),
-                cancellationToken))
-            .ReturnsAsync(new GetAccountResponse
-            {
-                SendQuota = new SendQuota
+        ses.Setup(x => x.GetAccountAsync(It.IsAny<GetAccountRequest>(), cancellationToken))
+            .ReturnsAsync(
+                new GetAccountResponse
                 {
-                    Max24HourSend = 100,
-                    SentLast24Hours = 95
+                    SendQuota = new SendQuota { Max24HourSend = 100, SentLast24Hours = 95 },
                 }
-            });
+            );
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+            }
+        );
 
         var logger = new Mock<ILogger<SesQuotaService>>();
 
         var service = new SesQuotaService(ses.Object, options, logger.Object);
 
         // Act
-        var act = async () => await service.CheckAsync(
-            cancellationToken);
+        var act = async () => await service.CheckAsync(cancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
 
         logger.Verify(
-            x => x.Log(
-                LogLevel.Warning,
-                It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((state, _) =>
-                    state.ToString()!.Contains("SES quota nearly exhausted.")),
-                It.IsAny<Exception?>(),
-                It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-            Times.Once);
+            x =>
+                x.Log(
+                    LogLevel.Warning,
+                    It.IsAny<EventId>(),
+                    It.Is<It.IsAnyType>((state, _) => state.ToString()!.Contains("SES quota nearly exhausted.")),
+                    It.IsAny<Exception?>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()
+                ),
+            Times.Once
+        );
     }
 }

@@ -20,7 +20,7 @@ public static class EmailTemplatePaths
         return emailType switch
         {
             EmailType.Contact => PortfolioHeader,
-            _ => DefaultHeader
+            _ => DefaultHeader,
         };
     }
 
@@ -29,7 +29,7 @@ public static class EmailTemplatePaths
         return emailType switch
         {
             EmailType.Contact => PortfolioFooter,
-            _ => DefaultFooter
+            _ => DefaultFooter,
         };
     }
 }

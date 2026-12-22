@@ -31,15 +31,10 @@ public sealed class EmailProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                false,
-                null,
-                existingLockUntilUtc,
-                ProcessingLockFailureReason.AlreadyLocked));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(
+                new ProcessingLockResult(false, null, existingLockUntilUtc, ProcessingLockFailureReason.AlreadyLocked)
+            );
 
         var processor = new EmailProcessor(
             emailRepository.Object,
@@ -49,22 +44,19 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         var email = new EmailMessage
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         // Act
@@ -74,19 +66,18 @@ public sealed class EmailProcessorTests
         result.Result.Should().Be(EmailProcessResult.Locked);
         result.CorrelationId.Should().Be(correlationId);
 
-        composer.Verify(
-            x => x.ComposeAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        composer.Verify(x => x.ComposeAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -106,15 +97,8 @@ public sealed class EmailProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                false,
-                null,
-                null,
-                ProcessingLockFailureReason.AlreadyCompleted));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(false, null, null, ProcessingLockFailureReason.AlreadyCompleted));
 
         var processor = new EmailProcessor(
             emailRepository.Object,
@@ -124,22 +108,19 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         var email = new EmailMessage
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         // Act
@@ -149,19 +130,18 @@ public sealed class EmailProcessorTests
         result.Result.Should().Be(EmailProcessResult.AlreadyProcessed);
         result.CorrelationId.Should().Be(correlationId);
 
-        composer.Verify(
-            x => x.ComposeAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        composer.Verify(x => x.ComposeAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -181,15 +161,8 @@ public sealed class EmailProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                false,
-                null,
-                null,
-                ProcessingLockFailureReason.NotFound));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(false, null, null, ProcessingLockFailureReason.NotFound));
 
         var processor = new EmailProcessor(
             emailRepository.Object,
@@ -199,22 +172,19 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         var email = new EmailMessage
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         // Act
@@ -224,19 +194,18 @@ public sealed class EmailProcessorTests
         result.Result.Should().Be(EmailProcessResult.NotFound);
         result.CorrelationId.Should().Be(correlationId);
 
-        composer.Verify(
-            x => x.ComposeAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        composer.Verify(x => x.ComposeAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -261,49 +230,28 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
         composer
             .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ReturnsAsync(new EmailContent(
-                HtmlBody: "<h1>Hello</h1>",
-                TextBody: "Hello"));
+            .ReturnsAsync(new EmailContent(HtmlBody: "<h1>Hello</h1>", TextBody: "Hello"));
 
         sender
-            .Setup(x => x.SendAsync(
-                email,
-                "<h1>Hello</h1>",
-                "Hello",
-                cancellationToken))
+            .Setup(x => x.SendAsync(email, "<h1>Hello</h1>", "Hello", cancellationToken))
             .ReturnsAsync(providerMessageId);
 
         emailRepository
-            .Setup(x => x.MarkSentAsync(
-                emailId,
-                lockToken,
-                providerMessageId,
-                cancellationToken))
+            .Setup(x => x.MarkSentAsync(emailId, lockToken, providerMessageId, cancellationToken))
             .ReturnsAsync(true);
 
         var processor = new EmailProcessor(
@@ -314,7 +262,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
@@ -324,37 +273,20 @@ public sealed class EmailProcessorTests
         result.CorrelationId.Should().Be(correlationId);
         result.ProviderMessageId.Should().Be(providerMessageId);
 
-        composer.Verify(
-            x => x.ComposeAsync(email, cancellationToken),
-            Times.Once);
+        composer.Verify(x => x.ComposeAsync(email, cancellationToken), Times.Once);
 
-        quotaService.Verify(
-            x => x.CheckAsync(cancellationToken),
-            Times.Once);
+        quotaService.Verify(x => x.CheckAsync(cancellationToken), Times.Once);
 
-        rateLimiter.Verify(
-            x => x.WaitAsync(cancellationToken),
-            Times.Once);
+        rateLimiter.Verify(x => x.WaitAsync(cancellationToken), Times.Once);
 
-        providerRateLimiter.Verify(
-            x => x.WaitAsync(cancellationToken),
-            Times.Once);
+        providerRateLimiter.Verify(x => x.WaitAsync(cancellationToken), Times.Once);
 
-        sender.Verify(
-            x => x.SendAsync(
-                email,
-                "<h1>Hello</h1>",
-                "Hello",
-                cancellationToken),
-            Times.Once);
+        sender.Verify(x => x.SendAsync(email, "<h1>Hello</h1>", "Hello", cancellationToken), Times.Once);
 
         emailRepository.Verify(
-            x => x.MarkSentAsync(
-                emailId,
-                lockToken,
-                providerMessageId,
-                cancellationToken),
-            Times.Once);
+            x => x.MarkSentAsync(emailId, lockToken, providerMessageId, cancellationToken),
+            Times.Once
+        );
 
         metricsRecorder.Verify(x => x.EmailDispatched(), Times.Once);
     }
@@ -381,43 +313,24 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = templatePath,
-            Resources = []
+            Resources = [],
         };
 
-        var exception = new EmailTemplateNotFoundException(
-            templatePath,
-            new FileNotFoundException());
+        var exception = new EmailTemplateNotFoundException(templatePath, new FileNotFoundException());
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ThrowsAsync(exception);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ThrowsAsync(exception);
 
         emailRepository
-            .Setup(x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken))
+            .Setup(x => x.MarkFailedAsync(emailId, lockToken, exception.Message, cancellationToken))
             .ReturnsAsync(true);
 
         var processor = new EmailProcessor(
@@ -428,7 +341,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
@@ -438,32 +352,26 @@ public sealed class EmailProcessorTests
         result.CorrelationId.Should().Be(correlationId);
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken),
-            Times.Once);
+            x => x.MarkFailedAsync(emailId, lockToken, exception.Message, cancellationToken),
+            Times.Once
+        );
 
-        quotaService.Verify(
-            x => x.CheckAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        quotaService.Verify(x => x.CheckAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        rateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        rateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        providerRateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        providerRateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
     }
@@ -490,41 +398,24 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = templatePath,
-            Resources = []
+            Resources = [],
         };
 
         var exception = new InvalidTemplateModelException(templatePath);
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ThrowsAsync(exception);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ThrowsAsync(exception);
 
         emailRepository
-            .Setup(x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken))
+            .Setup(x => x.MarkFailedAsync(emailId, lockToken, exception.Message, cancellationToken))
             .ReturnsAsync(true);
 
         var processor = new EmailProcessor(
@@ -535,7 +426,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
@@ -545,32 +437,26 @@ public sealed class EmailProcessorTests
         result.CorrelationId.Should().Be(correlationId);
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken),
-            Times.Once);
+            x => x.MarkFailedAsync(emailId, lockToken, exception.Message, cancellationToken),
+            Times.Once
+        );
 
-        quotaService.Verify(
-            x => x.CheckAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        quotaService.Verify(x => x.CheckAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        rateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        rateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        providerRateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        providerRateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
     }
@@ -597,41 +483,24 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = templatePath,
-            Resources = []
+            Resources = [],
         };
 
         var exception = new InvalidTemplateModelException(templatePath);
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ThrowsAsync(exception);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ThrowsAsync(exception);
 
         emailRepository
-            .Setup(x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken))
+            .Setup(x => x.MarkFailedAsync(emailId, lockToken, exception.Message, cancellationToken))
             .ReturnsAsync(false);
 
         var processor = new EmailProcessor(
@@ -642,7 +511,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
@@ -652,32 +522,26 @@ public sealed class EmailProcessorTests
         result.CorrelationId.Should().Be(correlationId);
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken),
-            Times.Once);
+            x => x.MarkFailedAsync(emailId, lockToken, exception.Message, cancellationToken),
+            Times.Once
+        );
 
-        quotaService.Verify(
-            x => x.CheckAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        quotaService.Verify(x => x.CheckAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        rateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        rateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        providerRateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        providerRateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
     }
@@ -703,53 +567,30 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
-        var content = new EmailContent(
-            HtmlBody: "<h1>Hello</h1>",
-            TextBody: "Hello");
+        var content = new EmailContent(HtmlBody: "<h1>Hello</h1>", TextBody: "Hello");
 
         var exception = new HttpRequestException("Provider unavailable.");
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ReturnsAsync(content);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ReturnsAsync(content);
 
         sender
-            .Setup(x => x.SendAsync(
-                email,
-                content.HtmlBody,
-                content.TextBody,
-                cancellationToken))
+            .Setup(x => x.SendAsync(email, content.HtmlBody, content.TextBody, cancellationToken))
             .ThrowsAsync(exception);
 
         emailRepository
-            .Setup(x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken))
+            .Setup(x => x.RecordFailedAttemptAsync(emailId, lockToken, exception.Message, cancellationToken))
             .ReturnsAsync(true);
 
         var processor = new EmailProcessor(
@@ -760,7 +601,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
@@ -770,28 +612,25 @@ public sealed class EmailProcessorTests
         result.CorrelationId.Should().Be(correlationId);
 
         emailRepository.Verify(
-            x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken),
-            Times.Once);
+            x => x.RecordFailedAttemptAsync(emailId, lockToken, exception.Message, cancellationToken),
+            Times.Once
+        );
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.MarkFailedAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         emailRepository.Verify(
-            x => x.MarkSentAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.MarkSentAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -815,53 +654,30 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
-        var content = new EmailContent(
-            HtmlBody: "<h1>Hello</h1>",
-            TextBody: "Hello");
+        var content = new EmailContent(HtmlBody: "<h1>Hello</h1>", TextBody: "Hello");
 
         var exception = new InvalidOperationException("Unexpected processing failure.");
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ReturnsAsync(content);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ReturnsAsync(content);
 
         sender
-            .Setup(x => x.SendAsync(
-                email,
-                content.HtmlBody,
-                content.TextBody,
-                cancellationToken))
+            .Setup(x => x.SendAsync(email, content.HtmlBody, content.TextBody, cancellationToken))
             .ThrowsAsync(exception);
 
         emailRepository
-            .Setup(x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken))
+            .Setup(x => x.RecordFailedAttemptAsync(emailId, lockToken, exception.Message, cancellationToken))
             .ReturnsAsync(true);
 
         var processor = new EmailProcessor(
@@ -872,31 +688,30 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var act = () => processor.ProcessAsync(email, cancellationToken);
 
         // Assert
-        await act.Should()
-            .ThrowAsync<InvalidOperationException>()
-            .WithMessage(exception.Message);
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage(exception.Message);
 
         emailRepository.Verify(
-            x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken),
-            Times.Once);
+            x => x.RecordFailedAttemptAsync(emailId, lockToken, exception.Message, cancellationToken),
+            Times.Once
+        );
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.MarkFailedAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailDispatched(), Times.Never);
     }
@@ -923,61 +738,34 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
-        var content = new EmailContent(
-            HtmlBody: "<h1>Hello</h1>",
-            TextBody: "Hello");
+        var content = new EmailContent(HtmlBody: "<h1>Hello</h1>", TextBody: "Hello");
 
         const string expectedError = "Lost processing lock while marking email sent.";
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ReturnsAsync(content);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ReturnsAsync(content);
 
         sender
-            .Setup(x => x.SendAsync(
-                email,
-                content.HtmlBody,
-                content.TextBody,
-                cancellationToken))
+            .Setup(x => x.SendAsync(email, content.HtmlBody, content.TextBody, cancellationToken))
             .ReturnsAsync(providerMessageId);
 
         emailRepository
-            .Setup(x => x.MarkSentAsync(
-                emailId,
-                lockToken,
-                providerMessageId,
-                cancellationToken))
+            .Setup(x => x.MarkSentAsync(emailId, lockToken, providerMessageId, cancellationToken))
             .ReturnsAsync(false);
 
         emailRepository
-            .Setup(x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                expectedError,
-                cancellationToken))
+            .Setup(x => x.RecordFailedAttemptAsync(emailId, lockToken, expectedError, cancellationToken))
             .ReturnsAsync(true);
 
         var processor = new EmailProcessor(
@@ -988,31 +776,24 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var act = () => processor.ProcessAsync(email, cancellationToken);
 
         // Assert
-        await act.Should()
-            .ThrowAsync<InvalidOperationException>()
-            .WithMessage(expectedError);
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage(expectedError);
 
         emailRepository.Verify(
-            x => x.MarkSentAsync(
-                emailId,
-                lockToken,
-                providerMessageId,
-                cancellationToken),
-            Times.Once);
+            x => x.MarkSentAsync(emailId, lockToken, providerMessageId, cancellationToken),
+            Times.Once
+        );
 
         emailRepository.Verify(
-            x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                expectedError,
-                cancellationToken),
-            Times.Once);
+            x => x.RecordFailedAttemptAsync(emailId, lockToken, expectedError, cancellationToken),
+            Times.Once
+        );
 
         metricsRecorder.Verify(x => x.EmailDispatched(), Times.Once);
     }
@@ -1039,43 +820,24 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = templatePath,
-            Resources = []
+            Resources = [],
         };
 
-        var exception = new EmailTemplateNotFoundException(
-            templatePath,
-            new FileNotFoundException());
+        var exception = new EmailTemplateNotFoundException(templatePath, new FileNotFoundException());
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ThrowsAsync(exception);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ThrowsAsync(exception);
 
         emailRepository
-            .Setup(x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                It.IsAny<string>(),
-                cancellationToken))
+            .Setup(x => x.MarkFailedAsync(emailId, lockToken, It.IsAny<string>(), cancellationToken))
             .ReturnsAsync(false);
 
         var processor = new EmailProcessor(
@@ -1086,7 +848,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
@@ -1096,32 +859,26 @@ public sealed class EmailProcessorTests
         result.CorrelationId.Should().Be(correlationId);
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken),
-            Times.Once);
+            x => x.MarkFailedAsync(emailId, lockToken, exception.Message, cancellationToken),
+            Times.Once
+        );
 
-        quotaService.Verify(
-            x => x.CheckAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        quotaService.Verify(x => x.CheckAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        rateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        rateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
-        providerRateLimiter.Verify(
-            x => x.WaitAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        providerRateLimiter.Verify(x => x.WaitAsync(It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
     }
@@ -1147,53 +904,30 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
-        var content = new EmailContent(
-            HtmlBody: "<h1>Hello</h1>",
-            TextBody: "Hello");
+        var content = new EmailContent(HtmlBody: "<h1>Hello</h1>", TextBody: "Hello");
 
         var exception = new HttpRequestException("Provider unavailable.");
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ReturnsAsync(content);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ReturnsAsync(content);
 
         sender
-            .Setup(x => x.SendAsync(
-                email,
-                content.HtmlBody,
-                content.TextBody,
-                cancellationToken))
+            .Setup(x => x.SendAsync(email, content.HtmlBody, content.TextBody, cancellationToken))
             .ThrowsAsync(exception);
 
         emailRepository
-            .Setup(x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                It.IsAny<string>(),
-                cancellationToken))
+            .Setup(x => x.RecordFailedAttemptAsync(emailId, lockToken, It.IsAny<string>(), cancellationToken))
             .ReturnsAsync(false);
 
         var processor = new EmailProcessor(
@@ -1204,7 +938,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(email, cancellationToken);
@@ -1214,28 +949,25 @@ public sealed class EmailProcessorTests
         result.CorrelationId.Should().Be(correlationId);
 
         emailRepository.Verify(
-            x => x.RecordFailedAttemptAsync(
-                emailId,
-                lockToken,
-                exception.Message,
-                cancellationToken),
-            Times.Once);
+            x => x.RecordFailedAttemptAsync(emailId, lockToken, exception.Message, cancellationToken),
+            Times.Once
+        );
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.MarkFailedAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         emailRepository.Verify(
-            x => x.MarkSentAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.MarkSentAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailDispatched(), Times.Never);
     }
@@ -1260,28 +992,17 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                null,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, null, null, ProcessingLockFailureReason.None));
 
         var processor = new EmailProcessor(
             emailRepository.Object,
@@ -1291,7 +1012,8 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var act = () => processor.ProcessAsync(email, cancellationToken);
@@ -1301,27 +1023,29 @@ public sealed class EmailProcessorTests
             .ThrowAsync<InvalidOperationException>()
             .WithMessage("Processing lock acquired without token.");
 
-        composer.Verify(
-            x => x.ComposeAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        composer.Verify(x => x.ComposeAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()), Times.Never);
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         emailRepository.Verify(
-            x => x.RecordFailedAttemptAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.RecordFailedAttemptAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -1345,34 +1069,21 @@ public sealed class EmailProcessorTests
         {
             Id = emailId,
             CorrelationId = correlationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var cancellationException = new OperationCanceledException("Processing canceled.");
 
         emailRepository
-            .Setup(x => x.TryAcquireProcessingLockAsync(
-                emailId,
-                It.IsAny<DateTime>(),
-                cancellationToken))
-            .ReturnsAsync(new ProcessingLockResult(
-                true,
-                lockToken,
-                null,
-                ProcessingLockFailureReason.None));
+            .Setup(x => x.TryAcquireProcessingLockAsync(emailId, It.IsAny<DateTime>(), cancellationToken))
+            .ReturnsAsync(new ProcessingLockResult(true, lockToken, null, ProcessingLockFailureReason.None));
 
-        composer
-            .Setup(x => x.ComposeAsync(email, cancellationToken))
-            .ThrowsAsync(cancellationException);
+        composer.Setup(x => x.ComposeAsync(email, cancellationToken)).ThrowsAsync(cancellationException);
 
         var processor = new EmailProcessor(
             emailRepository.Object,
@@ -1382,45 +1093,51 @@ public sealed class EmailProcessorTests
             rateLimiter.Object,
             providerRateLimiter.Object,
             metricsRecorder.Object,
-            NullLogger<EmailProcessor>.Instance);
+            NullLogger<EmailProcessor>.Instance
+        );
 
         // Act
         var act = () => processor.ProcessAsync(email, cancellationToken);
 
         // Assert
-        await act.Should()
-            .ThrowAsync<OperationCanceledException>()
-            .WithMessage("Processing canceled.");
+        await act.Should().ThrowAsync<OperationCanceledException>().WithMessage("Processing canceled.");
 
         emailRepository.Verify(
-            x => x.ReleaseProcessingLockAsync(
-                emailId,
-                lockToken,
-                CancellationToken.None),
-            Times.Once);
+            x => x.ReleaseProcessingLockAsync(emailId, lockToken, CancellationToken.None),
+            Times.Once
+        );
 
         emailRepository.Verify(
-            x => x.RecordFailedAttemptAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.RecordFailedAttemptAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         emailRepository.Verify(
-            x => x.MarkFailedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.MarkFailedAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         sender.Verify(
-            x => x.SendAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.SendAsync(
+                    It.IsAny<EmailMessage>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 }

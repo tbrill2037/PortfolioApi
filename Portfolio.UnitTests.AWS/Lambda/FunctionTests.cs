@@ -1,5 +1,4 @@
-﻿
-using System.Text.Json;
+﻿using System.Text.Json;
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,28 +28,33 @@ public sealed class FunctionTests
 
         services.AddLogging();
 
-        services.AddSingleton(Options.Create(new SqsOptions
-        {
-            EmailQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/email-queue",
-            OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/outbox-queue",
-            OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/outbox-dead-letter-queue",
-            EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/email-dead-letter-queue",
-            EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/event-queue"
-        }));
+        services.AddSingleton(
+            Options.Create(
+                new SqsOptions
+                {
+                    EmailQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/email-queue",
+                    OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/outbox-queue",
+                    OutboxDeadLetterQueueUrl =
+                        "https://sqs.us-east-1.amazonaws.com/123456789012/outbox-dead-letter-queue",
+                    EmailDeadLetterQueueUrl =
+                        "https://sqs.us-east-1.amazonaws.com/123456789012/email-dead-letter-queue",
+                    EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/event-queue",
+                }
+            )
+        );
 
-        var lambdaOptions = Options.Create(new LambdaOptions
-        {
-            DevelopmentFallbackTime = "00:05:00",
-            EmailOutboxProcessingBuffer = "00:00:10",
-            EmailProcessingBuffer = "00:00:10",
-            EventProcessingBuffer = "00:00:10",
-            DlqProcessingBuffer = "00:00:10"
-        });
+        var lambdaOptions = Options.Create(
+            new LambdaOptions
+            {
+                DevelopmentFallbackTime = "00:05:00",
+                EmailOutboxProcessingBuffer = "00:00:10",
+                EmailProcessingBuffer = "00:00:10",
+                EventProcessingBuffer = "00:00:10",
+                DlqProcessingBuffer = "00:00:10",
+            }
+        );
 
-        var environmentOptions = Options.Create(new EnvironmentOptions
-        {
-            IsDevelopment = false
-        });
+        var environmentOptions = Options.Create(new EnvironmentOptions { IsDevelopment = false });
 
         // Register options with DI
         services.AddSingleton<IOptions<LambdaOptions>>(lambdaOptions);
@@ -73,18 +77,13 @@ public sealed class FunctionTests
         var email = CreateEmail();
 
         emailProcessor
-            .Setup(x => x.ProcessAsync(
-                It.Is<EmailMessage>(message => message.Id == email.Id),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new EmailProcessResultModel
-            {
-                Result = EmailProcessResult.PermanentFailure
-            });
+            .Setup(x =>
+                x.ProcessAsync(It.Is<EmailMessage>(message => message.Id == email.Id), It.IsAny<CancellationToken>())
+            )
+            .ReturnsAsync(new EmailProcessResultModel { Result = EmailProcessResult.PermanentFailure });
 
         // Act
-        var response = await function.FunctionHandler(
-            CreateSqsEvent(email),
-            CreateLambdaContext());
+        var response = await function.FunctionHandler(CreateSqsEvent(email), CreateLambdaContext());
 
         // Assert
         metricsRecorder.Verify(x => x.EmailFailed(), Times.Once);
@@ -99,18 +98,13 @@ public sealed class FunctionTests
         var email = CreateEmail();
 
         emailProcessor
-            .Setup(x => x.ProcessAsync(
-                It.Is<EmailMessage>(message => message.Id == email.Id),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new EmailProcessResultModel
-            {
-                Result = EmailProcessResult.PermanentFailureNotRecorded
-            });
+            .Setup(x =>
+                x.ProcessAsync(It.Is<EmailMessage>(message => message.Id == email.Id), It.IsAny<CancellationToken>())
+            )
+            .ReturnsAsync(new EmailProcessResultModel { Result = EmailProcessResult.PermanentFailureNotRecorded });
 
         // Act
-        var response = await function.FunctionHandler(
-            CreateSqsEvent(email),
-            CreateLambdaContext());
+        var response = await function.FunctionHandler(CreateSqsEvent(email), CreateLambdaContext());
 
         // Assert
         metricsRecorder.Verify(x => x.EmailFailed(), Times.Never);
@@ -122,17 +116,11 @@ public sealed class FunctionTests
         return new EmailMessage
         {
             Id = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "",
-                DisplayName: ""
-            ),
-            SenderEmail = new EmailAddress(
-                Address: "",
-                DisplayName: ""
-            ),
+            RecipientEmail = new EmailAddress(Address: "", DisplayName: ""),
+            SenderEmail = new EmailAddress(Address: "", DisplayName: ""),
             Subject = "",
             TemplatePath = "",
-            Resources = []
+            Resources = [],
         };
     }
 
@@ -150,10 +138,12 @@ public sealed class FunctionTests
                     {
                         ["ApproximateReceiveCount"] = "1",
                         ["SentTimestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(),
-                        ["ApproximateFirstReceiveTimestamp"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString()
-                    }
-                }
-            ]
+                        ["ApproximateFirstReceiveTimestamp"] = DateTimeOffset
+                            .UtcNow.ToUnixTimeMilliseconds()
+                            .ToString(),
+                    },
+                },
+            ],
         };
     }
 

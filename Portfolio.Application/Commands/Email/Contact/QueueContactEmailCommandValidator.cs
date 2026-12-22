@@ -9,17 +9,10 @@ public sealed class QueueContactEmailCommandValidator : AbstractValidator<QueueC
 {
     public QueueContactEmailCommandValidator()
     {
-        RuleFor(x => x.Email)
-            .NotEmpty()
-            .EmailAddress()
-            .MaximumLength(256);
+        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256);
 
-        RuleFor(x => x.Name)
-            .NotEmpty()
-            .MaximumLength(100);
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
 
-        RuleFor(x => x.Message)
-            .NotEmpty()
-            .MaximumLength(5000);
+        RuleFor(x => x.Message).NotEmpty().MaximumLength(5000);
     }
 }

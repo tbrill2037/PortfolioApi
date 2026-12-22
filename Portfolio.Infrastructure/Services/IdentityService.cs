@@ -9,15 +9,14 @@ namespace Portfolio.Infra.Services;
 /// <summary>
 /// Provides user and role management operations using ASP.NET Identity.
 /// </summary>
-public class IdentityService(
-    UserManager<ApplicationUser> userManager,
-    RoleManager<IdentityRole> roleManager)
+public class IdentityService(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
     : IIdentityService
 {
     public async Task<bool> AssignUserToRoleAsync(
         string userName,
         IList<string> roles,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName, cancellationToken);
 
@@ -46,7 +45,8 @@ public class IdentityService(
         string firstName,
         string lastName,
         string fullName,
-        List<string> roles)
+        List<string> roles
+    )
     {
         var user = new ApplicationUser
         {
@@ -105,20 +105,21 @@ public class IdentityService(
 
     public async Task<List<(string id, string fullName, string userName, string email)>> GetAllUsersAsync()
     {
-        var users = await userManager.Users.Select(x => new
-        {
-            x.Id,
-            x.FullName,
-            x.UserName,
-            x.Email
-        })
-        .ToListAsync();
+        var users = await userManager
+            .Users.Select(x => new
+            {
+                x.Id,
+                x.FullName,
+                x.UserName,
+                x.Email,
+            })
+            .ToListAsync();
 
-        return users.Select(user => (
-            user.Id,
-            user.FullName ?? string.Empty,
-            user.UserName ?? string.Empty,
-            user.Email ?? string.Empty)).ToList();
+        return users
+            .Select(user =>
+                (user.Id, user.FullName ?? string.Empty, user.UserName ?? string.Empty, user.Email ?? string.Empty)
+            )
+            .ToList();
     }
 
     public Task<List<(string id, string userName, string email, IList<string> roles)>> GetAllUsersDetailsAsync()
@@ -133,19 +134,18 @@ public class IdentityService(
 
     public async Task<List<(string id, string roleName)>> GetRolesAsync()
     {
-        var roles = await roleManager.Roles.Select(x => new
-        {
-            x.Id,
-            x.Name
-        })
-        .ToListAsync();
+        var roles = await roleManager.Roles.Select(x => new { x.Id, x.Name }).ToListAsync();
 
         return roles.Select(role => (role.Id, role.Name ?? string.Empty)).ToList();
     }
 
-    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsAsync(
+    public async Task<(
         string userId,
-        CancellationToken cancellationToken)
+        string fullName,
+        string userName,
+        string email,
+        IList<string> roles
+    )> GetUserDetailsAsync(string userId, CancellationToken cancellationToken)
     {
         var user = await userManager.Users.FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
 
@@ -159,11 +159,17 @@ public class IdentityService(
             user.FullName ?? string.Empty,
             user.UserName ?? string.Empty,
             user.Email ?? string.Empty,
-            roles);
+            roles
+        );
     }
 
-    public async Task<(string userId, string fullName, string userName, string email, IList<string> roles)> GetUserDetailsByUserNameAsync(
-        string userName)
+    public async Task<(
+        string userId,
+        string fullName,
+        string userName,
+        string email,
+        IList<string> roles
+    )> GetUserDetailsByUserNameAsync(string userName)
     {
         var user = await userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
 
@@ -177,7 +183,8 @@ public class IdentityService(
             user.FullName ?? string.Empty,
             user.UserName ?? string.Empty,
             user.Email ?? string.Empty,
-            roles);
+            roles
+        );
     }
 
     public async Task<string> GetUserIdAsync(string userName, CancellationToken cancellationToken)

@@ -17,8 +17,10 @@ public sealed class GetUserDetailsQueryHandler(IIdentityService identityService)
 {
     public async Task<UserDetailsResponseDto> Handle(GetUserDetailsQuery request, CancellationToken cancellationToken)
     {
-        var (userId, fullName, userName, email, roles) =
-            await identityService.GetUserDetailsAsync(request.UserId, cancellationToken);
+        var (userId, fullName, userName, email, roles) = await identityService.GetUserDetailsAsync(
+            request.UserId,
+            cancellationToken
+        );
 
         return new UserDetailsResponseDto
         {
@@ -26,7 +28,7 @@ public sealed class GetUserDetailsQueryHandler(IIdentityService identityService)
             FullName = fullName,
             UserName = userName,
             Email = email,
-            Roles = roles
+            Roles = roles,
         };
     }
 }

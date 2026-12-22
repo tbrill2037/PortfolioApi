@@ -29,14 +29,17 @@ public sealed class EmailCooldownService(IEmailCooldownRepository cooldownReposi
             throw new EmailCooldownException(remaining);
         }
 
-        await cooldownRepository.AddAsync(new EmailRequestEntity
-        {
-            UserId = context.UserId,
-            EmailAddress = context.EmailAddress,
-            IpAddress = context.IpAddress,
-            EmailType = context.EmailType.ToString(),
-            RequestedUtc = DateTime.UtcNow,
-        }, cancellationToken);
+        await cooldownRepository.AddAsync(
+            new EmailRequestEntity
+            {
+                UserId = context.UserId,
+                EmailAddress = context.EmailAddress,
+                IpAddress = context.IpAddress,
+                EmailType = context.EmailType.ToString(),
+                RequestedUtc = DateTime.UtcNow,
+            },
+            cancellationToken
+        );
     }
 
     private static TimeSpan GetCooldownPeriod(EmailType emailType)

@@ -27,16 +27,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -51,7 +47,8 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
@@ -59,12 +56,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         // Assert
         await using var verificationContext = fixture.CreateDbContext();
 
-        var persistedEmail = await verificationContext.EmailMessages
-            .AsNoTracking()
+        var persistedEmail = await verificationContext
+            .EmailMessages.AsNoTracking()
             .SingleAsync(x => x.Id == message.Id, cancellationToken);
 
-        var persistedOutbox = await verificationContext.EmailOutboxes
-            .AsNoTracking()
+        var persistedOutbox = await verificationContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.EmailMessageId == message.Id, cancellationToken);
 
         persistedEmail.Recipient.Should().Be(message.RecipientEmail.Address);
@@ -75,9 +72,7 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         persistedOutbox.PayloadJson.Should().NotBeNullOrEmpty();
         persistedOutbox.ProcessedUtc.Should().BeNull();
 
-        notifier.Verify(
-            x => x.NotifyAsync(message.Id, cancellationToken),
-            Times.Once);
+        notifier.Verify(x => x.NotifyAsync(message.Id, cancellationToken), Times.Once);
 
         metricsRecorder.Verify(x => x.EmailQueued(), Times.Once);
     }
@@ -91,26 +86,25 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var setupContext = fixture.CreateDbContext();
 
-        await setupContext.EmailOutboxes.AddAsync(new EmailOutboxEntity
-        {
-            EmailMessageId = message.Id,
-            PayloadJson = """{"existing":true}""",
-            CreatedUtc = DateTime.UtcNow
-        }, cancellationToken);
+        await setupContext.EmailOutboxes.AddAsync(
+            new EmailOutboxEntity
+            {
+                EmailMessageId = message.Id,
+                PayloadJson = """{"existing":true}""",
+                CreatedUtc = DateTime.UtcNow,
+            },
+            cancellationToken
+        );
 
         await setupContext.SaveChangesAsync(cancellationToken);
 
@@ -126,7 +120,8 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         var act = () => queue.EnqueueAsync(message, cancellationToken);
@@ -136,19 +131,18 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
 
         await using var verificationContext = fixture.CreateDbContext();
 
-        var emailExists = await verificationContext.EmailMessages
-            .AnyAsync(x => x.Id == message.Id, cancellationToken);
+        var emailExists = await verificationContext.EmailMessages.AnyAsync(x => x.Id == message.Id, cancellationToken);
 
         emailExists.Should().BeFalse();
 
-        var outbox = await verificationContext.EmailOutboxes
-            .SingleAsync(x => x.EmailMessageId == message.Id, cancellationToken);
+        var outbox = await verificationContext.EmailOutboxes.SingleAsync(
+            x => x.EmailMessageId == message.Id,
+            cancellationToken
+        );
 
         outbox.PayloadJson.Should().Be("""{"existing":true}""");
 
-        notifier.Verify(
-            x => x.NotifyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
-            Times.Never);
+        notifier.Verify(x => x.NotifyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
 
         metricsRecorder.Verify(x => x.EmailQueued(), Times.Never);
     }
@@ -162,16 +156,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -190,7 +180,8 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         var act = () => queue.EnqueueAsync(message, cancellationToken);
@@ -200,17 +191,15 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
 
         await using var verificationContext = fixture.CreateDbContext();
 
-        (await verificationContext.EmailMessages
-            .AnyAsync(x => x.Id == message.Id, cancellationToken))
-            .Should().BeTrue();
+        (await verificationContext.EmailMessages.AnyAsync(x => x.Id == message.Id, cancellationToken))
+            .Should()
+            .BeTrue();
 
-        (await verificationContext.EmailOutboxes
-            .AnyAsync(x => x.EmailMessageId == message.Id, cancellationToken))
-            .Should().BeTrue();
+        (await verificationContext.EmailOutboxes.AnyAsync(x => x.EmailMessageId == message.Id, cancellationToken))
+            .Should()
+            .BeTrue();
 
-        notifier.Verify(
-            x => x.NotifyAsync(message.Id, cancellationToken),
-            Times.Once);
+        notifier.Verify(x => x.NotifyAsync(message.Id, cancellationToken), Times.Once);
 
         metricsRecorder.Verify(x => x.EmailQueued(), Times.Once());
     }
@@ -224,16 +213,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         {
             Id = Guid.NewGuid(),
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -247,13 +232,18 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             {
                 await using var verificationContext = fixture.CreateDbContext();
 
-                (await verificationContext.EmailMessages
-                    .AnyAsync(x => x.Id == message.Id, cancellationToken))
-                    .Should().BeTrue();
+                (await verificationContext.EmailMessages.AnyAsync(x => x.Id == message.Id, cancellationToken))
+                    .Should()
+                    .BeTrue();
 
-                (await verificationContext.EmailOutboxes
-                    .AnyAsync(x => x.EmailMessageId == message.Id, cancellationToken))
-                    .Should().BeTrue();
+                (
+                    await verificationContext.EmailOutboxes.AnyAsync(
+                        x => x.EmailMessageId == message.Id,
+                        cancellationToken
+                    )
+                )
+                    .Should()
+                    .BeTrue();
             });
 
         var queue = new EmailQueue(
@@ -263,15 +253,14 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
 
         // Assert
-        notifier.Verify(
-            x => x.NotifyAsync(message.Id, cancellationToken),
-            Times.Once);
+        notifier.Verify(x => x.NotifyAsync(message.Id, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -282,16 +271,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -306,21 +291,24 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
 
         // Assert
-        var email = await dbContext.EmailMessages
-            .SingleAsync(x => x.CorrelationId == message.CorrelationId, cancellationToken);
+        var email = await dbContext.EmailMessages.SingleAsync(
+            x => x.CorrelationId == message.CorrelationId,
+            cancellationToken
+        );
 
-        var outbox = await dbContext.EmailOutboxes
-            .SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
+        var outbox = await dbContext.EmailOutboxes.SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
 
         var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
             outbox.PayloadJson,
-            JsonSerializerOptionsDefaults.Default);
+            JsonSerializerOptionsDefaults.Default
+        );
 
         outbox.EmailMessageId.Should().Be(email.Id);
         outbox.EmailMessageId.Should().NotBe(Guid.Empty);
@@ -339,16 +327,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         var message = new EmailMessage
         {
             Id = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -363,21 +347,21 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
 
         // Assert
-        var email = await dbContext.EmailMessages
-            .SingleAsync(x => x.Id == message.Id, cancellationToken);
+        var email = await dbContext.EmailMessages.SingleAsync(x => x.Id == message.Id, cancellationToken);
 
-        var outbox = await dbContext.EmailOutboxes
-            .SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
+        var outbox = await dbContext.EmailOutboxes.SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
 
         var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
             outbox.PayloadJson,
-            JsonSerializerOptionsDefaults.Default);
+            JsonSerializerOptionsDefaults.Default
+        );
 
         email.CorrelationId.Should().NotBe(Guid.Empty);
 
@@ -396,16 +380,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         {
             Id = expectedId,
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -420,31 +400,29 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
 
         // Assert
-        var email = await dbContext.EmailMessages
-            .SingleAsync(x => x.Id == expectedId, cancellationToken);
+        var email = await dbContext.EmailMessages.SingleAsync(x => x.Id == expectedId, cancellationToken);
 
-        var outbox = await dbContext.EmailOutboxes
-            .SingleAsync(x => x.EmailMessageId == expectedId, cancellationToken);
+        var outbox = await dbContext.EmailOutboxes.SingleAsync(x => x.EmailMessageId == expectedId, cancellationToken);
 
         email.Id.Should().Be(expectedId);
         outbox.EmailMessageId.Should().Be(expectedId);
 
         var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
             outbox.PayloadJson,
-            JsonSerializerOptionsDefaults.Default);
+            JsonSerializerOptionsDefaults.Default
+        );
 
         queuedMessage.Should().NotBeNull();
         queuedMessage!.Id.Should().Be(expectedId);
 
-        notifier.Verify(
-            x => x.NotifyAsync(expectedId, cancellationToken),
-            Times.Once);
+        notifier.Verify(x => x.NotifyAsync(expectedId, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -458,16 +436,12 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
         {
             Id = Guid.NewGuid(),
             CorrelationId = expectedCorrelationId,
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         await using var dbContext = fixture.CreateDbContext();
@@ -482,23 +456,23 @@ public sealed class EmailQueueTests(PostgreSqlFixtures fixture) : IClassFixture<
             new HttpContextAccessor(),
             notifier.Object,
             metricsRecorder.Object,
-            NullLogger<EmailQueue>.Instance);
+            NullLogger<EmailQueue>.Instance
+        );
 
         // Act
         await queue.EnqueueAsync(message, cancellationToken);
 
         // Assert
-        var email = await dbContext.EmailMessages
-            .SingleAsync(x => x.Id == message.Id, cancellationToken);
+        var email = await dbContext.EmailMessages.SingleAsync(x => x.Id == message.Id, cancellationToken);
 
-        var outbox = await dbContext.EmailOutboxes
-            .SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
+        var outbox = await dbContext.EmailOutboxes.SingleAsync(x => x.EmailMessageId == email.Id, cancellationToken);
 
         email.CorrelationId.Should().Be(expectedCorrelationId);
 
         var queuedMessage = JsonSerializer.Deserialize<EmailMessage>(
             outbox.PayloadJson,
-            JsonSerializerOptionsDefaults.Default);
+            JsonSerializerOptionsDefaults.Default
+        );
 
         queuedMessage.Should().NotBeNull();
         queuedMessage!.CorrelationId.Should().Be(expectedCorrelationId);

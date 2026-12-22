@@ -6,5 +6,5 @@
 public enum EmailConsentAction
 {
     OptIn = 1,
-    Unsubscribe = 2
+    Unsubscribe = 2,
 }

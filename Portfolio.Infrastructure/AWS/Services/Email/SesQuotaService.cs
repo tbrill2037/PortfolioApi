@@ -14,8 +14,8 @@ namespace Portfolio.Infra.AWS.Services.Email;
 public sealed class SesQuotaService(
     IAmazonSimpleEmailServiceV2 ses,
     IOptions<SesOptions> sesOptions,
-    ILogger<SesQuotaService> logger)
-    : IEmailQuotaService
+    ILogger<SesQuotaService> logger
+) : IEmailQuotaService
 {
     /// <summary>
     /// Checks SES quota availability and prevents sending when the daily limit is exhausted.
@@ -37,7 +37,8 @@ public sealed class SesQuotaService(
             logger.LogWarning(
                 ex,
                 "{EventName} | Unable to retrieve SES quota information. Continuing email processing.",
-                EmailLogEvents.Quota.QuotaCheckFailed);
+                EmailLogEvents.Quota.QuotaCheckFailed
+            );
 
             return;
         }
@@ -48,7 +49,8 @@ public sealed class SesQuotaService(
         {
             logger.LogWarning(
                 "{EventName} | SES did not return quota information.",
-                EmailLogEvents.Quota.QuotaUnavailable);
+                EmailLogEvents.Quota.QuotaUnavailable
+            );
 
             return;
         }
@@ -62,7 +64,8 @@ public sealed class SesQuotaService(
                 EmailLogEvents.Quota.QuotaExceeded,
                 remaining,
                 quota.SentLast24Hours,
-                quota.Max24HourSend);
+                quota.Max24HourSend
+            );
 
             throw new InvalidOperationException("SES daily sending quota exhausted.");
         }
@@ -74,7 +77,8 @@ public sealed class SesQuotaService(
                 EmailLogEvents.Quota.QuotaLow,
                 remaining,
                 quota.SentLast24Hours,
-                quota.Max24HourSend);
+                quota.Max24HourSend
+            );
         }
     }
 }

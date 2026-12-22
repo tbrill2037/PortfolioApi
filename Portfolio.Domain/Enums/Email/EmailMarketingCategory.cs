@@ -8,5 +8,5 @@ public enum EmailMarketingCategory
     ProductUpdates = 1,
     Promotions = 2,
     Events = 3,
-    Newsletters = 4
+    Newsletters = 4,
 }

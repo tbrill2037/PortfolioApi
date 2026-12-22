@@ -11,14 +11,14 @@ public interface IEmailMarketingEligibilityService
         string userId,
         string emailAddress,
         EmailMarketingCategory category,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
-    Task<HashSet<string>> GetEligibleUserIdsAsync(
-        EmailMarketingCategory category,
-        CancellationToken cancellationToken);
+    Task<HashSet<string>> GetEligibleUserIdsAsync(EmailMarketingCategory category, CancellationToken cancellationToken);
 
     Task<HashSet<Guid>> GetEligibleRecipientIdsAsync(
         Guid campaignId,
         EmailMarketingCategory category,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

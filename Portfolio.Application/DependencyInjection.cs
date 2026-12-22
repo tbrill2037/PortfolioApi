@@ -16,17 +16,21 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplicationServices(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
         services.AddSingleton(serviceProvider =>
         {
             var loggerFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
 
-            var mapperConfig = new MapperConfiguration(cfg =>
-            {
-                cfg.LicenseKey = configuration.GetSection("AutoMapper:LicenseKey").Value;
-                cfg.AddMaps(Assembly.GetExecutingAssembly());
-            }, loggerFactory);
+            var mapperConfig = new MapperConfiguration(
+                cfg =>
+                {
+                    cfg.LicenseKey = configuration.GetSection("AutoMapper:LicenseKey").Value;
+                    cfg.AddMaps(Assembly.GetExecutingAssembly());
+                },
+                loggerFactory
+            );
 
             return mapperConfig.CreateMapper();
         });

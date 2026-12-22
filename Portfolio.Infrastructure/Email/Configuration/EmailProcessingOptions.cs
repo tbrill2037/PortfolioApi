@@ -1,5 +1,4 @@
-﻿
-namespace Portfolio.Infra.Email.Configuration;
+﻿namespace Portfolio.Infra.Email.Configuration;
 
 /// <summary>
 /// Defines configuration options for email processing and retry policies.

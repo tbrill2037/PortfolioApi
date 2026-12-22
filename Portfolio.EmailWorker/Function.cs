@@ -56,15 +56,17 @@ public sealed class Function
         var queueName = AwsResourceParser.GetQueueNameFromUrl(sqsOptions.EmailQueueUrl);
         var buffer = lambdaOptions.EmailProcessorBuffer;
 
-        using var invocationScope = logger.BeginScope(new Dictionary<string, object?>
-        {
-            [LoggingProperties.Worker] = WorkerNames.EmailWorker,
-            [LoggingProperties.FunctionName] = context.FunctionName,
-            [LoggingProperties.QueueName] = queueName,
-            [LoggingProperties.QueueType] = QueueTypes.EmailDispatch,
-            [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
-            [LoggingProperties.BatchSize] = sqsEvent?.Records?.Count ?? 0,
-        });
+        using var invocationScope = logger.BeginScope(
+            new Dictionary<string, object?>
+            {
+                [LoggingProperties.Worker] = WorkerNames.EmailWorker,
+                [LoggingProperties.FunctionName] = context.FunctionName,
+                [LoggingProperties.QueueName] = queueName,
+                [LoggingProperties.QueueType] = QueueTypes.EmailDispatch,
+                [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
+                [LoggingProperties.BatchSize] = sqsEvent?.Records?.Count ?? 0,
+            }
+        );
 
         if (sqsEvent?.Records is null || sqsEvent.Records.Count == 0)
         {
@@ -87,16 +89,21 @@ public sealed class Function
 
             try
             {
-                using var messageScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.QueueMessageId] = record.MessageId,
-                    [LoggingProperties.ReceiveCount] = receiveCount,
-                    [LoggingProperties.SentTimestamp] = sentTimestamp,
-                    [LoggingProperties.FirstReceiveTimestamp] = SqsMessageHelper.GetFirstReceiveTimestamp(record),
-                    [LoggingProperties.MessageAge] = messageAge,
-                });
+                using var messageScope = logger.BeginScope(
+                    new Dictionary<string, object?>
+                    {
+                        [LoggingProperties.QueueMessageId] = record.MessageId,
+                        [LoggingProperties.ReceiveCount] = receiveCount,
+                        [LoggingProperties.SentTimestamp] = sentTimestamp,
+                        [LoggingProperties.FirstReceiveTimestamp] = SqsMessageHelper.GetFirstReceiveTimestamp(record),
+                        [LoggingProperties.MessageAge] = messageAge,
+                    }
+                );
 
-                var email = JsonSerializer.Deserialize<EmailMessage>(record.Body, JsonSerializerOptionsDefaults.Default);
+                var email = JsonSerializer.Deserialize<EmailMessage>(
+                    record.Body,
+                    JsonSerializerOptionsDefaults.Default
+                );
 
                 if (email is null)
                 {
@@ -107,14 +114,16 @@ public sealed class Function
                     continue;
                 }
 
-                using var emailScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.CorrelationId] = email.CorrelationId,
-                    [LoggingProperties.CampaignId] = email.CampaignId,
-                    [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
-                    [LoggingProperties.EmailId] = email.Id,
-                    [LoggingProperties.EmailTemplateType] = email.TemplateType,
-                });
+                using var emailScope = logger.BeginScope(
+                    new Dictionary<string, object?>
+                    {
+                        [LoggingProperties.CorrelationId] = email.CorrelationId,
+                        [LoggingProperties.CampaignId] = email.CampaignId,
+                        [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
+                        [LoggingProperties.EmailId] = email.Id,
+                        [LoggingProperties.EmailTemplateType] = email.TemplateType,
+                    }
+                );
 
                 logger.LogInformation("{EventName} | Email message received.", EmailLogEvents.Worker.MessageReceived);
 
@@ -124,7 +133,8 @@ public sealed class Function
                 {
                     logger.LogWarning(
                         "{EventName} | Not enough Lambda execution time remaining.",
-                        EmailLogEvents.Worker.InsufficientRemainingTime);
+                        EmailLogEvents.Worker.InsufficientRemainingTime
+                    );
 
                     SqsBatchFailureHelper.AddFailure(failures, record);
 
@@ -134,7 +144,8 @@ public sealed class Function
                 logger.LogInformation(
                     "{EventName} | Processing timeout selected. Timeout={Timeout}",
                     EmailLogEvents.Worker.ProcessingTimeoutSelected,
-                    timeout.Timeout.TotalSeconds);
+                    timeout.Timeout.TotalSeconds
+                );
 
                 using var scope = serviceProvider.CreateScope();
 
@@ -146,10 +157,7 @@ public sealed class Function
             }
             catch (JsonException ex)
             {
-                logger.LogError(
-                    ex,
-                    "{EventName} | Invalid email JSON.",
-                    EmailLogEvents.Worker.InvalidPayload);
+                logger.LogError(ex, "{EventName} | Invalid email JSON.", EmailLogEvents.Worker.InvalidPayload);
 
                 SqsBatchFailureHelper.AddFailure(failures, record);
             }
@@ -158,7 +166,8 @@ public sealed class Function
                 logger.LogWarning(
                     ex,
                     "{EventName} | Email processing cancelled.",
-                    EmailLogEvents.Worker.ProcessingCancelled);
+                    EmailLogEvents.Worker.ProcessingCancelled
+                );
 
                 SqsBatchFailureHelper.AddFailure(failures, record);
             }
@@ -167,7 +176,8 @@ public sealed class Function
                 logger.LogError(
                     ex,
                     "{EventName} | Unhandled email processing failure.",
-                    EmailLogEvents.Worker.ProcessingFailed);
+                    EmailLogEvents.Worker.ProcessingFailed
+                );
 
                 SqsBatchFailureHelper.AddFailure(failures, record);
             }
@@ -176,7 +186,8 @@ public sealed class Function
                 logger.LogInformation(
                     "{EventName} | Message processing completed. DurationMs={DurationMs}",
                     EmailLogEvents.Worker.MessageProcessingCompleted,
-                    messageStopwatch.ElapsedMilliseconds);
+                    messageStopwatch.ElapsedMilliseconds
+                );
             }
         }
 
@@ -185,7 +196,8 @@ public sealed class Function
             EmailLogEvents.Worker.BatchCompleted,
             sqsEvent.Records.Count,
             failures.Count,
-            stopwatch.ElapsedMilliseconds);
+            stopwatch.ElapsedMilliseconds
+        );
 
         return new SQSBatchResponse(failures);
     }
@@ -196,108 +208,120 @@ public sealed class Function
         SQSEvent.SQSMessage record,
         List<SQSBatchResponse.BatchItemFailure> failures,
         IMetricsRecorder metricsRecorder,
-        ILogger logger)
+        ILogger logger
+    )
     {
         switch (result.Result)
         {
             case EmailProcessResult.Sent:
+            {
+                if (!string.IsNullOrWhiteSpace(result.ProviderMessageId))
                 {
-                    if (!string.IsNullOrWhiteSpace(result.ProviderMessageId))
-                    {
-                        using var resultScope = logger.BeginScope(new Dictionary<string, object>
+                    using var resultScope = logger.BeginScope(
+                        new Dictionary<string, object>
                         {
                             [LoggingProperties.ProviderMessageId] = result.ProviderMessageId,
-                        });
+                        }
+                    );
 
-                        logger.LogInformation(
-                            "{EventName} | Provider accepted email.",
-                            EmailLogEvents.Worker.ProviderAccepted);
-                    }
-                    else
-                    {
-                        logger.LogInformation(
-                            "{EventName} | Provider accepted email but returned no provider message ID.",
-                            EmailLogEvents.Worker.ProviderAccepted);
-                    }
-
-                    break;
+                    logger.LogInformation(
+                        "{EventName} | Provider accepted email.",
+                        EmailLogEvents.Worker.ProviderAccepted
+                    );
                 }
-
-            case EmailProcessResult.AlreadyProcessed:
+                else
                 {
                     logger.LogInformation(
-                        "{EventName} | Email was already processed. EmailId={EmailId}",
-                        EmailLogEvents.Worker.AlreadyProcessed,
-                        email.Id);
-
-                    break;
+                        "{EventName} | Provider accepted email but returned no provider message ID.",
+                        EmailLogEvents.Worker.ProviderAccepted
+                    );
                 }
+
+                break;
+            }
+
+            case EmailProcessResult.AlreadyProcessed:
+            {
+                logger.LogInformation(
+                    "{EventName} | Email was already processed. EmailId={EmailId}",
+                    EmailLogEvents.Worker.AlreadyProcessed,
+                    email.Id
+                );
+
+                break;
+            }
 
             case EmailProcessResult.Locked:
-                {
-                    logger.LogWarning(
-                        "{EventName} | Email is locked. Returning message to SQS.",
-                        EmailLogEvents.Worker.Locked);
+            {
+                logger.LogWarning(
+                    "{EventName} | Email is locked. Returning message to SQS.",
+                    EmailLogEvents.Worker.Locked
+                );
 
-                    SqsBatchFailureHelper.AddFailure(failures, record);
+                SqsBatchFailureHelper.AddFailure(failures, record);
 
-                    break;
-                }
+                break;
+            }
 
             case EmailProcessResult.RetryableFailure:
-                {
-                    logger.LogWarning(
-                        "{EventName} | Email failed temporarily. Retrying.",
-                        EmailLogEvents.Worker.TemporarilyFailed);
+            {
+                logger.LogWarning(
+                    "{EventName} | Email failed temporarily. Retrying.",
+                    EmailLogEvents.Worker.TemporarilyFailed
+                );
 
-                    SqsBatchFailureHelper.AddFailure(failures, record);
+                SqsBatchFailureHelper.AddFailure(failures, record);
 
-                    break;
-                }
+                break;
+            }
 
             case EmailProcessResult.PermanentFailure:
-                {
-                    // Record the email's terminal failure
-                    metricsRecorder.EmailFailed();
+            {
+                // Record the email's terminal failure
+                metricsRecorder.EmailFailed();
 
-                    logger.LogError(
-                        "{EventName} | Permanent email failure recorded. Message will not be retried.",
-                        EmailLogEvents.Worker.ProcessingFailed);
+                logger.LogError(
+                    "{EventName} | Permanent email failure recorded. Message will not be retried.",
+                    EmailLogEvents.Worker.ProcessingFailed
+                );
 
-                    break;
-                }
+                break;
+            }
 
             case EmailProcessResult.PermanentFailureNotRecorded:
-                {
-                    logger.LogWarning(
-                        "{EventName} | Permanent failure could not be recorded. Returning message to SQS.",
-                        EmailLogEvents.Worker.LockLost);
+            {
+                logger.LogWarning(
+                    "{EventName} | Permanent failure could not be recorded. Returning message to SQS.",
+                    EmailLogEvents.Worker.LockLost
+                );
 
-                    SqsBatchFailureHelper.AddFailure(failures, record);
+                SqsBatchFailureHelper.AddFailure(failures, record);
 
-                    break;
-                }
+                break;
+            }
 
             case EmailProcessResult.NotFound:
-                {
-                    logger.LogWarning(
-                        "{EventName} | Removing stale SQS message because email record no longer exists. EmailId={EmailId}",
-                        EmailLogEvents.Worker.StaleMessageDiscarded,
-                        email.Id);
+            {
+                logger.LogWarning(
+                    "{EventName} | Removing stale SQS message because email record no longer exists. EmailId={EmailId}",
+                    EmailLogEvents.Worker.StaleMessageDiscarded,
+                    email.Id
+                );
 
-                    break;
-                }
+                break;
+            }
 
             default:
-                {
-                    logger.LogError(
-                        "{EventName} | Unknown email processing result. Retrying.",
-                        EmailLogEvents.Worker.UnknownProcessResult);
+            {
+                logger.LogError(
+                    "{EventName} | Unknown email processing result. Retrying.",
+                    EmailLogEvents.Worker.UnknownProcessResult
+                );
 
-                    SqsBatchFailureHelper.AddFailure(failures, record);
+                SqsBatchFailureHelper.AddFailure(failures, record);
 
-                    break;
-                }
+                break;
+            }
         }
     }
 }

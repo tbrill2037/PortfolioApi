@@ -12,5 +12,6 @@ public interface IMonitoringMetricsRepository
     Task<IReadOnlyList<ApiRequestMetricEntity>> GetApiRequestMetricsAsync(
         DateTime startUtc,
         DateTime endUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

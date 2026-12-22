@@ -12,11 +12,13 @@ public sealed class GetApiRequestTimeSeriesQueryHandler(IMonitoringMetricsServic
 {
     public async Task<IReadOnlyList<ApiRequestMetricDataPointDto>> Handle(
         GetApiRequestTimeSeriesQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         return await monitoringMetricsService.GetRequestTimeSeriesAsync(
             request.StartUtc,
             request.EndUtc,
-            cancellationToken);
+            cancellationToken
+        );
     }
 }

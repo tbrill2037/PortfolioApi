@@ -12,5 +12,5 @@ public enum EmailProcessResult
     Locked = 4,
     RetryableFailure = 5,
     PermanentFailure = 6,
-    PermanentFailureNotRecorded = 7
+    PermanentFailureNotRecorded = 7,
 }

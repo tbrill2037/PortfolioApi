@@ -12,11 +12,10 @@ public sealed class CachedEmailTemplateLoader(IEmailTemplateLoader templateLoade
 
     public Task<string> LoadAsync(string templatePath, CancellationToken cancellationToken)
     {
-        var cachedTemplate = _cache.GetOrAdd(
-            templatePath,
-            path => new Lazy<Task<string>>(
-                () => templateLoader.LoadAsync(path, CancellationToken.None),
-                LazyThreadSafetyMode.ExecutionAndPublication));
+        var cachedTemplate = _cache.GetOrAdd(templatePath, path => new Lazy<Task<string>>(
+            () => templateLoader.LoadAsync(path, CancellationToken.None),
+            LazyThreadSafetyMode.ExecutionAndPublication
+        ));
 
         return cachedTemplate.Value.WaitAsync(cancellationToken);
     }

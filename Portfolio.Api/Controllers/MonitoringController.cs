@@ -23,8 +23,9 @@ public sealed class MonitoringController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetMonitoringOverview(
-    [FromQuery] GetApiMonitoringOverviewQuery query,
-    CancellationToken cancellationToken)
+        [FromQuery] GetApiMonitoringOverviewQuery query,
+        CancellationToken cancellationToken
+    )
     {
         var result = await mediator.Send(query, cancellationToken);
 
@@ -32,13 +33,18 @@ public sealed class MonitoringController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("requests")]
-    [ProducesResponseType(typeof(IReadOnlyList<ApiRequestMetricDataPointDto>), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(
+        typeof(IReadOnlyList<ApiRequestMetricDataPointDto>),
+        StatusCodes.Status200OK,
+        "application/json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetRequestTimeSeries(
         [FromQuery] GetApiRequestTimeSeriesQuery query,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await mediator.Send(query, cancellationToken);
 
@@ -46,13 +52,18 @@ public sealed class MonitoringController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("status-codes")]
-    [ProducesResponseType(typeof(IReadOnlyList<ApiStatusCodeDistributionDto>), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(
+        typeof(IReadOnlyList<ApiStatusCodeDistributionDto>),
+        StatusCodes.Status200OK,
+        "application/json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetStatusCodeDistribution(
         [FromQuery] GetApiStatusCodeDistributionQuery query,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await mediator.Send(query, cancellationToken);
 
@@ -66,7 +77,8 @@ public sealed class MonitoringController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetRouteMetrics(
         [FromQuery] GetApiRouteMetricsQuery query,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await mediator.Send(query, cancellationToken);
 

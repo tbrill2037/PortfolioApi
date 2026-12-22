@@ -31,5 +31,5 @@ public enum EmailStatus
     /// <summary>
     /// Queue retries exhausted.
     /// </summary>
-    DeadLettered = 14
+    DeadLettered = 14,
 }
