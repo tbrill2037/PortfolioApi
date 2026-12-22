@@ -15,23 +15,18 @@ namespace Portfolio.Application.Commands.Email.Contact;
 public sealed class QueueContactEmailCommandHandler(
     IEmailDispatcher emailDispatcher,
     ITurnstileValidator turnstileValidator,
-    IMapper mapper)
-    : IRequestHandler<QueueContactEmailCommand>
+    IMapper mapper
+) : IRequestHandler<QueueContactEmailCommand>
 {
     public async Task Handle(QueueContactEmailCommand request, CancellationToken cancellationToken)
     {
-        var isValid = await turnstileValidator.ValidateAsync(
-            request.TurnstileToken,
-            "contact",
-            cancellationToken);
+        var isValid = await turnstileValidator.ValidateAsync(request.TurnstileToken, "contact", cancellationToken);
 
         if (!isValid)
         {
-            throw new ValidationException(
-                [
-                    new ValidationFailure(nameof(request.TurnstileToken), "Invalid turnstile token.")
-                ]    
-            );
+            throw new ValidationException([
+                new ValidationFailure(nameof(request.TurnstileToken), "Invalid turnstile token."),
+            ]);
         }
 
         var contactEmailRequest = mapper.Map<ContactEmailRequest>(request);

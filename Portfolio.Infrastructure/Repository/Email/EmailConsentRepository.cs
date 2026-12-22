@@ -13,17 +13,19 @@ public sealed class EmailConsentRepository(ApplicationDbContext dbContext) : IEm
 {
     public Task<UserEmailPreferenceEntity?> GetPreferenceAsync(string userId, CancellationToken cancellationToken)
     {
-        return dbContext.UserEmailPreferences
-            .FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
+        return dbContext.UserEmailPreferences.FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
     }
 
     public Task<UserEmailCategoryPreferenceEntity?> GetCategoryPreferenceAsync(
         string userId,
         EmailMarketingCategory category,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
-        return dbContext.UserEmailCategoryPreferences
-            .FirstOrDefaultAsync(x => x.UserId == userId && x.Category == category, cancellationToken);
+        return dbContext.UserEmailCategoryPreferences.FirstOrDefaultAsync(
+            x => x.UserId == userId && x.Category == category,
+            cancellationToken
+        );
     }
 
     public async Task AddPreferenceAsync(UserEmailPreferenceEntity preference, CancellationToken cancellationToken)
@@ -33,7 +35,8 @@ public sealed class EmailConsentRepository(ApplicationDbContext dbContext) : IEm
 
     public async Task AddCategoryPreferenceAsync(
         UserEmailCategoryPreferenceEntity preference,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         await dbContext.UserEmailCategoryPreferences.AddAsync(preference, cancellationToken);
     }

@@ -12,11 +12,13 @@ public sealed class GetApiMonitoringOverviewQueryHandler(IMonitoringMetricsServi
 {
     public async Task<ApiMonitoringOverviewDto> Handle(
         GetApiMonitoringOverviewQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         return await monitoringMetricsService.GetMonitoringOverviewAsync(
             request.StartUtc,
             request.EndUtc,
-            cancellationToken);
+            cancellationToken
+        );
     }
 }

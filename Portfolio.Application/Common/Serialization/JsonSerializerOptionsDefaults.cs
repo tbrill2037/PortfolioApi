@@ -10,9 +10,5 @@ public static class JsonSerializerOptionsDefaults
     /// <summary>
     /// Gets the default JSON serialization options.
     /// </summary>
-    public static readonly JsonSerializerOptions Default =
-        new()
-        {
-            PropertyNameCaseInsensitive = true
-        };
+    public static readonly JsonSerializerOptions Default = new() { PropertyNameCaseInsensitive = true };
 }

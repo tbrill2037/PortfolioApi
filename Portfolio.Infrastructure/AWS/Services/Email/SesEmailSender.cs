@@ -19,8 +19,8 @@ public sealed class SesEmailSender(
     IOptions<SesOptions> sesOptions,
     IOptions<EmailOptions> emailOptions,
     ILogger<SesEmailSender> logger,
-    IEmailResourceResolver resourceResolver)
-    : IEmailSender
+    IEmailResourceResolver resourceResolver
+) : IEmailSender
 {
     /// <summary>
     /// Creates a MIME email message and sends it through Amazon SES.
@@ -29,7 +29,8 @@ public sealed class SesEmailSender(
         EmailMessage message,
         string htmlBody,
         string textBody,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         ArgumentNullException.ThrowIfNull(message);
 
@@ -39,11 +40,7 @@ public sealed class SesEmailSender(
         mimeMessage.To.Add(MailboxAddress.Parse(message.RecipientEmail.Address));
         mimeMessage.Subject = message.Subject;
 
-        var bodyBuilder = new BodyBuilder
-        {
-            HtmlBody = htmlBody,
-            TextBody = textBody
-        };
+        var bodyBuilder = new BodyBuilder { HtmlBody = htmlBody, TextBody = textBody };
 
         foreach (var resource in message.Resources)
         {
@@ -67,7 +64,7 @@ public sealed class SesEmailSender(
             {
                 Content = new MimeContent(new MemoryStream(content)),
                 FileName = resource.FileName,
-                ContentTransferEncoding = ContentEncoding.Base64
+                ContentTransferEncoding = ContentEncoding.Base64,
             };
 
             if (resource.IsInline)
@@ -91,7 +88,8 @@ public sealed class SesEmailSender(
             EmailLogEvents.Provider.EmailMimeCreated,
             memoryStream.Length,
             message.Resources.Count,
-            message.Resources.Count(x => x.IsInline));
+            message.Resources.Count(x => x.IsInline)
+        );
 
         // SES must receive the stream from the beginning.
         memoryStream.Position = 0;
@@ -100,13 +98,7 @@ public sealed class SesEmailSender(
         {
             FromEmailAddress = emailOptions.Value.FromEmail,
             ConfigurationSetName = sesOptions.Value.ConfigurationSet,
-            Content = new Amazon.SimpleEmailV2.Model.EmailContent
-            {
-                Raw = new RawMessage
-                {
-                    Data = memoryStream
-                }
-            }
+            Content = new Amazon.SimpleEmailV2.Model.EmailContent { Raw = new RawMessage { Data = memoryStream } },
         };
 
         logger.LogInformation(
@@ -114,7 +106,8 @@ public sealed class SesEmailSender(
             EmailLogEvents.Provider.ProviderSendStarted,
             message.RecipientEmail.Address,
             message.TemplateType,
-            memoryStream.Length);
+            memoryStream.Length
+        );
 
         try
         {
@@ -123,7 +116,8 @@ public sealed class SesEmailSender(
             logger.LogInformation(
                 "{EventName} | Email accepted. MessageId={MessageId}",
                 EmailLogEvents.Provider.EmailAccepted,
-                response.MessageId);
+                response.MessageId
+            );
 
             return response.MessageId;
         }
@@ -139,16 +133,14 @@ public sealed class SesEmailSender(
                 ex,
                 "{EventName} | Email rejected. ErrorCode={ErrorCode}",
                 EmailLogEvents.Provider.SendFailed,
-                ex.ErrorCode);
+                ex.ErrorCode
+            );
 
             throw;
         }
         catch (Exception ex)
         {
-            logger.LogError(
-                ex,
-                "{EventName} | Unexpected email sending failure.",
-                EmailLogEvents.Provider.SendFailed);
+            logger.LogError(ex, "{EventName} | Unexpected email sending failure.", EmailLogEvents.Provider.SendFailed);
 
             throw;
         }
@@ -163,22 +155,20 @@ public sealed class SesEmailSender(
 
         mimePart.ContentId = resource.ContentId;
 
-        mimePart.ContentDisposition =
-            new ContentDisposition(ContentDisposition.Inline)
-            {
-                FileName = resource.FileName
-            };
+        mimePart.ContentDisposition = new ContentDisposition(ContentDisposition.Inline)
+        {
+            FileName = resource.FileName,
+        };
 
         bodyBuilder.LinkedResources.Add(mimePart);
     }
 
     private static void AddAttachment(BodyBuilder bodyBuilder, MimePart mimePart, EmailResource resource)
     {
-        mimePart.ContentDisposition =
-            new ContentDisposition(ContentDisposition.Attachment)
-            {
-                FileName = resource.FileName
-            };
+        mimePart.ContentDisposition = new ContentDisposition(ContentDisposition.Attachment)
+        {
+            FileName = resource.FileName,
+        };
 
         bodyBuilder.Attachments.Add(mimePart);
     }

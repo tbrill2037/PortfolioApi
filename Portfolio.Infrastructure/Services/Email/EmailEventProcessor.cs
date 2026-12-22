@@ -19,8 +19,8 @@ public sealed class EmailEventProcessor(
     IEmailRepository emailRepository,
     IEmailEventRepository eventRepository,
     IEmailSuppressionService suppressionService,
-    ILogger<EmailEventProcessor> logger)
-    : IEmailEventProcessor
+    ILogger<EmailEventProcessor> logger
+) : IEmailEventProcessor
 {
     public async Task ProcessAsync(EmailEvent emailEvent, CancellationToken cancellationToken)
     {
@@ -29,28 +29,29 @@ public sealed class EmailEventProcessor(
         var providerMessageId = emailEvent.ProviderMessageId;
         var eventType = emailEvent.EventType;
 
-        using var scope = logger.BeginScope(new Dictionary<string, object?>
-        {
-            [LoggingProperties.Operation] = LoggingOperations.ProcessEmailEvent,
-            [LoggingProperties.ProviderMessageId] = providerMessageId,
-            [LoggingProperties.EmailEventType] = eventType,
-            [LoggingProperties.ProviderReceivedUtc] = emailEvent.ReceivedUtc
-        });
+        using var scope = logger.BeginScope(
+            new Dictionary<string, object?>
+            {
+                [LoggingProperties.Operation] = LoggingOperations.ProcessEmailEvent,
+                [LoggingProperties.ProviderMessageId] = providerMessageId,
+                [LoggingProperties.EmailEventType] = eventType,
+                [LoggingProperties.ProviderReceivedUtc] = emailEvent.ReceivedUtc,
+            }
+        );
 
         var transportMessageId = emailEvent.TransportMessageId;
 
         if (!string.IsNullOrWhiteSpace(transportMessageId))
         {
-            var alreadyProcessed = await eventRepository.ExistsAsync(
-                transportMessageId,
-                cancellationToken);
+            var alreadyProcessed = await eventRepository.ExistsAsync(transportMessageId, cancellationToken);
 
             if (alreadyProcessed)
             {
                 logger.LogInformation(
                     "{EventName} | Transport notification already processed. TransportMessageId={TransportMessageId}",
                     EmailLogEvents.Provider.EventAlreadyProcessed,
-                    transportMessageId);
+                    transportMessageId
+                );
 
                 return;
             }
@@ -66,36 +67,33 @@ public sealed class EmailEventProcessor(
             {
                 var email = await emailRepository.GetEventDetailsByProviderMessageIdAsync(
                     providerMessageId,
-                    cancellationToken);
+                    cancellationToken
+                );
 
                 if (email is null)
                 {
                     logger.LogWarning(
                         "{EventName} | Email record not found. Provider event ignored.",
-                        EmailLogEvents.Provider.EventEmailMissing);
+                        EmailLogEvents.Provider.EventEmailMissing
+                    );
 
                     return;
                 }
 
-                using var emailScope = logger.BeginScope(new Dictionary<string, object?>
-                {
-                    [LoggingProperties.EmailId] = email.Email.Id,
-                    [LoggingProperties.CorrelationId] = email.Email.CorrelationId,
-                    [LoggingProperties.CampaignId] = email.Email.CampaignId,
-                    [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
-                    [LoggingProperties.EmailTemplateType] = email.Email.TemplateType
-                });
+                using var emailScope = logger.BeginScope(
+                    new Dictionary<string, object?>
+                    {
+                        [LoggingProperties.EmailId] = email.Email.Id,
+                        [LoggingProperties.CorrelationId] = email.Email.CorrelationId,
+                        [LoggingProperties.CampaignId] = email.Email.CampaignId,
+                        [LoggingProperties.CampaignRecipientId] = email.CampaignRecipientId,
+                        [LoggingProperties.EmailTemplateType] = email.Email.TemplateType,
+                    }
+                );
 
-                await eventRepository.AddAsync(
-                    email.Email,
-                    emailEvent,
-                    eventType,
-                    cancellationToken);
+                await eventRepository.AddAsync(email.Email, emailEvent, eventType, cancellationToken);
 
-                await suppressionService.ProcessAsync(
-                    email.Email.Recipient,
-                    emailEvent,
-                    cancellationToken);
+                await suppressionService.ProcessAsync(email.Email.Recipient, emailEvent, cancellationToken);
 
                 var previousStatus = email.Email.Status;
 
@@ -107,7 +105,8 @@ public sealed class EmailEventProcessor(
                         "{EventName} | Email status updated. Previous={PreviousStatus}, Current={CurrentStatus}",
                         EmailLogEvents.Provider.StatusUpdated,
                         previousStatus,
-                        email.Email.Status);
+                        email.Email.Status
+                    );
                 }
 
                 await dbContext.SaveChangesAsync(cancellationToken);
@@ -115,23 +114,25 @@ public sealed class EmailEventProcessor(
 
                 logger.LogInformation(
                     "{EventName} | Provider event processed.",
-                    EmailLogEvents.Provider.EventProcessed);
+                    EmailLogEvents.Provider.EventProcessed
+                );
             }
-            catch (DbUpdateException ex)
-                when (IsDuplicateTransportMessage(ex))
+            catch (DbUpdateException ex) when (IsDuplicateTransportMessage(ex))
             {
                 logger.LogInformation(
                     "{EventName} | Duplicate transport notification ignored. TransportMessageId={TransportMessageId}, EventType={EventType}",
                     EmailLogEvents.Provider.EventAlreadyProcessed,
                     transportMessageId,
-                    eventType);
+                    eventType
+                );
             }
             catch (OperationCanceledException ex)
             {
                 logger.LogWarning(
                     ex,
                     "{EventName} | Provider processing cancelled.",
-                    EmailLogEvents.Provider.EventCancelled);
+                    EmailLogEvents.Provider.EventCancelled
+                );
 
                 throw;
             }
@@ -140,16 +141,15 @@ public sealed class EmailEventProcessor(
                 logger.LogError(
                     ex,
                     "{EventName} | Failed processing provider event.",
-                    EmailLogEvents.Provider.EventFailed);
+                    EmailLogEvents.Provider.EventFailed
+                );
 
                 throw;
             }
         });
     }
 
-    private static void ApplyStatusTransition(
-        EmailMessageEntity email,
-        EmailEventType eventType)
+    private static void ApplyStatusTransition(EmailMessageEntity email, EmailEventType eventType)
     {
         if (!EmailStatusTransitionValidator.CanTransition(email.Status, eventType))
         {
@@ -168,7 +168,7 @@ public sealed class EmailEventProcessor(
             EmailEventType.Click => EmailStatus.Clicked,
             EmailEventType.DeliveryDelay => EmailStatus.DeliveryDelay,
             EmailEventType.Subscription => EmailStatus.Subscription,
-            _ => email.Status
+            _ => email.Status,
         };
     }
 

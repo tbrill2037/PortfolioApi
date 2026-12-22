@@ -8,4 +8,5 @@ public sealed record ApiRequestMetricDataPointDto(
     long RequestCount,
     double AverageDurationMs,
     double MinDurationMs,
-    double MaxDurationMs);
+    double MaxDurationMs
+);

@@ -15,5 +15,6 @@ public interface IEmailDispatcher
         EmailCampaignRecipientEntity recipient,
         IEmailTemplateModel templateModel,
         EmailCampaignTemplateDefinition template,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

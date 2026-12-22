@@ -17,7 +17,7 @@ public sealed class EmailCampaignTemplateResolver : IEmailCampaignTemplateResolv
         {
             "Newsletter" => new EmailCampaignTemplateDefinition(EmailType.Marketing, EmailTemplatePaths.Newsletter),
 
-            _ => throw new InvalidTemplateModelException($"Unknown campaign template key: {templateKey}")
+            _ => throw new InvalidTemplateModelException($"Unknown campaign template key: {templateKey}"),
         };
     }
 }

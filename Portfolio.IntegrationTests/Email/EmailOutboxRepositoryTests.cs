@@ -20,28 +20,16 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         await dbContext.EmailOutboxes.ExecuteDeleteAsync(cancellationToken);
 
         var oldestPending = CreateOutbox(now.AddMinutes(-5));
-        var processed = CreateOutbox(
-            now.AddMinutes(-4),
-            processedUtc: now);
-        var activelyLocked = CreateOutbox(
-            now.AddMinutes(-3),
-            processingLockUntilUtc: now.AddMinutes(5));
-        var expiredLock = CreateOutbox(
-            now.AddMinutes(-2),
-            processingLockUntilUtc: now.AddMinutes(-5));
+        var processed = CreateOutbox(now.AddMinutes(-4), processedUtc: now);
+        var activelyLocked = CreateOutbox(now.AddMinutes(-3), processingLockUntilUtc: now.AddMinutes(5));
+        var expiredLock = CreateOutbox(now.AddMinutes(-2), processingLockUntilUtc: now.AddMinutes(-5));
         var newestPending = CreateOutbox(now.AddMinutes(-1));
         var thirdPending = CreateOutbox(now);
 
         await dbContext.EmailOutboxes.AddRangeAsync(
-            [
-                oldestPending,
-                processed,
-                activelyLocked,
-                expiredLock,
-                newestPending,
-                thirdPending
-            ],
-            cancellationToken);
+            [oldestPending, processed, activelyLocked, expiredLock, newestPending, thirdPending],
+            cancellationToken
+        );
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -56,10 +44,11 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
 
         claimed.Select(x => x.Id).Should().ContainInOrder(oldestPending.Id, expiredLock.Id);
 
-        claimed.Should().OnlyContain(x =>
-            x.ProcessingLockUntilUtc == lockUntilUtc &&
-            x.ProcessingLockToken != null &&
-            x.ProcessingUtc != null);
+        claimed
+            .Should()
+            .OnlyContain(x =>
+                x.ProcessingLockUntilUtc == lockUntilUtc && x.ProcessingLockToken != null && x.ProcessingUtc != null
+            );
     }
 
     [Fact]
@@ -87,8 +76,8 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         // Assert
         result.Should().BeTrue();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.ProcessedUtc.Should().NotBeNull();
@@ -120,8 +109,8 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         // Assert
         result.Should().BeFalse();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.ProcessedUtc.Should().BeNull();
@@ -154,8 +143,8 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         // Assert
         result.Should().BeTrue();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.ProcessingLockUntilUtc.Should().BeNull();
@@ -187,8 +176,8 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         // Assert
         result.Should().BeFalse();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.ProcessingLockToken.Should().Be(lockToken);
@@ -216,17 +205,13 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         var repository = new EmailOutboxRepository(dbContext);
 
         // Act
-        var result = await repository.IncrementRetryAsync(
-            entity.Id,
-            lockToken,
-            errorMessage,
-            cancellationToken);
+        var result = await repository.IncrementRetryAsync(entity.Id, lockToken, errorMessage, cancellationToken);
 
         // Assert
         result.Should().BeTrue();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.RetryCount.Should().Be(3);
@@ -260,13 +245,14 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
             entity.Id,
             Guid.NewGuid(),
             "Failed to publish message.",
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeFalse();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.RetryCount.Should().Be(2);
@@ -295,17 +281,13 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         var repository = new EmailOutboxRepository(dbContext);
 
         // Act
-        var result = await repository.MarkFailedAsync(
-            entity.Id,
-            lockToken,
-            errorMessage,
-            cancellationToken);
+        var result = await repository.MarkFailedAsync(entity.Id, lockToken, errorMessage, cancellationToken);
 
         // Assert
         result.Should().BeTrue();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.ErrorMessage.Should().Be(errorMessage);
@@ -337,13 +319,14 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
             entity.Id,
             Guid.NewGuid(),
             "Maximum retry attempts exceeded.",
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeFalse();
 
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.ProcessedUtc.Should().BeNull();
@@ -368,8 +351,8 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         await dbContext.SaveChangesAsync(cancellationToken);
 
         // Assert
-        var persisted = await dbContext.EmailOutboxes
-            .AsNoTracking()
+        var persisted = await dbContext
+            .EmailOutboxes.AsNoTracking()
             .SingleAsync(x => x.Id == entity.Id, cancellationToken);
 
         persisted.EmailMessageId.Should().Be(entity.EmailMessageId);
@@ -418,9 +401,7 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
 
         await setupContext.EmailOutboxes.ExecuteDeleteAsync(cancellationToken);
 
-        var messages = Enumerable.Range(0, 4)
-            .Select(i => CreateOutbox(now.AddMinutes(i)))
-            .ToList();
+        var messages = Enumerable.Range(0, 4).Select(i => CreateOutbox(now.AddMinutes(i))).ToList();
 
         await setupContext.EmailOutboxes.AddRangeAsync(messages, cancellationToken);
         await setupContext.SaveChangesAsync(cancellationToken);
@@ -446,20 +427,16 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
         firstClaimed.Should().HaveCount(2);
         secondClaimed.Should().HaveCount(2);
 
-        firstClaimed.Select(x => x.Id)
-            .Should()
-            .NotIntersectWith(secondClaimed.Select(x => x.Id));
+        firstClaimed.Select(x => x.Id).Should().NotIntersectWith(secondClaimed.Select(x => x.Id));
 
-        firstClaimed.Concat(secondClaimed)
-            .Select(x => x.Id)
-            .Should()
-            .BeEquivalentTo(messages.Select(x => x.Id));
+        firstClaimed.Concat(secondClaimed).Select(x => x.Id).Should().BeEquivalentTo(messages.Select(x => x.Id));
     }
 
     private static EmailOutboxEntity CreateOutbox(
         DateTime createdUtc,
         DateTime? processedUtc = null,
-        DateTime? processingLockUntilUtc = null)
+        DateTime? processingLockUntilUtc = null
+    )
     {
         return new EmailOutboxEntity
         {
@@ -467,7 +444,7 @@ public sealed class EmailOutboxRepositoryTests(PostgreSqlFixtures fixture) : ICl
             PayloadJson = """{"recipient":"test@example.com"}""",
             CreatedUtc = createdUtc,
             ProcessedUtc = processedUtc,
-            ProcessingLockUntilUtc = processingLockUntilUtc
+            ProcessingLockUntilUtc = processingLockUntilUtc,
         };
     }
 }

@@ -19,10 +19,6 @@ public sealed class GetRoleByIdQueryHandler(IIdentityService identityService)
     {
         var role = await identityService.GetRoleByIdAsync(request.RoleId);
 
-        return new RoleResponseDto
-        {
-            Id = role.id,
-            RoleName = role.roleName
-        };
+        return new RoleResponseDto { Id = role.id, RoleName = role.roleName };
     }
 }

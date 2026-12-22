@@ -5,13 +5,10 @@
 /// </summary>
 public abstract class AuditableEntity : BaseEntity
 {
-    protected AuditableEntity()
-    {
-    }
+    protected AuditableEntity() { }
 
-    protected AuditableEntity(Guid id) : base(id)
-    {
-    }
+    protected AuditableEntity(Guid id)
+        : base(id) { }
 
     public DateTime CreatedUtc { get; private set; }
 

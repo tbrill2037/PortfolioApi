@@ -6,5 +6,5 @@
 public enum EmailSuppressionReason
 {
     HardBounce = 1,
-    Complaint = 2
+    Complaint = 2,
 }

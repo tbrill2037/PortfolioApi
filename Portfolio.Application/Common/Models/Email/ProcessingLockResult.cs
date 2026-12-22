@@ -9,4 +9,5 @@ public sealed record ProcessingLockResult(
     bool Acquired,
     Guid? Token,
     DateTime? ExistingLockUntilUtc,
-    ProcessingLockFailureReason FailureReason);
+    ProcessingLockFailureReason FailureReason
+);

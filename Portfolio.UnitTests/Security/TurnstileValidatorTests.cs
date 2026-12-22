@@ -20,12 +20,14 @@ public sealed class TurnstileValidatorTests
 
     private static TurnstileValidator CreateValidator(HttpClient httpClient, string[]? allowedHostnames = null)
     {
-        var options = Options.Create(new TurnstileOptions
-        {
-            SecretKey = SecretKey,
-            VerificationSite = VerificationSite,
-            AllowedHostnames = allowedHostnames ?? [Hostname]
-        });
+        var options = Options.Create(
+            new TurnstileOptions
+            {
+                SecretKey = SecretKey,
+                VerificationSite = VerificationSite,
+                AllowedHostnames = allowedHostnames ?? [Hostname],
+            }
+        );
 
         return new TurnstileValidator(httpClient, options);
     }
@@ -39,7 +41,8 @@ public sealed class TurnstileValidatorTests
             .Setup<Task<HttpResponseMessage>>(
                 "SendAsync",
                 ItExpr.IsAny<HttpRequestMessage>(),
-                ItExpr.IsAny<CancellationToken>())
+                ItExpr.IsAny<CancellationToken>()
+            )
             .ReturnsAsync(response);
 
         return handler;
@@ -52,12 +55,14 @@ public sealed class TurnstileValidatorTests
 
         var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new
-            {
-                success = false,
-                hostname = Hostname,
-                action = "contact"
-            })
+            Content = JsonContent.Create(
+                new
+                {
+                    success = false,
+                    hostname = Hostname,
+                    action = "contact",
+                }
+            ),
         };
 
         var handlerMock = CreateHandler(response);
@@ -79,12 +84,14 @@ public sealed class TurnstileValidatorTests
 
         var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new
-            {
-                success = true,
-                hostname = Hostname,
-                action = "newsletter"
-            })
+            Content = JsonContent.Create(
+                new
+                {
+                    success = true,
+                    hostname = Hostname,
+                    action = "newsletter",
+                }
+            ),
         };
 
         var handlerMock = CreateHandler(response);
@@ -106,12 +113,14 @@ public sealed class TurnstileValidatorTests
 
         var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new
-            {
-                success = true,
-                hostname = "malicious.example",
-                action = "contact"
-            })
+            Content = JsonContent.Create(
+                new
+                {
+                    success = true,
+                    hostname = "malicious.example",
+                    action = "contact",
+                }
+            ),
         };
 
         var handlerMock = CreateHandler(response);
@@ -133,12 +142,14 @@ public sealed class TurnstileValidatorTests
 
         var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new
-            {
-                success = true,
-                hostname = Hostname,
-                action = "contact"
-            })
+            Content = JsonContent.Create(
+                new
+                {
+                    success = true,
+                    hostname = Hostname,
+                    action = "contact",
+                }
+            ),
         };
 
         var handlerMock = CreateHandler(response);
@@ -176,8 +187,7 @@ public sealed class TurnstileValidatorTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("   ")]
-    public async Task ValidateAsync_WhenTokenIsEmptyOrWhitespace_ReturnsFalseWithoutHttpRequest(
-    string token)
+    public async Task ValidateAsync_WhenTokenIsEmptyOrWhitespace_ReturnsFalseWithoutHttpRequest(string token)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
 
@@ -192,11 +202,9 @@ public sealed class TurnstileValidatorTests
 
         result.Should().BeFalse();
 
-        handlerMock.Protected().Verify(
-            "SendAsync",
-            Times.Never(),
-            ItExpr.IsAny<HttpRequestMessage>(),
-            ItExpr.IsAny<CancellationToken>());
+        handlerMock
+            .Protected()
+            .Verify("SendAsync", Times.Never(), ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>());
     }
 
     [Fact]
@@ -206,12 +214,14 @@ public sealed class TurnstileValidatorTests
 
         var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new
-            {
-                success = true,
-                hostname = "TONYBRILL.DEV",
-                action = "contact"
-            })
+            Content = JsonContent.Create(
+                new
+                {
+                    success = true,
+                    hostname = "TONYBRILL.DEV",
+                    action = "contact",
+                }
+            ),
         };
 
         var handlerMock = CreateHandler(response);
@@ -235,12 +245,14 @@ public sealed class TurnstileValidatorTests
 
         var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new
-            {
-                success = true,
-                hostname = Hostname,
-                action = "contact"
-            })
+            Content = JsonContent.Create(
+                new
+                {
+                    success = true,
+                    hostname = Hostname,
+                    action = "contact",
+                }
+            ),
         };
 
         HttpRequestMessage? capturedRequest = null;
@@ -252,9 +264,9 @@ public sealed class TurnstileValidatorTests
             .Setup<Task<HttpResponseMessage>>(
                 "SendAsync",
                 ItExpr.IsAny<HttpRequestMessage>(),
-                ItExpr.IsAny<CancellationToken>())
-            .Callback<HttpRequestMessage, CancellationToken>(
-                (request, _) => capturedRequest = request)
+                ItExpr.IsAny<CancellationToken>()
+            )
+            .Callback<HttpRequestMessage, CancellationToken>((request, _) => capturedRequest = request)
             .ReturnsAsync(response);
 
         using var handler = handlerMock.Object;

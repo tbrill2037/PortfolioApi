@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Moq;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Domain.Entities.Email;
@@ -30,24 +29,31 @@ public sealed class EmailConsentServiceTests
 
         await _service.SetMasterConsentAsync(userId, true, "AccountSettings", "v1", null, CancellationToken.None);
 
-        _repository.Verify(x => x.AddPreferenceAsync(
-            It.Is<UserEmailPreferenceEntity>(p =>
-                p.UserId == userId &&
-                p.MarketingOptIn),
-            It.IsAny<CancellationToken>()), Times.Once);
-
-        _repository.Verify(x => x.AddHistoryAsync(
-            It.Is<EmailConsentHistoryEntity>(h =>
-                h.UserId == userId &&
-                h.Action == EmailConsentAction.OptIn &&
-                h.Category == null &&
-                h.Source == "AccountSettings" &&
-                h.ConsentVersion == "v1"),
-            It.IsAny<CancellationToken>()), Times.Once);
+        _repository.Verify(
+            x =>
+                x.AddPreferenceAsync(
+                    It.Is<UserEmailPreferenceEntity>(p => p.UserId == userId && p.MarketingOptIn),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
 
         _repository.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.AddHistoryAsync(
+                    It.Is<EmailConsentHistoryEntity>(h =>
+                        h.UserId == userId
+                        && h.Action == EmailConsentAction.OptIn
+                        && h.Category == null
+                        && h.Source == "AccountSettings"
+                        && h.ConsentVersion == "v1"
+                    ),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
+
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -61,15 +67,18 @@ public sealed class EmailConsentServiceTests
 
         await _service.SetMasterConsentAsync(userId, false, "UnsubscribeLink", "v1", null, CancellationToken.None);
 
-        _repository.Verify(x => x.AddHistoryAsync(
-            It.Is<EmailConsentHistoryEntity>(h =>
-                h.Action == EmailConsentAction.Unsubscribe &&
-                h.Category == null),
-            It.IsAny<CancellationToken>()), Times.Once);
-
         _repository.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.AddHistoryAsync(
+                    It.Is<EmailConsentHistoryEntity>(h =>
+                        h.Action == EmailConsentAction.Unsubscribe && h.Category == null
+                    ),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
+
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -79,23 +88,16 @@ public sealed class EmailConsentServiceTests
 
         _repository
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailPreferenceEntity
-            {
-                UserId = userId,
-                MarketingOptIn = true
-            });
+            .ReturnsAsync(new UserEmailPreferenceEntity { UserId = userId, MarketingOptIn = true });
 
         await _service.SetMasterConsentAsync(userId, true, "AccountSettings", "v1", null, CancellationToken.None);
 
         _repository.Verify(
-            x => x.AddHistoryAsync(
-                It.IsAny<EmailConsentHistoryEntity>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.AddHistoryAsync(It.IsAny<EmailConsentHistoryEntity>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
-        _repository.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -103,25 +105,22 @@ public sealed class EmailConsentServiceTests
     {
         const string userId = "user-1";
 
-        var preference = new UserEmailPreferenceEntity
-        {
-            UserId = userId,
-            MarketingOptIn = true
-        };
+        var preference = new UserEmailPreferenceEntity { UserId = userId, MarketingOptIn = true };
 
-        _repository
-            .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(preference);
+        _repository.Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(preference);
 
         await _service.SetMasterConsentAsync(userId, false, "AccountSettings", "v1", null, CancellationToken.None);
 
         preference.MarketingOptIn.Should().BeFalse();
 
         _repository.Verify(
-            x => x.AddCategoryPreferenceAsync(
-                It.IsAny<UserEmailCategoryPreferenceEntity>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.AddCategoryPreferenceAsync(
+                    It.IsAny<UserEmailCategoryPreferenceEntity>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -132,37 +131,45 @@ public sealed class EmailConsentServiceTests
 
         _repository
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailPreferenceEntity
-            {
-                UserId = userId
-            });
+            .ReturnsAsync(new UserEmailPreferenceEntity { UserId = userId });
 
         _repository
-            .Setup(x => x.GetCategoryPreferenceAsync(
-                userId, category, It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetCategoryPreferenceAsync(userId, category, It.IsAny<CancellationToken>()))
             .ReturnsAsync((UserEmailCategoryPreferenceEntity?)null);
 
         await _service.SetCategoryConsentAsync(
-            userId, category, true, "AccountSettings", "v1", null,
-            CancellationToken.None);
-
-        _repository.Verify(x => x.AddCategoryPreferenceAsync(
-            It.Is<UserEmailCategoryPreferenceEntity>(p =>
-                p.UserId == userId &&
-                p.Category == category &&
-                p.IsOptedIn),
-            It.IsAny<CancellationToken>()), Times.Once);
-
-        _repository.Verify(x => x.AddHistoryAsync(
-            It.Is<EmailConsentHistoryEntity>(h =>
-                h.UserId == userId &&
-                h.Action == EmailConsentAction.OptIn &&
-                h.Category == category),
-            It.IsAny<CancellationToken>()), Times.Once);
+            userId,
+            category,
+            true,
+            "AccountSettings",
+            "v1",
+            null,
+            CancellationToken.None
+        );
 
         _repository.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.AddCategoryPreferenceAsync(
+                    It.Is<UserEmailCategoryPreferenceEntity>(p =>
+                        p.UserId == userId && p.Category == category && p.IsOptedIn
+                    ),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
+
+        _repository.Verify(
+            x =>
+                x.AddHistoryAsync(
+                    It.Is<EmailConsentHistoryEntity>(h =>
+                        h.UserId == userId && h.Action == EmailConsentAction.OptIn && h.Category == category
+                    ),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
+
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -173,29 +180,34 @@ public sealed class EmailConsentServiceTests
 
         _repository
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailPreferenceEntity
-            {
-                UserId = userId
-            });
+            .ReturnsAsync(new UserEmailPreferenceEntity { UserId = userId });
 
         _repository
-            .Setup(x => x.GetCategoryPreferenceAsync(
-                userId, category, It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetCategoryPreferenceAsync(userId, category, It.IsAny<CancellationToken>()))
             .ReturnsAsync((UserEmailCategoryPreferenceEntity?)null);
 
         await _service.SetCategoryConsentAsync(
-            userId, category, false, "AccountSettings", "v1", null,
-            CancellationToken.None);
-
-        _repository.Verify(x => x.AddHistoryAsync(
-            It.Is<EmailConsentHistoryEntity>(h =>
-                h.Action == EmailConsentAction.Unsubscribe &&
-                h.Category == category),
-            It.IsAny<CancellationToken>()), Times.Once);
+            userId,
+            category,
+            false,
+            "AccountSettings",
+            "v1",
+            null,
+            CancellationToken.None
+        );
 
         _repository.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once);
+            x =>
+                x.AddHistoryAsync(
+                    It.Is<EmailConsentHistoryEntity>(h =>
+                        h.Action == EmailConsentAction.Unsubscribe && h.Category == category
+                    ),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Once
+        );
+
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -206,34 +218,35 @@ public sealed class EmailConsentServiceTests
 
         _repository
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailPreferenceEntity
-            {
-                UserId = userId
-            });
+            .ReturnsAsync(new UserEmailPreferenceEntity { UserId = userId });
 
         _repository
-            .Setup(x => x.GetCategoryPreferenceAsync(
-                userId, category, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailCategoryPreferenceEntity
-            {
-                UserId = userId,
-                Category = category,
-                IsOptedIn = true
-            });
+            .Setup(x => x.GetCategoryPreferenceAsync(userId, category, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                new UserEmailCategoryPreferenceEntity
+                {
+                    UserId = userId,
+                    Category = category,
+                    IsOptedIn = true,
+                }
+            );
 
         await _service.SetCategoryConsentAsync(
-            userId, category, true, "AccountSettings", "v1", null,
-            CancellationToken.None);
+            userId,
+            category,
+            true,
+            "AccountSettings",
+            "v1",
+            null,
+            CancellationToken.None
+        );
 
         _repository.Verify(
-            x => x.AddHistoryAsync(
-                It.IsAny<EmailConsentHistoryEntity>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.AddHistoryAsync(It.IsAny<EmailConsentHistoryEntity>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
-        _repository.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Never);
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -246,35 +259,34 @@ public sealed class EmailConsentServiceTests
         {
             UserId = userId,
             Category = category,
-            IsOptedIn = false
+            IsOptedIn = false,
         };
 
         _repository
             .Setup(x => x.GetPreferenceAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserEmailPreferenceEntity
-            {
-                UserId = userId
-            });
+            .ReturnsAsync(new UserEmailPreferenceEntity { UserId = userId });
 
         _repository
-            .Setup(x => x.GetCategoryPreferenceAsync(
-                userId, category, It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetCategoryPreferenceAsync(userId, category, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingCategory);
 
         await _service.SetCategoryConsentAsync(
-            userId, category, true, "AccountSettings", "v1", null,
-            CancellationToken.None);
+            userId,
+            category,
+            true,
+            "AccountSettings",
+            "v1",
+            null,
+            CancellationToken.None
+        );
 
         existingCategory.IsOptedIn.Should().BeTrue();
 
         _repository.Verify(
-            x => x.AddPreferenceAsync(
-                It.IsAny<UserEmailPreferenceEntity>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.AddPreferenceAsync(It.IsAny<UserEmailPreferenceEntity>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
-        _repository.Verify(
-            x => x.SaveChangesAsync(It.IsAny<CancellationToken>()),
-            Times.Once);
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 }

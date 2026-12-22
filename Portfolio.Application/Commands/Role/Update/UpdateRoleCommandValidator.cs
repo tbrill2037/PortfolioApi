@@ -9,10 +9,8 @@ public sealed class UpdateRoleCommandValidator : AbstractValidator<UpdateRoleCom
 {
     public UpdateRoleCommandValidator()
     {
-        RuleFor(x => x.Id)
-            .NotEmpty().WithMessage("Role id is required.");
+        RuleFor(x => x.Id).NotEmpty().WithMessage("Role id is required.");
 
-        RuleFor(x => x.RoleName)
-            .NotEmpty().WithMessage("Role name is required.");
+        RuleFor(x => x.RoleName).NotEmpty().WithMessage("Role name is required.");
     }
 }

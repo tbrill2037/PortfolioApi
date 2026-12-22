@@ -9,7 +9,6 @@ public sealed class DeleteRoleCommandValidator : AbstractValidator<DeleteRoleCom
 {
     public DeleteRoleCommandValidator()
     {
-        RuleFor(x => x.RoleId)
-            .NotEmpty().WithMessage("Role id is required.");
+        RuleFor(x => x.RoleId).NotEmpty().WithMessage("Role id is required.");
     }
 }

@@ -12,7 +12,8 @@ public sealed class GetApiRouteMetricsQueryHandler(IMonitoringMetricsService mon
 {
     public async Task<IReadOnlyList<ApiRouteMetricDto>> Handle(
         GetApiRouteMetricsQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         return await monitoringMetricsService.GetRouteMetricsAsync(request.StartUtc, request.EndUtc, cancellationToken);
     }

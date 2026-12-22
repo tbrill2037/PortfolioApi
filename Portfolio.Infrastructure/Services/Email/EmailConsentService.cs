@@ -15,7 +15,8 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
         string source,
         string consentVersion,
         string? ipAddress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var preference = await consentRepository.GetPreferenceAsync(userId, cancellationToken);
 
@@ -23,10 +24,7 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
 
         if (preference is null)
         {
-            preference = new UserEmailPreferenceEntity
-            {
-                UserId = userId
-            };
+            preference = new UserEmailPreferenceEntity { UserId = userId };
 
             await consentRepository.AddPreferenceAsync(preference, cancellationToken);
         }
@@ -44,14 +42,9 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
             preference.UnsubscribedUtc = now;
 
         await consentRepository.AddHistoryAsync(
-            CreateHistory(
-                userId,
-                isOptedIn,
-                source,
-                consentVersion,
-                ipAddress,
-                now),
-            cancellationToken);
+            CreateHistory(userId, isOptedIn, source, consentVersion, ipAddress, now),
+            cancellationToken
+        );
 
         await consentRepository.SaveChangesAsync(cancellationToken);
     }
@@ -63,16 +56,14 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
         string source,
         string consentVersion,
         string? ipAddress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var preference = await consentRepository.GetPreferenceAsync(userId, cancellationToken);
 
         if (preference is null)
         {
-            preference = new UserEmailPreferenceEntity
-            {
-                UserId = userId
-            };
+            preference = new UserEmailPreferenceEntity { UserId = userId };
 
             await consentRepository.AddPreferenceAsync(preference, cancellationToken);
         }
@@ -80,17 +71,14 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
         var categoryPreference = await consentRepository.GetCategoryPreferenceAsync(
             userId,
             category,
-            cancellationToken);
+            cancellationToken
+        );
 
         var isNewCategoryPreference = categoryPreference is null;
 
         if (categoryPreference is null)
         {
-            categoryPreference = new UserEmailCategoryPreferenceEntity
-            {
-                UserId = userId,
-                Category = category
-            };
+            categoryPreference = new UserEmailCategoryPreferenceEntity { UserId = userId, Category = category };
 
             await consentRepository.AddCategoryPreferenceAsync(categoryPreference, cancellationToken);
         }
@@ -108,15 +96,9 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
             categoryPreference.UnsubscribedUtc = now;
 
         await consentRepository.AddHistoryAsync(
-            CreateHistory(
-                userId,
-                isOptedIn,
-                source,
-                consentVersion,
-                ipAddress,
-                now,
-                category),
-            cancellationToken);
+            CreateHistory(userId, isOptedIn, source, consentVersion, ipAddress, now, category),
+            cancellationToken
+        );
 
         await consentRepository.SaveChangesAsync(cancellationToken);
     }
@@ -128,19 +110,18 @@ public sealed class EmailConsentService(IEmailConsentRepository consentRepositor
         string consentVersion,
         string? ipAddress,
         DateTime createdUtc,
-        EmailMarketingCategory? category = null)
+        EmailMarketingCategory? category = null
+    )
     {
         return new EmailConsentHistoryEntity
         {
             UserId = userId,
-            Action = isOptedIn
-                ? EmailConsentAction.OptIn
-                : EmailConsentAction.Unsubscribe,
+            Action = isOptedIn ? EmailConsentAction.OptIn : EmailConsentAction.Unsubscribe,
             CreatedUtc = createdUtc,
             Source = source,
             ConsentVersion = consentVersion,
             IpAddress = ipAddress,
-            Category = category
+            Category = category,
         };
     }
 }

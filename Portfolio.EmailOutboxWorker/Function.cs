@@ -45,19 +45,22 @@ public sealed class Function
         var queueName = AwsResourceParser.GetQueueNameFromUrl(sqsOptions.OutboxQueueUrl);
         var buffer = lambdaOptions.EmailOutboxProcessorBuffer;
 
-        using var invocationScope = logger.BeginScope(new Dictionary<string, object?>
-        {
-            [LoggingProperties.Worker] = WorkerNames.EmailOutboxWorker,
-            [LoggingProperties.FunctionName] = context.FunctionName,
-            [LoggingProperties.QueueName] = queueName,
-            [LoggingProperties.QueueType] = QueueTypes.EmailOutbox,
-            [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
-            [LoggingProperties.TriggerType] = triggerType,
-        });
+        using var invocationScope = logger.BeginScope(
+            new Dictionary<string, object?>
+            {
+                [LoggingProperties.Worker] = WorkerNames.EmailOutboxWorker,
+                [LoggingProperties.FunctionName] = context.FunctionName,
+                [LoggingProperties.QueueName] = queueName,
+                [LoggingProperties.QueueType] = QueueTypes.EmailOutbox,
+                [LoggingProperties.ProviderRequestId] = context.AwsRequestId,
+                [LoggingProperties.TriggerType] = triggerType,
+            }
+        );
 
         logger.LogInformation(
             "{EventName} | Email outbox processing started.",
-            EmailLogEvents.Worker.ProcessingStarted);
+            EmailLogEvents.Worker.ProcessingStarted
+        );
 
         try
         {
@@ -69,7 +72,8 @@ public sealed class Function
                     "{EventName} | Not enough Lambda execution time remaining. RemainingMs={RemainingMs}, BufferMs={BufferMs}",
                     EmailLogEvents.Worker.InsufficientRemainingTime,
                     context.RemainingTime.TotalMilliseconds,
-                    buffer.TotalMilliseconds);
+                    buffer.TotalMilliseconds
+                );
 
                 return;
             }
@@ -85,14 +89,16 @@ public sealed class Function
                 EmailLogEvents.Worker.ProcessingSucceeded,
                 result.Retrieved,
                 result.Succeeded,
-                result.Failed);
+                result.Failed
+            );
         }
         catch (OperationCanceledException ex)
         {
             logger.LogWarning(
                 ex,
                 "{EventName} | Email outbox processing cancelled.",
-                EmailLogEvents.Worker.ProcessingCancelled);
+                EmailLogEvents.Worker.ProcessingCancelled
+            );
 
             throw;
         }
@@ -101,7 +107,8 @@ public sealed class Function
             logger.LogError(
                 ex,
                 "{EventName} | Email outbox processing failed.",
-                EmailLogEvents.Worker.ProcessingFailed);
+                EmailLogEvents.Worker.ProcessingFailed
+            );
 
             throw;
         }
@@ -110,7 +117,8 @@ public sealed class Function
             logger.LogInformation(
                 "{EventName} | Email outbox execution completed. DurationMs={DurationMs}",
                 EmailLogEvents.Worker.ExecutionCompleted,
-                functionStopwatch.ElapsedMilliseconds);
+                functionStopwatch.ElapsedMilliseconds
+            );
         }
     }
 }

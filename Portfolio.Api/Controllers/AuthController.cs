@@ -17,7 +17,11 @@ public class AuthController(IMediator mediator) : ControllerBase
     [HttpPost("Login")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK, "application/json")]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(
+        typeof(ValidationProblemDetails),
+        StatusCodes.Status400BadRequest,
+        "application/problem+json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]

@@ -13,13 +13,12 @@ public interface IEmailConsentRepository
     Task<UserEmailCategoryPreferenceEntity?> GetCategoryPreferenceAsync(
         string userId,
         EmailMarketingCategory category,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task AddPreferenceAsync(UserEmailPreferenceEntity preference, CancellationToken cancellationToken);
 
-    Task AddCategoryPreferenceAsync(
-        UserEmailCategoryPreferenceEntity preference,
-        CancellationToken cancellationToken);
+    Task AddCategoryPreferenceAsync(UserEmailCategoryPreferenceEntity preference, CancellationToken cancellationToken);
 
     Task AddHistoryAsync(EmailConsentHistoryEntity history, CancellationToken cancellationToken);
 

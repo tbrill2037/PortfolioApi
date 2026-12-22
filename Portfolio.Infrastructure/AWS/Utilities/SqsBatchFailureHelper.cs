@@ -9,9 +9,6 @@ public static class SqsBatchFailureHelper
 {
     public static void AddFailure(ICollection<SQSBatchResponse.BatchItemFailure> failures, SQSEvent.SQSMessage record)
     {
-        failures.Add(new SQSBatchResponse.BatchItemFailure
-        {
-            ItemIdentifier = record.MessageId,
-        });
+        failures.Add(new SQSBatchResponse.BatchItemFailure { ItemIdentifier = record.MessageId });
     }
 }

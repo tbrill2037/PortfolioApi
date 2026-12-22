@@ -20,26 +20,24 @@ public sealed class EmailProcessor(
     IEmailRateLimiter rateLimiter,
     IEmailProviderRateLimiter providerRateLimiter,
     IMetricsRecorder metricsRecorder,
-    ILogger<EmailProcessor> logger)
-    : IEmailProcessor
+    ILogger<EmailProcessor> logger
+) : IEmailProcessor
 {
     private static readonly TimeSpan ProcessingLockDuration = TimeSpan.FromMinutes(5);
 
-    public async Task<EmailProcessResultModel> ProcessAsync(
-        EmailMessage email,
-        CancellationToken cancellationToken)
+    public async Task<EmailProcessResultModel> ProcessAsync(EmailMessage email, CancellationToken cancellationToken)
     {
         var stopwatch = Stopwatch.StartNew();
 
-        using var scope = logger.BeginScope(new Dictionary<string, object>
-        {
-            [LoggingProperties.Operation] = LoggingOperations.ProcessEmail
-        });
+        using var scope = logger.BeginScope(
+            new Dictionary<string, object> { [LoggingProperties.Operation] = LoggingOperations.ProcessEmail }
+        );
 
         var lockResult = await emailRepository.TryAcquireProcessingLockAsync(
             email.Id,
             DateTime.UtcNow.Add(ProcessingLockDuration),
-            cancellationToken);
+            cancellationToken
+        );
 
         if (!lockResult.Acquired)
         {
@@ -50,24 +48,26 @@ public sealed class EmailProcessor(
                     logger.LogInformation(
                         "{EventName} | Email already processing. ExistingLockUntilUtc={ExistingLockUntilUtc}",
                         EmailLogEvents.Processor.AlreadyProcessing,
-                        lockResult.ExistingLockUntilUtc);
+                        lockResult.ExistingLockUntilUtc
+                    );
 
                     return new EmailProcessResultModel
                     {
                         Result = EmailProcessResult.Locked,
-                        CorrelationId = email.CorrelationId
+                        CorrelationId = email.CorrelationId,
                     };
 
                 case ProcessingLockFailureReason.AlreadyCompleted:
 
                     logger.LogInformation(
                         "{EventName} | Email already completed.",
-                        EmailLogEvents.Processor.AlreadyProcessed);
+                        EmailLogEvents.Processor.AlreadyProcessed
+                    );
 
                     return new EmailProcessResultModel
                     {
                         Result = EmailProcessResult.AlreadyProcessed,
-                        CorrelationId = email.CorrelationId
+                        CorrelationId = email.CorrelationId,
                     };
 
                 case ProcessingLockFailureReason.NotFound:
@@ -75,12 +75,13 @@ public sealed class EmailProcessor(
                     logger.LogInformation(
                         "{EventName} | Email record no longer exists. EmailId={EmailId}",
                         EmailLogEvents.Processor.NotFound,
-                        email.Id);
+                        email.Id
+                    );
 
                     return new EmailProcessResultModel
                     {
                         Result = EmailProcessResult.NotFound,
-                        CorrelationId = email.CorrelationId
+                        CorrelationId = email.CorrelationId,
                     };
             }
         }
@@ -89,7 +90,8 @@ public sealed class EmailProcessor(
             "{EventName} | Email processing lock acquired. EmailId={EmailId}, LockDurationSeconds={LockDurationSeconds}",
             EmailLogEvents.Processor.LockAcquired,
             email.Id,
-            ProcessingLockDuration.TotalSeconds);
+            ProcessingLockDuration.TotalSeconds
+        );
 
         var lockToken = lockResult.Token
             ?? throw new InvalidOperationException("Processing lock acquired without token.");
@@ -106,16 +108,13 @@ public sealed class EmailProcessor(
                 email,
                 content.HtmlBody,
                 content.TextBody,
-                cancellationToken);
+                cancellationToken
+            );
 
             // Record the email as successfully submitted to the email provider.
             metricsRecorder.EmailDispatched();
 
-            var sent = await emailRepository.MarkSentAsync(
-                email.Id,
-                lockToken,
-                providerMessageId,
-                cancellationToken);
+            var sent = await emailRepository.MarkSentAsync(email.Id, lockToken, providerMessageId, cancellationToken);
 
             if (!sent)
             {
@@ -126,93 +125,73 @@ public sealed class EmailProcessor(
                 "{EventName} | Email sent successfully. EmailId={EmailId}, ProviderMessageId={ProviderMessageId}",
                 EmailLogEvents.Processor.Sent,
                 email.Id,
-                providerMessageId);
+                providerMessageId
+            );
 
             return new EmailProcessResultModel
             {
                 Result = EmailProcessResult.Sent,
                 CorrelationId = email.CorrelationId,
-                ProviderMessageId = providerMessageId
+                ProviderMessageId = providerMessageId,
             };
         }
         catch (EmailTemplateNotFoundException ex)
         {
-            var failed = await emailRepository.MarkFailedAsync(
-                email.Id,
-                lockToken,
-                ex.Message,
-                cancellationToken);
+            var failed = await emailRepository.MarkFailedAsync(email.Id, lockToken, ex.Message, cancellationToken);
 
             if (!failed)
             {
                 logger.LogWarning(
                     "{EventName} | Lost processing lock while marking email failed.",
-                    EmailLogEvents.Processor.LockLost);
+                    EmailLogEvents.Processor.LockLost
+                );
             }
 
             return new EmailProcessResultModel
             {
-                Result = failed
-                    ? EmailProcessResult.PermanentFailure
-                    : EmailProcessResult.PermanentFailureNotRecorded,
+                Result = failed ? EmailProcessResult.PermanentFailure : EmailProcessResult.PermanentFailureNotRecorded,
                 CorrelationId = email.CorrelationId,
-                ErrorMessage = ex.Message
+                ErrorMessage = ex.Message,
             };
         }
         catch (InvalidTemplateModelException ex)
         {
-            var failed = await emailRepository.MarkFailedAsync(
-                email.Id,
-                lockToken,
-                ex.Message,
-                cancellationToken);
+            var failed = await emailRepository.MarkFailedAsync(email.Id, lockToken, ex.Message, cancellationToken);
 
             if (!failed)
             {
                 logger.LogWarning(
                     "{EventName} | Lost processing lock while marking email failed.",
-                    EmailLogEvents.Processor.LockLost);
+                    EmailLogEvents.Processor.LockLost
+                );
             }
 
             return new EmailProcessResultModel
             {
-                Result = failed
-                    ? EmailProcessResult.PermanentFailure
-                    : EmailProcessResult.PermanentFailureNotRecorded,
+                Result = failed ? EmailProcessResult.PermanentFailure : EmailProcessResult.PermanentFailureNotRecorded,
                 CorrelationId = email.CorrelationId,
-                ErrorMessage = ex.Message
+                ErrorMessage = ex.Message,
             };
         }
         catch (OperationCanceledException)
         {
-            await emailRepository.ReleaseProcessingLockAsync(
-                email.Id,
-                lockToken,
-                CancellationToken.None);
+            await emailRepository.ReleaseProcessingLockAsync(email.Id, lockToken, CancellationToken.None);
 
             throw;
         }
         catch (HttpRequestException ex)
         {
-            await RecordRetryFailureAsync(
-                email,
-                lockToken,
-                ex,
-                cancellationToken);
+            await RecordRetryFailureAsync(email, lockToken, ex, cancellationToken);
 
             return new EmailProcessResultModel
             {
                 Result = EmailProcessResult.RetryableFailure,
-                CorrelationId = email.CorrelationId
+                CorrelationId = email.CorrelationId,
             };
         }
         catch (Exception ex)
         {
-            await RecordRetryFailureAsync(
-                email,
-                lockToken,
-                ex,
-                cancellationToken);
+            await RecordRetryFailureAsync(email, lockToken, ex, cancellationToken);
 
             throw;
         }
@@ -221,7 +200,8 @@ public sealed class EmailProcessor(
             logger.LogInformation(
                 "{EventName} | Email processing finished. DurationMs={DurationMs}",
                 EmailLogEvents.Processor.Completed,
-                stopwatch.ElapsedMilliseconds);
+                stopwatch.ElapsedMilliseconds
+            );
         }
     }
 
@@ -232,19 +212,22 @@ public sealed class EmailProcessor(
         EmailMessage email,
         Guid lockToken,
         Exception exception,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var recorded = await emailRepository.RecordFailedAttemptAsync(
             email.Id,
             lockToken,
             exception.Message,
-            cancellationToken);
+            cancellationToken
+        );
 
         if (!recorded)
         {
             logger.LogWarning(
                 "{EventName} | Lost processing lock while recording retry failure.",
-                EmailLogEvents.Processor.LockLost);
+                EmailLogEvents.Processor.LockLost
+            );
         }
     }
 }

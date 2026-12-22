@@ -9,5 +9,5 @@ public enum EmailCampaignRecipientStatus
     Queued = 2,
     Skipped = 3,
     Completed = 4,
-    Failed = 5
+    Failed = 5,
 }

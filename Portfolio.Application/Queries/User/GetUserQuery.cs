@@ -12,7 +12,8 @@ public sealed record GetUserQuery : IRequest<List<UserResponseDto>>;
 /// <summary>
 /// Handles requests to retrieve all users.
 /// </summary>
-public sealed class GetUserQueryHandler(IIdentityService identityService) : IRequestHandler<GetUserQuery, List<UserResponseDto>>
+public sealed class GetUserQueryHandler(IIdentityService identityService)
+    : IRequestHandler<GetUserQuery, List<UserResponseDto>>
 {
     public async Task<List<UserResponseDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
     {
@@ -24,7 +25,7 @@ public sealed class GetUserQueryHandler(IIdentityService identityService) : IReq
                 Id = user.id,
                 FullName = user.fullName,
                 UserName = user.userName,
-                Email = user.email
+                Email = user.email,
             })
             .ToList();
     }

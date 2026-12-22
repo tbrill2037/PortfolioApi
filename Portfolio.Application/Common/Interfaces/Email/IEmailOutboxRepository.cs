@@ -13,31 +13,23 @@ public interface IEmailOutboxRepository
     Task<List<EmailOutboxEntity>> ClaimPendingAsync(
         int batchSize,
         DateTime lockUntilUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     /// <param name="lockToken">The processing lock token.</param>
-    Task<bool> MarkPublishedAsync(
-        Guid outboxId,
-        Guid lockToken,
-        CancellationToken cancellationToken);
+    Task<bool> MarkPublishedAsync(Guid outboxId, Guid lockToken, CancellationToken cancellationToken);
 
     /// <param name="lockToken">The processing lock token.</param>
     Task<bool> IncrementRetryAsync(
         Guid outboxId,
         Guid lockToken,
         string errorMessage,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     /// <param name="lockToken">The processing lock token.</param>
-    Task<bool> MarkFailedAsync(
-        Guid outboxId,
-        Guid lockToken,
-        string errorMessage,
-        CancellationToken cancellationToken);
+    Task<bool> MarkFailedAsync(Guid outboxId, Guid lockToken, string errorMessage, CancellationToken cancellationToken);
 
     /// <param name="lockToken">The processing lock token.</param>
-    Task<bool> ReleaseProcessingLockAsync(
-        Guid outboxId,
-        Guid lockToken,
-        CancellationToken cancellationToken);
+    Task<bool> ReleaseProcessingLockAsync(Guid outboxId, Guid lockToken, CancellationToken cancellationToken);
 }

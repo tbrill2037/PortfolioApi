@@ -16,7 +16,11 @@ public sealed class EmailController(IMediator mediator) : ControllerBase
     [HttpPost("contact")]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(
+        typeof(ValidationProblemDetails),
+        StatusCodes.Status400BadRequest,
+        "application/problem+json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<ActionResult> QueueContactEmail([FromBody] QueueContactEmailCommand command)

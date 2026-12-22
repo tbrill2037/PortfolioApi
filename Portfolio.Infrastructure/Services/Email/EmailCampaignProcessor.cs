@@ -1,5 +1,4 @@
-﻿
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Application.Common.Interfaces.Email;
 using Portfolio.Domain.Enums.Email;
@@ -16,8 +15,8 @@ public sealed class EmailCampaignProcessor(
     IEmailDispatcher emailDispatcher,
     IEmailMarketingEligibilityService eligibilityService,
     IEmailCampaignTemplateResolver templateResolver,
-    IEmailCampaignContentResolver contentResolver)
-    : IEmailCampaignProcessor
+    IEmailCampaignContentResolver contentResolver
+) : IEmailCampaignProcessor
 {
     private const int RecipientBatchSize = 100;
 
@@ -27,25 +26,24 @@ public sealed class EmailCampaignProcessor(
         var now = DateTime.UtcNow;
         var lockUntil = now.AddMinutes(5);
 
-        var claimed = await dbContext.EmailCampaigns
-            .Where(x =>
-                x.Id == campaignId &&
-                (x.Status == EmailCampaignStatus.Draft ||
-                 x.Status == EmailCampaignStatus.Scheduled ||
-                 x.Status == EmailCampaignStatus.Processing) &&
-                (x.ProcessingLockUntilUtc == null ||
-                 x.ProcessingLockUntilUtc <= now))
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(
-                    x => x.Status,
-                    EmailCampaignStatus.Processing)
-                .SetProperty(
-                    x => x.ProcessingLockToken,
-                    lockToken)
-                .SetProperty(
-                    x => x.ProcessingLockUntilUtc,
-                    lockUntil),
-                cancellationToken);
+        var claimed = await dbContext
+            .EmailCampaigns.Where(x =>
+                x.Id == campaignId
+                && (
+                    x.Status == EmailCampaignStatus.Draft
+                    || x.Status == EmailCampaignStatus.Scheduled
+                    || x.Status == EmailCampaignStatus.Processing
+                )
+                && (x.ProcessingLockUntilUtc == null || x.ProcessingLockUntilUtc <= now)
+            )
+            .ExecuteUpdateAsync(
+                setters =>
+                    setters
+                        .SetProperty(x => x.Status, EmailCampaignStatus.Processing)
+                        .SetProperty(x => x.ProcessingLockToken, lockToken)
+                        .SetProperty(x => x.ProcessingLockUntilUtc, lockUntil),
+                cancellationToken
+            );
 
         if (claimed == 0)
         {
@@ -59,8 +57,8 @@ public sealed class EmailCampaignProcessor(
 
         try
         {
-            var campaign = await dbContext.EmailCampaigns
-                .AsNoTracking()
+            var campaign = await dbContext
+                .EmailCampaigns.AsNoTracking()
                 .SingleAsync(x => x.Id == campaignId, cancellationToken);
 
             if (string.IsNullOrWhiteSpace(campaign.TemplateData))
@@ -71,11 +69,11 @@ public sealed class EmailCampaignProcessor(
             var templateModel = contentResolver.Resolve(campaign.TemplateKey, campaign.TemplateData);
 
             // Retrieve eligible recipients for the campaign based on the marketing category and other criteria.
-            var eligibleRecipientIds = await eligibilityService
-                .GetEligibleRecipientIdsAsync(
-                    campaignId,
-                    campaign.Category,
-                    cancellationToken);
+            var eligibleRecipientIds = await eligibilityService.GetEligibleRecipientIdsAsync(
+                campaignId,
+                campaign.Category,
+                cancellationToken
+            );
 
             var lockRenewalTimer = Stopwatch.StartNew();
 
@@ -83,10 +81,10 @@ public sealed class EmailCampaignProcessor(
             {
                 await RenewProcessingLockAsync(campaignId, lockToken, cancellationToken);
 
-                var recipients = await dbContext.EmailCampaignRecipients
-                    .Where(x =>
-                        x.CampaignId == campaignId &&
-                        x.Status == EmailCampaignRecipientStatus.Pending)
+                var recipients = await dbContext
+                    .EmailCampaignRecipients.Where(x =>
+                        x.CampaignId == campaignId && x.Status == EmailCampaignRecipientStatus.Pending
+                    )
                     .OrderBy(x => x.CreatedUtc)
                     .ThenBy(x => x.Id)
                     .Take(RecipientBatchSize)
@@ -133,39 +131,49 @@ public sealed class EmailCampaignProcessor(
                         recipient,
                         templateModel,
                         template,
-                        cancellationToken);
+                        cancellationToken
+                    );
                 }
             }
 
             var completedUtc = DateTime.UtcNow;
 
-            var completed = await dbContext.EmailCampaigns
-                .Where(x =>
-                    x.Id == campaignId &&
-                    x.Status == EmailCampaignStatus.Processing &&
-                    x.ProcessingLockToken == lockToken)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(x => x.Status, EmailCampaignStatus.Completed)
-                    .SetProperty(x => x.CompletedUtc, completedUtc)
-                    .SetProperty(x => x.ProcessingLockToken, (Guid?)null)
-                    .SetProperty(x => x.ProcessingLockUntilUtc, (DateTime?)null),
-                    cancellationToken);
+            var completed = await dbContext
+                .EmailCampaigns.Where(x =>
+                    x.Id == campaignId
+                    && x.Status == EmailCampaignStatus.Processing
+                    && x.ProcessingLockToken == lockToken
+                )
+                .ExecuteUpdateAsync(
+                    setters =>
+                        setters
+                            .SetProperty(x => x.Status, EmailCampaignStatus.Completed)
+                            .SetProperty(x => x.CompletedUtc, completedUtc)
+                            .SetProperty(x => x.ProcessingLockToken, (Guid?)null)
+                            .SetProperty(x => x.ProcessingLockUntilUtc, (DateTime?)null),
+                    cancellationToken
+                );
 
             if (completed == 0)
                 throw new InvalidOperationException(
-                    $"Campaign {campaignId} could not be marked as completed because its processing lock was lost.");
+                    $"Campaign {campaignId} could not be marked as completed because its processing lock was lost."
+                );
         }
         finally
         {
-            await dbContext.EmailCampaigns
-                .Where(x =>
-                    x.Id == campaignId &&
-                    x.Status == EmailCampaignStatus.Processing &&
-                    x.ProcessingLockToken == lockToken)
-                .ExecuteUpdateAsync(setters => setters
-                    .SetProperty(x => x.ProcessingLockToken, (Guid?)null)
-                    .SetProperty(x => x.ProcessingLockUntilUtc, (DateTime?)null),
-                    CancellationToken.None);
+            await dbContext
+                .EmailCampaigns.Where(x =>
+                    x.Id == campaignId
+                    && x.Status == EmailCampaignStatus.Processing
+                    && x.ProcessingLockToken == lockToken
+                )
+                .ExecuteUpdateAsync(
+                    setters =>
+                        setters
+                            .SetProperty(x => x.ProcessingLockToken, (Guid?)null)
+                            .SetProperty(x => x.ProcessingLockUntilUtc, (DateTime?)null),
+                    CancellationToken.None
+                );
         }
     }
 
@@ -173,17 +181,17 @@ public sealed class EmailCampaignProcessor(
     {
         var now = DateTime.UtcNow;
 
-        var renewed = await dbContext.EmailCampaigns
-            .Where(x =>
-                x.Id == campaignId &&
-                x.Status == EmailCampaignStatus.Processing &&
-                x.ProcessingLockToken == lockToken &&
-                x.ProcessingLockUntilUtc > now)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(
-                    x => x.ProcessingLockUntilUtc,
-                    now.AddMinutes(5)),
-                cancellationToken);
+        var renewed = await dbContext
+            .EmailCampaigns.Where(x =>
+                x.Id == campaignId
+                && x.Status == EmailCampaignStatus.Processing
+                && x.ProcessingLockToken == lockToken
+                && x.ProcessingLockUntilUtc > now
+            )
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(x => x.ProcessingLockUntilUtc, now.AddMinutes(5)),
+                cancellationToken
+            );
 
         if (renewed == 0)
             throw new InvalidOperationException($"Campaign {campaignId} processing lock was lost or expired.");

@@ -9,7 +9,6 @@ public sealed class DeleteUserCommandValidator : AbstractValidator<DeleteUserCom
 {
     public DeleteUserCommandValidator()
     {
-        RuleFor(x => x.Id)
-            .NotEmpty().WithMessage("User id is required.");
+        RuleFor(x => x.Id).NotEmpty().WithMessage("User id is required.");
     }
 }

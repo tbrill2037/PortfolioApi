@@ -6,7 +6,8 @@ namespace Portfolio.Infra.Repository.Command.Base;
 /// <summary>
 /// Provides generic command operations for entity persistence.
 /// </summary>
-public class CommandRepository<T>(ApplicationDbContext context) : ICommandRepository<T> where T : class
+public class CommandRepository<T>(ApplicationDbContext context) : ICommandRepository<T>
+    where T : class
 {
     public async Task<T> AddAsync(T entity, CancellationToken cancellationToken)
     {

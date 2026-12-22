@@ -10,7 +10,8 @@ public interface IEmailConsentService
         string source,
         string consentVersion,
         string? ipAddress,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task SetCategoryConsentAsync(
         string userId,
@@ -19,5 +20,6 @@ public interface IEmailConsentService
         string source,
         string consentVersion,
         string? ipAddress,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

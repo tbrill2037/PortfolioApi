@@ -11,7 +11,8 @@ public interface IEmailSuppressionRepository
     Task<bool> ExistsAsync(
         string normalizedEmailAddress,
         EmailSuppressionReason reason,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task AddAsync(EmailSuppressionEntity suppression, CancellationToken cancellationToken);
 }

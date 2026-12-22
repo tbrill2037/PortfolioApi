@@ -25,7 +25,7 @@ public sealed class MonitoringMetricsServiceTests
         {
             CreateMetric(firstBucket, "/email/contact", "POST", 202, 2, 100, 20, 80),
             CreateMetric(firstBucket, "/health", "GET", 200, 3, 300, 30, 150),
-            CreateMetric(secondBucket, "/health", "GET", 200, 1, 50, 50, 50)
+            CreateMetric(secondBucket, "/health", "GET", 200, 1, 50, 50, 50),
         };
 
         repository
@@ -61,9 +61,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -82,9 +80,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -92,9 +88,7 @@ public sealed class MonitoringMetricsServiceTests
         await service.GetRequestTimeSeriesAsync(startUtc, endUtc, cancellationToken);
 
         // Assert
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -105,14 +99,9 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        var metrics = new List<ApiRequestMetricEntity>
-        {
-            CreateMetric(startUtc, "/health", "GET", 200, 5, 50, 5, 15)
-        };
+        var metrics = new List<ApiRequestMetricEntity> { CreateMetric(startUtc, "/health", "GET", 200, 5, 50, 5, 15) };
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync(metrics);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync(metrics);
 
         var service = CreateService();
 
@@ -123,9 +112,7 @@ public sealed class MonitoringMetricsServiceTests
         // Assert
         secondResult.Should().BeSameAs(firstResult);
 
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -138,9 +125,7 @@ public sealed class MonitoringMetricsServiceTests
         var nextStartUtc = endUtc;
         var nextEndUtc = nextStartUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         repository
             .Setup(x => x.GetApiRequestMetricsAsync(nextStartUtc, nextEndUtc, cancellationToken))
@@ -153,13 +138,9 @@ public sealed class MonitoringMetricsServiceTests
         await service.GetRequestTimeSeriesAsync(nextStartUtc, nextEndUtc, cancellationToken);
 
         // Assert
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Once);
 
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(nextStartUtc, nextEndUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(nextStartUtc, nextEndUtc, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -170,9 +151,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -181,9 +160,7 @@ public sealed class MonitoringMetricsServiceTests
         await service.GetStatusCodeDistributionAsync(startUtc, endUtc, cancellationToken);
 
         // Assert
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Exactly(2));
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Exactly(2));
     }
 
     [Fact]
@@ -194,9 +171,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -205,9 +180,7 @@ public sealed class MonitoringMetricsServiceTests
         await service.GetRouteMetricsAsync(startUtc, endUtc, cancellationToken);
 
         // Assert
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Exactly(2));
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Exactly(2));
     }
 
     [Fact]
@@ -224,12 +197,10 @@ public sealed class MonitoringMetricsServiceTests
             CreateMetric(startUtc, "/email/contact", "POST", 202, 3, 300, 50, 150),
             CreateMetric(startUtc.AddMinutes(1), "/email/contact", "POST", 202, 2, 200, 75, 125),
             CreateMetric(startUtc.AddMinutes(2), "/email/contact", "POST", 429, 4, 40, 5, 15),
-            CreateMetric(startUtc.AddMinutes(3), "/health", "GET", 200, 2, 20, 5, 15)
+            CreateMetric(startUtc.AddMinutes(3), "/health", "GET", 200, 2, 20, 5, 15),
         };
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync(metrics);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync(metrics);
 
         var service = CreateService();
 
@@ -257,9 +228,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -284,12 +253,10 @@ public sealed class MonitoringMetricsServiceTests
             CreateMetric(startUtc, "/email/contact", "POST", 202, 2, 100, 20, 80),
             CreateMetric(startUtc.AddMinutes(1), "/email/contact", "POST", 202, 3, 300, 30, 150),
             CreateMetric(startUtc.AddMinutes(2), "/email/contact", "POST", 429, 1, 10, 10, 10),
-            CreateMetric(startUtc.AddMinutes(3), "/users", "GET", 200, 2, 400, 100, 300)
+            CreateMetric(startUtc.AddMinutes(3), "/users", "GET", 200, 2, 400, 100, 300),
         };
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync(metrics);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync(metrics);
 
         var service = CreateService();
 
@@ -320,9 +287,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -346,12 +311,10 @@ public sealed class MonitoringMetricsServiceTests
             CreateMetric(startUtc, "/health", "GET", 200, 5, 50, 5, 15),
             CreateMetric(startUtc, "/email/contact", "POST", 202, 2, 100, 20, 80),
             CreateMetric(startUtc.AddMinutes(1), "/email/contact", "POST", 202, 3, 300, 30, 150),
-            CreateMetric(startUtc.AddMinutes(2), "/email/contact", "POST", 429, 1, 10, 10, 10)
+            CreateMetric(startUtc.AddMinutes(2), "/email/contact", "POST", 429, 1, 10, 10, 10),
         };
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync(metrics);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync(metrics);
 
         var service = CreateService();
 
@@ -375,9 +338,7 @@ public sealed class MonitoringMetricsServiceTests
 
         result.GeneratedAtUtc.Kind.Should().Be(DateTimeKind.Utc);
 
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -388,9 +349,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -403,9 +362,7 @@ public sealed class MonitoringMetricsServiceTests
         result.Routes.Should().BeEmpty();
         result.GeneratedAtUtc.Kind.Should().Be(DateTimeKind.Utc);
 
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -416,14 +373,9 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        var metrics = new List<ApiRequestMetricEntity>
-        {
-            CreateMetric(startUtc, "/health", "GET", 200, 5, 50, 5, 15)
-        };
+        var metrics = new List<ApiRequestMetricEntity> { CreateMetric(startUtc, "/health", "GET", 200, 5, 50, 5, 15) };
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync(metrics);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync(metrics);
 
         var service = CreateService();
 
@@ -434,9 +386,7 @@ public sealed class MonitoringMetricsServiceTests
         // Assert
         secondResult.Should().BeSameAs(firstResult);
 
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -449,9 +399,7 @@ public sealed class MonitoringMetricsServiceTests
         var nextStartUtc = endUtc;
         var nextEndUtc = nextStartUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         repository
             .Setup(x => x.GetApiRequestMetricsAsync(nextStartUtc, nextEndUtc, cancellationToken))
@@ -464,13 +412,9 @@ public sealed class MonitoringMetricsServiceTests
         await service.GetMonitoringOverviewAsync(nextStartUtc, nextEndUtc, cancellationToken);
 
         // Assert
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Once);
 
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(nextStartUtc, nextEndUtc, cancellationToken),
-            Times.Once);
+        repository.Verify(x => x.GetApiRequestMetricsAsync(nextStartUtc, nextEndUtc, cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -481,9 +425,7 @@ public sealed class MonitoringMetricsServiceTests
         var startUtc = new DateTime(2026, 12, 12, 17, 0, 0, DateTimeKind.Utc);
         var endUtc = startUtc.AddHours(1);
 
-        repository
-            .Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken))
-            .ReturnsAsync([]);
+        repository.Setup(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken)).ReturnsAsync([]);
 
         var service = CreateService();
 
@@ -492,9 +434,7 @@ public sealed class MonitoringMetricsServiceTests
         await service.GetRequestTimeSeriesAsync(startUtc, endUtc, cancellationToken);
 
         // Assert
-        repository.Verify(
-            x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken),
-            Times.Exactly(2));
+        repository.Verify(x => x.GetApiRequestMetricsAsync(startUtc, endUtc, cancellationToken), Times.Exactly(2));
     }
 
     private MonitoringMetricsService CreateService()
@@ -512,7 +452,8 @@ public sealed class MonitoringMetricsServiceTests
         long requestCount,
         double totalDurationMs,
         double minDurationMs,
-        double maxDurationMs)
+        double maxDurationMs
+    )
     {
         return new ApiRequestMetricEntity
         {
@@ -523,7 +464,7 @@ public sealed class MonitoringMetricsServiceTests
             RequestCount = requestCount,
             TotalDurationMs = totalDurationMs,
             MinDurationMs = minDurationMs,
-            MaxDurationMs = maxDurationMs
+            MaxDurationMs = maxDurationMs,
         };
     }
 }

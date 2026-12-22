@@ -11,20 +11,21 @@ public sealed class SesRateLimiterTests
     public async Task WaitAsync_ShouldCompleteWhenTokenIsAvailable()
     {
         // Arrange
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10,
-            MaxEmailsPerSecond = 1,
-            RateLimitQueueLimit = 0
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+                MaxEmailsPerSecond = 1,
+                RateLimitQueueLimit = 0,
+            }
+        );
 
         var limiter = new SesRateLimiter(options);
 
         // Act
-        var act = async () => await limiter.WaitAsync(
-            TestContext.Current.CancellationToken);
+        var act = async () => await limiter.WaitAsync(TestContext.Current.CancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();
@@ -34,41 +35,42 @@ public sealed class SesRateLimiterTests
     public async Task WaitAsync_ShouldThrowWhenRateLimitIsExceeded()
     {
         // Arrange
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10,
-            MaxEmailsPerSecond = 1,
-            RateLimitQueueLimit = 0
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+                MaxEmailsPerSecond = 1,
+                RateLimitQueueLimit = 0,
+            }
+        );
 
         var limiter = new SesRateLimiter(options);
 
         await limiter.WaitAsync(TestContext.Current.CancellationToken);
 
         // Act
-        var act = async () => await limiter.WaitAsync(
-            TestContext.Current.CancellationToken);
+        var act = async () => await limiter.WaitAsync(TestContext.Current.CancellationToken);
 
         // Assert
-        await act.Should()
-            .ThrowAsync<TimeoutException>()
-            .WithMessage("SES rate limit exceeded.");
+        await act.Should().ThrowAsync<TimeoutException>().WithMessage("SES rate limit exceeded.");
     }
 
     [Fact]
     public async Task WaitAsync_ShouldPropagateCancellation()
     {
         // Arrange
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10,
-            MaxEmailsPerSecond = 1,
-            RateLimitQueueLimit = 1
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+                MaxEmailsPerSecond = 1,
+                RateLimitQueueLimit = 1,
+            }
+        );
 
         var limiter = new SesRateLimiter(options);
 
@@ -78,8 +80,7 @@ public sealed class SesRateLimiterTests
         await cancellationTokenSource.CancelAsync();
 
         // Act
-        var act = async () => await limiter.WaitAsync(
-            cancellationTokenSource.Token);
+        var act = async () => await limiter.WaitAsync(cancellationTokenSource.Token);
 
         // Assert
         await act.Should().ThrowAsync<OperationCanceledException>();
@@ -91,14 +92,16 @@ public sealed class SesRateLimiterTests
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        var options = Options.Create(new SesOptions
-        {
-            ConfigurationSet = "TestConfigurationSet",
-            EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            LowQuotaThreshold = 10,
-            MaxEmailsPerSecond = 1,
-            RateLimitQueueLimit = 1
-        });
+        var options = Options.Create(
+            new SesOptions
+            {
+                ConfigurationSet = "TestConfigurationSet",
+                EventTopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                LowQuotaThreshold = 10,
+                MaxEmailsPerSecond = 1,
+                RateLimitQueueLimit = 1,
+            }
+        );
 
         var limiter = new SesRateLimiter(options);
 
@@ -108,8 +111,6 @@ public sealed class SesRateLimiterTests
         var queuedRequest = limiter.WaitAsync(cancellationToken);
 
         // Assert
-        await queuedRequest.WaitAsync(
-            TimeSpan.FromSeconds(3),
-            cancellationToken);
+        await queuedRequest.WaitAsync(TimeSpan.FromSeconds(3), cancellationToken);
     }
 }

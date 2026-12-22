@@ -14,38 +14,32 @@ public interface IEmailRepository
 
     Task<EmailMessageEventDetails?> GetEventDetailsByProviderMessageIdAsync(
         string providerMessageId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
     Task<ProcessingLockResult> TryAcquireProcessingLockAsync(
         Guid emailId,
         DateTime lockUntilUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
-    Task ReleaseProcessingLockAsync(
-        Guid emailId,
-        Guid lockToken,
-        CancellationToken cancellationToken);
+    Task ReleaseProcessingLockAsync(Guid emailId, Guid lockToken, CancellationToken cancellationToken);
 
     Task<bool> MarkSentAsync(
         Guid emailId,
         Guid lockToken,
         string providerMessageId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 
-    Task<bool> MarkFailedAsync(
-        Guid emailId,
-        Guid lockToken,
-        string errorMessage,
-        CancellationToken cancellationToken);
+    Task<bool> MarkFailedAsync(Guid emailId, Guid lockToken, string errorMessage, CancellationToken cancellationToken);
 
-    Task<bool> MarkDeadLetteredAsync(
-        Guid emailId,
-        string errorMessage,
-        CancellationToken cancellationToken);
+    Task<bool> MarkDeadLetteredAsync(Guid emailId, string errorMessage, CancellationToken cancellationToken);
 
     Task<bool> RecordFailedAttemptAsync(
         Guid emailId,
         Guid lockToken,
         string errorMessage,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

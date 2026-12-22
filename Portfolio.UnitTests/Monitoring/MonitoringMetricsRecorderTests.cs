@@ -21,23 +21,16 @@ public sealed class MonitoringMetricsRecorderTests
         ApiRequestMetricEntity? capturedMetric = null;
 
         repository
-            .Setup(x => x.UpsertApiRequestMetricAsync(
-                It.IsAny<ApiRequestMetricEntity>(),
-                It.IsAny<CancellationToken>()))
-            .Callback<ApiRequestMetricEntity, CancellationToken>(
-                (metric, _) => capturedMetric = metric)
+            .Setup(x =>
+                x.UpsertApiRequestMetricAsync(It.IsAny<ApiRequestMetricEntity>(), It.IsAny<CancellationToken>())
+            )
+            .Callback<ApiRequestMetricEntity, CancellationToken>((metric, _) => capturedMetric = metric)
             .Returns(Task.CompletedTask);
 
         var recorder = new MonitoringMetricsRecorder(repository.Object);
 
         // Act
-        await recorder.RecordApiRequestAsync(
-            "/email/contact",
-            "POST",
-            202,
-            125.5,
-            timestampUtc,
-            cancellationToken);
+        await recorder.RecordApiRequestAsync("/email/contact", "POST", 202, 125.5, timestampUtc, cancellationToken);
 
         // Assert
         capturedMetric.Should().NotBeNull();
@@ -60,23 +53,16 @@ public sealed class MonitoringMetricsRecorderTests
         ApiRequestMetricEntity? capturedMetric = null;
 
         repository
-            .Setup(x => x.UpsertApiRequestMetricAsync(
-                It.IsAny<ApiRequestMetricEntity>(),
-                It.IsAny<CancellationToken>()))
-            .Callback<ApiRequestMetricEntity, CancellationToken>(
-                (metric, _) => capturedMetric = metric)
+            .Setup(x =>
+                x.UpsertApiRequestMetricAsync(It.IsAny<ApiRequestMetricEntity>(), It.IsAny<CancellationToken>())
+            )
+            .Callback<ApiRequestMetricEntity, CancellationToken>((metric, _) => capturedMetric = metric)
             .Returns(Task.CompletedTask);
 
         var recorder = new MonitoringMetricsRecorder(repository.Object);
 
         // Act
-        await recorder.RecordApiRequestAsync(
-            "/health",
-            "GET",
-            200,
-            12.5,
-            timestampUtc,
-            cancellationToken);
+        await recorder.RecordApiRequestAsync("/health", "GET", 200, 12.5, timestampUtc, cancellationToken);
 
         // Assert
         capturedMetric.Should().NotBeNull();
@@ -90,25 +76,18 @@ public sealed class MonitoringMetricsRecorderTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         repository
-            .Setup(x => x.UpsertApiRequestMetricAsync(
-                It.IsAny<ApiRequestMetricEntity>(),
-                cancellationToken))
+            .Setup(x => x.UpsertApiRequestMetricAsync(It.IsAny<ApiRequestMetricEntity>(), cancellationToken))
             .Returns(Task.CompletedTask);
 
         var recorder = new MonitoringMetricsRecorder(repository.Object);
 
         // Act
-        await recorder.RecordApiRequestAsync(
-            "/health",
-            "GET",
-            200,
-            12.5,
-            DateTime.UtcNow,
-            cancellationToken);
+        await recorder.RecordApiRequestAsync("/health", "GET", 200, 12.5, DateTime.UtcNow, cancellationToken);
 
         // Assert
-        repository.Verify(x => x.UpsertApiRequestMetricAsync(
-            It.IsAny<ApiRequestMetricEntity>(),
-            cancellationToken), Times.Once);
+        repository.Verify(
+            x => x.UpsertApiRequestMetricAsync(It.IsAny<ApiRequestMetricEntity>(), cancellationToken),
+            Times.Once
+        );
     }
 }

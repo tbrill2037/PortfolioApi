@@ -17,11 +17,7 @@ public sealed class SqsOutboxNotifier(IAmazonSQS sqs, IOptions<SqsOptions> optio
         var request = new SendMessageRequest
         {
             QueueUrl = options.Value.OutboxQueueUrl,
-            MessageBody = JsonSerializer.Serialize(new
-            {
-                EmailId = emailId,
-                EventType = "ProcessOutbox"
-            })
+            MessageBody = JsonSerializer.Serialize(new { EmailId = emailId, EventType = "ProcessOutbox" }),
         };
 
         await sqs.SendMessageAsync(request, cancellationToken);

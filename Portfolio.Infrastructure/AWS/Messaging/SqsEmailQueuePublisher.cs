@@ -12,8 +12,7 @@ namespace Portfolio.Infra.AWS.Messaging;
 /// <summary>
 /// Publishes email messages to an Amazon SQS queue.
 /// </summary>
-public sealed class SqsEmailQueuePublisher(IAmazonSQS sqs, IOptions<SqsOptions> options)
-    : IEmailQueuePublisher
+public sealed class SqsEmailQueuePublisher(IAmazonSQS sqs, IOptions<SqsOptions> options) : IEmailQueuePublisher
 {
     public async Task<string> PublishAsync(EmailMessage message, CancellationToken cancellationToken)
     {
@@ -21,11 +20,10 @@ public sealed class SqsEmailQueuePublisher(IAmazonSQS sqs, IOptions<SqsOptions> 
             new SendMessageRequest
             {
                 QueueUrl = options.Value.EmailQueueUrl,
-                MessageBody = JsonSerializer.Serialize(
-                    message,
-                    JsonSerializerOptionsDefaults.Default)
+                MessageBody = JsonSerializer.Serialize(message, JsonSerializerOptionsDefaults.Default),
             },
-            cancellationToken);
+            cancellationToken
+        );
 
         return response.MessageId;
     }

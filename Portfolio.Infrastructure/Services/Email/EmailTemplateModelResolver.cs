@@ -22,7 +22,7 @@ public sealed class EmailTemplateModelResolver : IEmailTemplateModelResolver
 
             EmailType.Marketing when templatePath == EmailTemplatePaths.Newsletter => typeof(NewsletterEmailModel),
 
-            _ => throw new InvalidTemplateModelException($"{emailType}: {templatePath}")
+            _ => throw new InvalidTemplateModelException($"{emailType}: {templatePath}"),
         };
     }
 }

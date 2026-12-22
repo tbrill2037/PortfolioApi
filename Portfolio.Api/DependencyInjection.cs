@@ -21,9 +21,7 @@ public static class DependencyInjection
         // Configures support for reverse proxies and load balancers to preserve original request metadata.
         services.Configure<ForwardedHeadersOptions>(options =>
         {
-            options.ForwardedHeaders =
-            ForwardedHeaders.XForwardedFor |
-            ForwardedHeaders.XForwardedProto;
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
         });
 
         return services;
@@ -32,83 +30,57 @@ public static class DependencyInjection
     public static IServiceCollection AddApiControllers(this IServiceCollection services)
     {
         // Registers API controllers with consistent JSON serialization behavior across endpoints.
-        services.AddControllers()
-                .AddJsonOptions(options =>
-                {
-                    options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
-                    options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-                });
+        services
+            .AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.DefaultIgnoreCondition = System
+                    .Text
+                    .Json
+                    .Serialization
+                    .JsonIgnoreCondition
+                    .WhenWritingNull;
+                options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            });
 
         return services;
     }
 
-    public static IServiceCollection AddOpenAPIServices(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+    public static IServiceCollection AddOpenAPIServices(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IWebHostEnvironment environment
+    )
     {
         services.AddOpenApi(options =>
         {
-            options.AddDocumentTransformer((document, context, cancellationToken) =>
-            {
-                document.Info.Title = configuration["Email:FromName"] + " Portfolio API";
-                document.Info.Version = "v1";
-                document.Info.Description = "Public API supporting the " + configuration["Email:FromName"] + " developer portfolio.";
-
-                var serverUrl = configuration["OpenApi:ServerUrl"];
-
-                if (!string.IsNullOrWhiteSpace(serverUrl))
+            options.AddDocumentTransformer(
+                (document, context, cancellationToken) =>
                 {
-                    document.Servers =
-                    [
-                        new OpenApiServer
-                        {
-                            Url = serverUrl,
-                            Description = environment.IsDevelopment()
-                                ? "Local development server"
-                                : "Production server",
-                        },
-                    ];
-                }
+                    document.Info.Title = configuration["Email:FromName"] + " Portfolio API";
+                    document.Info.Version = "v1";
+                    document.Info.Description =
+                        "Public API supporting the " + configuration["Email:FromName"] + " developer portfolio.";
 
-                return Task.CompletedTask;
-            });
+                    var serverUrl = configuration["OpenApi:ServerUrl"];
 
-            options.AddOperationTransformer(async (operation, context, cancellationToken) =>
-            {
-                if (context.Description.HttpMethod != "POST" ||
-                    context.Description.RelativePath != "Auth/Login" ||
-                    context.Document is null ||
-                    operation.Responses?.TryGetValue("400", out var response) != true ||
-                    response?.Content is null)
-                {
-                    return;
-                }
-
-                var problemDetailsSchema = await context.GetOrCreateSchemaAsync(
-                    typeof(ProblemDetails),
-                    null,
-                    cancellationToken);
-
-                var validationProblemDetailsSchema = await context.GetOrCreateSchemaAsync(
-                    typeof(ValidationProblemDetails),
-                    null,
-                    cancellationToken);
-
-                context.Document.AddComponent("ProblemDetails", problemDetailsSchema);
-                context.Document.AddComponent("ValidationProblemDetails", validationProblemDetailsSchema);
-
-                response.Content.Clear();
-
-                response.Content["application/problem+json"] = new OpenApiMediaType
-                {
-                    Schema = new OpenApiSchema
+                    if (!string.IsNullOrWhiteSpace(serverUrl))
                     {
-                        OneOf =
+                        document.Servers =
                         [
-                            new OpenApiSchemaReference("ProblemDetails", context.Document),
-                            new OpenApiSchemaReference("ValidationProblemDetails", context.Document)
-                        ]
+                            new OpenApiServer
+                            {
+                                Url = serverUrl,
+                                Description = environment.IsDevelopment()
+                                    ? "Local development server"
+                                    : "Production server",
+                            },
+                        ];
                     }
-                };
-            });
+
+                    return Task.CompletedTask;
+                }
+            );
         });
 
         return services;
@@ -116,14 +88,15 @@ public static class DependencyInjection
 
     public static IServiceCollection AddApiProblemDetails(this IServiceCollection services)
     {
-        services.AddOptions<ProblemDetailsConfigurationOptions>()
+        services
+            .AddOptions<ProblemDetailsConfigurationOptions>()
             .BindConfiguration(ProblemDetailsConfigurationOptions.SectionName)
             .Validate(
                 options =>
-                    Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri) &&
-                    (uri.Scheme == Uri.UriSchemeHttp ||
-                     uri.Scheme == Uri.UriSchemeHttps),
-                    "ProblemDetails:BaseUrl must be a valid absolute HTTP or HTTPS URL.")
+                    Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)
+                    && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps),
+                "ProblemDetails:BaseUrl must be a valid absolute HTTP or HTTPS URL."
+            )
             .ValidateOnStart();
 
         services.AddProblemDetails(options =>
@@ -152,7 +125,7 @@ public static class DependencyInjection
                     Status = StatusCodes.Status429TooManyRequests,
                     Title = "Too many requests.",
                     Detail = "The request limit has been exceeded. Please try again later.",
-                    Instance = httpContext.Request.Path
+                    Instance = httpContext.Request.Path,
                 };
 
                 httpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
@@ -161,72 +134,60 @@ public static class DependencyInjection
                 var problemDetailsService = httpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
 
                 await problemDetailsService.WriteAsync(
-                    new ProblemDetailsContext
-                    {
-                        HttpContext = httpContext,
-                        ProblemDetails = problemDetails
-                    });
+                    new ProblemDetailsContext { HttpContext = httpContext, ProblemDetails = problemDetails }
+                );
             };
 
             options.AddPolicy("MonitoringRequestPolicy", httpContext =>
             {
                 var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    key,
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 30,
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                    });
+                return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                });
             });
 
             options.AddPolicy("EmailRequestPolicy", httpContext =>
             {
                 var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    key,
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 3,
-                        Window = TimeSpan.FromMinutes(5),
-                        QueueLimit = 0,
-                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                    });
+                return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 3,
+                    Window = TimeSpan.FromMinutes(5),
+                    QueueLimit = 0,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                });
             });
 
             options.AddPolicy("AuthPolicy", httpContext =>
             {
                 var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    key,
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 5,
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                    });
+                return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                });
             });
-
 
             options.AddPolicy("ManagementPolicy", httpContext =>
             {
                 var key = httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    key,
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 30,
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 5,
-                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst
-                    });
+                return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 5,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                });
             });
         });
 
@@ -235,21 +196,25 @@ public static class DependencyInjection
 
     public static IServiceCollection AddOpenTelemetryInstrumentation(this IServiceCollection services)
     {
-        services.AddOpenTelemetry()
-            .ConfigureResource(resource => resource
-                .AddService(
+        services
+            .AddOpenTelemetry()
+            .ConfigureResource(resource =>
+                resource.AddService(
                     serviceName: OpenTelemetryMetricsRecorder.ServiceName,
-                    serviceVersion: typeof(DependencyInjection).Assembly.GetName().Version?.ToString()))
-            .WithTracing(tracing => tracing
-                .AddAspNetCoreInstrumentation()
-                .AddHttpClientInstrumentation()
-                .AddConsoleExporter())
-            .WithMetrics(metrics => metrics
-                .AddMeter(OpenTelemetryMetricsRecorder.MeterName)
-                .AddAspNetCoreInstrumentation()
-                .AddHttpClientInstrumentation()
-                .AddRuntimeInstrumentation()
-                .AddConsoleExporter());
+                    serviceVersion: typeof(DependencyInjection).Assembly.GetName().Version?.ToString()
+                )
+            )
+            .WithTracing(tracing =>
+                tracing.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddConsoleExporter()
+            )
+            .WithMetrics(metrics =>
+                metrics
+                    .AddMeter(OpenTelemetryMetricsRecorder.MeterName)
+                    .AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation()
+                    .AddRuntimeInstrumentation()
+                    .AddConsoleExporter()
+            );
 
         return services;
     }

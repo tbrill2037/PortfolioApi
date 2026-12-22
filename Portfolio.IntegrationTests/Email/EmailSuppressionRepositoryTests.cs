@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
@@ -27,7 +26,7 @@ public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture) 
             NormalizedEmailAddress = normalizedEmail,
             Reason = EmailSuppressionReason.HardBounce,
             CreatedUtc = DateTime.UtcNow,
-            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}"
+            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}",
         };
 
         await repository.AddAsync(suppression, cancellationToken);
@@ -37,12 +36,14 @@ public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture) 
         var exists = await repository.ExistsAsync(
             normalizedEmail,
             EmailSuppressionReason.HardBounce,
-            cancellationToken);
+            cancellationToken
+        );
 
         var differentReasonExists = await repository.ExistsAsync(
             normalizedEmail,
             EmailSuppressionReason.Complaint,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         exists.Should().BeTrue();
@@ -66,7 +67,7 @@ public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture) 
             NormalizedEmailAddress = normalizedEmail,
             Reason = EmailSuppressionReason.HardBounce,
             CreatedUtc = DateTime.UtcNow,
-            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}"
+            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}",
         };
 
         var duplicateSuppression = new EmailSuppressionEntity
@@ -74,7 +75,7 @@ public sealed class EmailSuppressionRepositoryTests(PostgreSqlFixtures fixture) 
             NormalizedEmailAddress = normalizedEmail,
             Reason = EmailSuppressionReason.HardBounce,
             CreatedUtc = DateTime.UtcNow,
-            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}"
+            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}",
         };
 
         // Act

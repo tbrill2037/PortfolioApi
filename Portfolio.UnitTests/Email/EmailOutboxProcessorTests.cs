@@ -26,16 +26,12 @@ public sealed class EmailOutboxProcessorTests
         var email = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var outbox = new EmailOutboxEntity
@@ -43,7 +39,7 @@ public sealed class EmailOutboxProcessorTests
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
-            ProcessingLockToken = lockToken
+            ProcessingLockToken = lockToken,
         };
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
@@ -51,38 +47,31 @@ public sealed class EmailOutboxProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
-            .Setup(x => x.ClaimPendingAsync(
-                It.IsAny<int>(),
-                It.IsAny<DateTime>(),
-                cancellationToken))
+            .Setup(x => x.ClaimPendingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), cancellationToken))
             .ReturnsAsync([outbox]);
 
-        outboxRepository
-            .Setup(x => x.MarkPublishedAsync(
-                outbox.Id,
-                lockToken,
-                cancellationToken))
-            .ReturnsAsync(true);
+        outboxRepository.Setup(x => x.MarkPublishedAsync(outbox.Id, lockToken, cancellationToken)).ReturnsAsync(true);
 
         queuePublisher
-            .Setup(x => x.PublishAsync(
-                It.IsAny<EmailMessage>(),
-                cancellationToken))
+            .Setup(x => x.PublishAsync(It.IsAny<EmailMessage>(), cancellationToken))
             .ReturnsAsync("queue-message-123");
 
-        var options = Options.Create(new EmailProcessingOptions
-        {
-            ApplicationMaxEmailsPerSecond = 10,
-            ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3
-        });
+        var options = Options.Create(
+            new EmailProcessingOptions
+            {
+                ApplicationMaxEmailsPerSecond = 10,
+                ApplicationRateLimitQueueLimit = 100,
+                MaxOutboxRetries = 3,
+            }
+        );
 
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
             metricsRecorder.Object,
             options,
-            NullLogger<EmailOutboxProcessor>.Instance);
+            NullLogger<EmailOutboxProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(cancellationToken);
@@ -93,17 +82,11 @@ public sealed class EmailOutboxProcessorTests
         result.Failed.Should().Be(0);
 
         queuePublisher.Verify(
-            x => x.PublishAsync(
-                It.Is<EmailMessage>(m => m.Id == email.Id),
-                cancellationToken),
-            Times.Once);
+            x => x.PublishAsync(It.Is<EmailMessage>(m => m.Id == email.Id), cancellationToken),
+            Times.Once
+        );
 
-        outboxRepository.Verify(
-            x => x.MarkPublishedAsync(
-                outbox.Id,
-                lockToken,
-                cancellationToken),
-            Times.Once);
+        outboxRepository.Verify(x => x.MarkPublishedAsync(outbox.Id, lockToken, cancellationToken), Times.Once);
 
         metricsRecorder.Verify(x => x.EmailPublished(), Times.Once);
     }
@@ -118,16 +101,12 @@ public sealed class EmailOutboxProcessorTests
         var email = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var outbox = new EmailOutboxEntity
@@ -135,7 +114,7 @@ public sealed class EmailOutboxProcessorTests
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
-            ProcessingLockToken = lockToken
+            ProcessingLockToken = lockToken,
         };
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
@@ -143,31 +122,29 @@ public sealed class EmailOutboxProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
-            .Setup(x => x.ClaimPendingAsync(
-                It.IsAny<int>(),
-                It.IsAny<DateTime>(),
-                cancellationToken))
+            .Setup(x => x.ClaimPendingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), cancellationToken))
             .ReturnsAsync([outbox]);
 
         queuePublisher
-            .Setup(x => x.PublishAsync(
-                It.IsAny<EmailMessage>(),
-                cancellationToken))
+            .Setup(x => x.PublishAsync(It.IsAny<EmailMessage>(), cancellationToken))
             .ThrowsAsync(new InvalidOperationException("Queue unavailable."));
 
-        var options = Options.Create(new EmailProcessingOptions
-        {
-            ApplicationMaxEmailsPerSecond = 10,
-            ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3
-        });
+        var options = Options.Create(
+            new EmailProcessingOptions
+            {
+                ApplicationMaxEmailsPerSecond = 10,
+                ApplicationRateLimitQueueLimit = 100,
+                MaxOutboxRetries = 3,
+            }
+        );
 
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
             metricsRecorder.Object,
             options,
-            NullLogger<EmailOutboxProcessor>.Instance);
+            NullLogger<EmailOutboxProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(cancellationToken);
@@ -178,19 +155,14 @@ public sealed class EmailOutboxProcessorTests
         result.Failed.Should().Be(1);
 
         outboxRepository.Verify(
-            x => x.IncrementRetryAsync(
-                outbox.Id,
-                lockToken,
-                "Queue unavailable.",
-                cancellationToken),
-            Times.Once);
+            x => x.IncrementRetryAsync(outbox.Id, lockToken, "Queue unavailable.", cancellationToken),
+            Times.Once
+        );
 
         outboxRepository.Verify(
-            x => x.MarkPublishedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.MarkPublishedAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailPublished(), Times.Never);
     }
@@ -205,16 +177,12 @@ public sealed class EmailOutboxProcessorTests
         var email = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var outbox = new EmailOutboxEntity
@@ -223,7 +191,7 @@ public sealed class EmailOutboxProcessorTests
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
             RetryCount = 2,
-            ProcessingLockToken = lockToken
+            ProcessingLockToken = lockToken,
         };
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
@@ -231,31 +199,29 @@ public sealed class EmailOutboxProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
-            .Setup(x => x.ClaimPendingAsync(
-                It.IsAny<int>(),
-                It.IsAny<DateTime>(),
-                cancellationToken))
+            .Setup(x => x.ClaimPendingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), cancellationToken))
             .ReturnsAsync([outbox]);
 
         queuePublisher
-            .Setup(x => x.PublishAsync(
-                It.IsAny<EmailMessage>(),
-                cancellationToken))
+            .Setup(x => x.PublishAsync(It.IsAny<EmailMessage>(), cancellationToken))
             .ThrowsAsync(new InvalidOperationException("Queue unavailable."));
 
-        var options = Options.Create(new EmailProcessingOptions
-        {
-            ApplicationMaxEmailsPerSecond = 10,
-            ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3
-        });
+        var options = Options.Create(
+            new EmailProcessingOptions
+            {
+                ApplicationMaxEmailsPerSecond = 10,
+                ApplicationRateLimitQueueLimit = 100,
+                MaxOutboxRetries = 3,
+            }
+        );
 
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
             metricsRecorder.Object,
             options,
-            NullLogger<EmailOutboxProcessor>.Instance);
+            NullLogger<EmailOutboxProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(cancellationToken);
@@ -266,20 +232,20 @@ public sealed class EmailOutboxProcessorTests
         result.Failed.Should().Be(1);
 
         outboxRepository.Verify(
-            x => x.MarkFailedAsync(
-                outbox.Id,
-                lockToken,
-                "Queue unavailable.",
-                cancellationToken),
-            Times.Once);
+            x => x.MarkFailedAsync(outbox.Id, lockToken, "Queue unavailable.", cancellationToken),
+            Times.Once
+        );
 
         outboxRepository.Verify(
-            x => x.IncrementRetryAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.IncrementRetryAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailPublished(), Times.Never);
     }
@@ -296,7 +262,7 @@ public sealed class EmailOutboxProcessorTests
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = "null",
             CreatedUtc = DateTime.UtcNow,
-            ProcessingLockToken = lockToken
+            ProcessingLockToken = lockToken,
         };
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
@@ -304,25 +270,25 @@ public sealed class EmailOutboxProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
-            .Setup(x => x.ClaimPendingAsync(
-                It.IsAny<int>(),
-                It.IsAny<DateTime>(),
-                cancellationToken))
+            .Setup(x => x.ClaimPendingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), cancellationToken))
             .ReturnsAsync([outbox]);
 
-        var options = Options.Create(new EmailProcessingOptions
-        {
-            ApplicationMaxEmailsPerSecond = 10,
-            ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3
-        });
+        var options = Options.Create(
+            new EmailProcessingOptions
+            {
+                ApplicationMaxEmailsPerSecond = 10,
+                ApplicationRateLimitQueueLimit = 100,
+                MaxOutboxRetries = 3,
+            }
+        );
 
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
             metricsRecorder.Object,
             options,
-            NullLogger<EmailOutboxProcessor>.Instance);
+            NullLogger<EmailOutboxProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(cancellationToken);
@@ -333,18 +299,14 @@ public sealed class EmailOutboxProcessorTests
         result.Failed.Should().Be(1);
 
         outboxRepository.Verify(
-            x => x.MarkFailedAsync(
-                outbox.Id,
-                lockToken,
-                "Email payload was null.",
-                cancellationToken),
-            Times.Once);
+            x => x.MarkFailedAsync(outbox.Id, lockToken, "Email payload was null.", cancellationToken),
+            Times.Once
+        );
 
         queuePublisher.Verify(
-            x => x.PublishAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.PublishAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
         metricsRecorder.Verify(x => x.EmailPublished(), Times.Never);
     }
@@ -361,7 +323,7 @@ public sealed class EmailOutboxProcessorTests
             EmailMessageId = Guid.NewGuid(),
             PayloadJson = "{",
             CreatedUtc = DateTime.UtcNow,
-            ProcessingLockToken = lockToken
+            ProcessingLockToken = lockToken,
         };
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
@@ -369,25 +331,25 @@ public sealed class EmailOutboxProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
-            .Setup(x => x.ClaimPendingAsync(
-                It.IsAny<int>(),
-                It.IsAny<DateTime>(),
-                cancellationToken))
+            .Setup(x => x.ClaimPendingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), cancellationToken))
             .ReturnsAsync([outbox]);
 
-        var options = Options.Create(new EmailProcessingOptions
-        {
-            ApplicationMaxEmailsPerSecond = 10,
-            ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3
-        });
+        var options = Options.Create(
+            new EmailProcessingOptions
+            {
+                ApplicationMaxEmailsPerSecond = 10,
+                ApplicationRateLimitQueueLimit = 100,
+                MaxOutboxRetries = 3,
+            }
+        );
 
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
             metricsRecorder.Object,
             options,
-            NullLogger<EmailOutboxProcessor>.Instance);
+            NullLogger<EmailOutboxProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(cancellationToken);
@@ -398,18 +360,20 @@ public sealed class EmailOutboxProcessorTests
         result.Failed.Should().Be(1);
 
         outboxRepository.Verify(
-            x => x.IncrementRetryAsync(
-                outbox.Id,
-                lockToken,
-                It.Is<string>(error => !string.IsNullOrWhiteSpace(error)),
-                cancellationToken),
-            Times.Once);
+            x =>
+                x.IncrementRetryAsync(
+                    outbox.Id,
+                    lockToken,
+                    It.Is<string>(error => !string.IsNullOrWhiteSpace(error)),
+                    cancellationToken
+                ),
+            Times.Once
+        );
 
         queuePublisher.Verify(
-            x => x.PublishAsync(
-                It.IsAny<EmailMessage>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.PublishAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -422,16 +386,12 @@ public sealed class EmailOutboxProcessorTests
         var email = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var outbox = new EmailOutboxEntity
@@ -439,7 +399,7 @@ public sealed class EmailOutboxProcessorTests
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
-            ProcessingLockToken = lockToken
+            ProcessingLockToken = lockToken,
         };
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
@@ -447,38 +407,31 @@ public sealed class EmailOutboxProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
-            .Setup(x => x.ClaimPendingAsync(
-                It.IsAny<int>(),
-                It.IsAny<DateTime>(),
-                cancellationToken))
+            .Setup(x => x.ClaimPendingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), cancellationToken))
             .ReturnsAsync([outbox]);
 
         queuePublisher
-            .Setup(x => x.PublishAsync(
-                It.IsAny<EmailMessage>(),
-                cancellationToken))
+            .Setup(x => x.PublishAsync(It.IsAny<EmailMessage>(), cancellationToken))
             .ReturnsAsync("queue-message-123");
 
-        outboxRepository
-            .Setup(x => x.MarkPublishedAsync(
-                outbox.Id,
-                lockToken,
-                cancellationToken))
-            .ReturnsAsync(false);
+        outboxRepository.Setup(x => x.MarkPublishedAsync(outbox.Id, lockToken, cancellationToken)).ReturnsAsync(false);
 
-        var options = Options.Create(new EmailProcessingOptions
-        {
-            ApplicationMaxEmailsPerSecond = 10,
-            ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3
-        });
+        var options = Options.Create(
+            new EmailProcessingOptions
+            {
+                ApplicationMaxEmailsPerSecond = 10,
+                ApplicationRateLimitQueueLimit = 100,
+                MaxOutboxRetries = 3,
+            }
+        );
 
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
             metricsRecorder.Object,
             options,
-            NullLogger<EmailOutboxProcessor>.Instance);
+            NullLogger<EmailOutboxProcessor>.Instance
+        );
 
         // Act
         var result = await processor.ProcessAsync(cancellationToken);
@@ -489,30 +442,33 @@ public sealed class EmailOutboxProcessorTests
         result.Failed.Should().Be(1);
 
         queuePublisher.Verify(
-            x => x.PublishAsync(
-                It.Is<EmailMessage>(m => m.Id == email.Id),
-                cancellationToken),
-            Times.Once);
+            x => x.PublishAsync(It.Is<EmailMessage>(m => m.Id == email.Id), cancellationToken),
+            Times.Once
+        );
+
+        outboxRepository.Verify(x => x.MarkPublishedAsync(outbox.Id, lockToken, cancellationToken), Times.Once);
 
         outboxRepository.Verify(
-            x => x.MarkPublishedAsync(outbox.Id, lockToken, cancellationToken),
-            Times.Once);
+            x =>
+                x.IncrementRetryAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         outboxRepository.Verify(
-            x => x.IncrementRetryAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
-
-        outboxRepository.Verify(
-            x => x.MarkFailedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.MarkFailedAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -525,16 +481,12 @@ public sealed class EmailOutboxProcessorTests
         var email = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "sender@example.com",
-                DisplayName: "Sender"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "sender@example.com", DisplayName: "Sender"),
             Subject = "Integration test",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var outbox = new EmailOutboxEntity
@@ -542,7 +494,7 @@ public sealed class EmailOutboxProcessorTests
             EmailMessageId = email.Id,
             PayloadJson = JsonSerializer.Serialize(email),
             CreatedUtc = DateTime.UtcNow,
-            ProcessingLockToken = lockToken
+            ProcessingLockToken = lockToken,
         };
 
         var outboxRepository = new Mock<IEmailOutboxRepository>();
@@ -550,31 +502,29 @@ public sealed class EmailOutboxProcessorTests
         var metricsRecorder = new Mock<IMetricsRecorder>();
 
         outboxRepository
-            .Setup(x => x.ClaimPendingAsync(
-                It.IsAny<int>(),
-                It.IsAny<DateTime>(),
-                cancellationToken))
+            .Setup(x => x.ClaimPendingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), cancellationToken))
             .ReturnsAsync([outbox]);
 
         queuePublisher
-            .Setup(x => x.PublishAsync(
-                It.IsAny<EmailMessage>(),
-                cancellationToken))
+            .Setup(x => x.PublishAsync(It.IsAny<EmailMessage>(), cancellationToken))
             .ThrowsAsync(new OperationCanceledException(cancellationToken));
 
-        var options = Options.Create(new EmailProcessingOptions
-        {
-            ApplicationMaxEmailsPerSecond = 10,
-            ApplicationRateLimitQueueLimit = 100,
-            MaxOutboxRetries = 3
-        });
+        var options = Options.Create(
+            new EmailProcessingOptions
+            {
+                ApplicationMaxEmailsPerSecond = 10,
+                ApplicationRateLimitQueueLimit = 100,
+                MaxOutboxRetries = 3,
+            }
+        );
 
         var processor = new EmailOutboxProcessor(
             outboxRepository.Object,
             queuePublisher.Object,
             metricsRecorder.Object,
             options,
-            NullLogger<EmailOutboxProcessor>.Instance);
+            NullLogger<EmailOutboxProcessor>.Instance
+        );
 
         // Act
         var act = () => processor.ProcessAsync(cancellationToken);
@@ -583,26 +533,30 @@ public sealed class EmailOutboxProcessorTests
         await act.Should().ThrowAsync<OperationCanceledException>();
 
         outboxRepository.Verify(
-            x => x.IncrementRetryAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.IncrementRetryAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         outboxRepository.Verify(
-            x => x.MarkFailedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<string>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x =>
+                x.MarkFailedAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<string>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
 
         outboxRepository.Verify(
-            x => x.MarkPublishedAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<Guid>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.MarkPublishedAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 }

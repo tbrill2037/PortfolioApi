@@ -17,7 +17,8 @@ public sealed class CreateUserCommandHandler(IIdentityService identityService) :
             request.FirstName,
             request.LastName,
             request.FullName,
-            request.Roles);
+            request.Roles
+        );
 
         return created.isSucceed ? 1 : 0;
     }

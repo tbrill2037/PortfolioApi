@@ -22,20 +22,22 @@ public sealed class EmailQueue(
     IHttpContextAccessor httpContextAccessor,
     IEmailOutboxNotifier outboxNotifier,
     IMetricsRecorder metricsRecorder,
-    ILogger<EmailQueue> logger)
-    : IEmailQueue
+    ILogger<EmailQueue> logger
+) : IEmailQueue
 {
     public async Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken)
     {
-        using var scope = logger.BeginScope(new Dictionary<string, object?>
-        {
-            [LoggingProperties.Operation] = LoggingOperations.QueueEmail,
-            [LoggingProperties.EmailId] = message.Id,
-            [LoggingProperties.CorrelationId] = message.CorrelationId,
-            [LoggingProperties.CampaignId] = message.CampaignId,
-            [LoggingProperties.EmailTemplateType] = message.TemplateType,
-            [LoggingProperties.RequestId] = httpContextAccessor.HttpContext?.TraceIdentifier,
-        });
+        using var scope = logger.BeginScope(
+            new Dictionary<string, object?>
+            {
+                [LoggingProperties.Operation] = LoggingOperations.QueueEmail,
+                [LoggingProperties.EmailId] = message.Id,
+                [LoggingProperties.CorrelationId] = message.CorrelationId,
+                [LoggingProperties.CampaignId] = message.CampaignId,
+                [LoggingProperties.EmailTemplateType] = message.TemplateType,
+                [LoggingProperties.RequestId] = httpContextAccessor.HttpContext?.TraceIdentifier,
+            }
+        );
 
         logger.LogInformation("{EventName} | Queue request received.", EmailLogEvents.Queue.QueueRequested);
 
@@ -58,17 +60,21 @@ public sealed class EmailQueue(
                     if (existingEmail.CampaignId != message.CampaignId)
                     {
                         throw new InvalidOperationException(
-                            $"Email {message.Id} already exists but belongs to a different campaign.");
+                            $"Email {message.Id} already exists but belongs to a different campaign."
+                        );
                     }
 
                     if (message.CampaignRecipientId.HasValue && campaignRecipient?.EmailMessageId != message.Id)
                     {
                         throw new InvalidOperationException(
-                            $"Email {message.Id} already exists but is not associated with campaign recipient {message.CampaignRecipientId}.");
+                            $"Email {message.Id} already exists but is not associated with campaign recipient {message.CampaignRecipientId}."
+                        );
                     }
 
                     logger.LogInformation(
-                        "{EventName} | Email already exists. Skipping duplicate enqueue.", EmailLogEvents.Queue.EmailPersisted);
+                        "{EventName} | Email already exists. Skipping duplicate enqueue.",
+                        EmailLogEvents.Queue.EmailPersisted
+                    );
 
                     await transaction.CommitAsync(cancellationToken);
 
@@ -95,7 +101,7 @@ public sealed class EmailQueue(
                     TemplateType = message.TemplateType,
                     TemplatePath = message.TemplatePath,
                     Status = EmailStatus.Pending,
-                    RetryCount = 0
+                    RetryCount = 0,
                 };
 
                 await emailRepository.AddAsync(emailEntity, cancellationToken);
@@ -129,7 +135,8 @@ public sealed class EmailQueue(
                 logger.LogError(
                     ex,
                     "{EventName} | Failed to persist email in outbox.",
-                    EmailLogEvents.Queue.PersistenceFailed);
+                    EmailLogEvents.Queue.PersistenceFailed
+                );
 
                 await transaction.RollbackAsync(CancellationToken.None);
 
@@ -143,10 +150,7 @@ public sealed class EmailQueue(
         }
         catch (OperationCanceledException ex)
         {
-            logger.LogDebug(
-                ex,
-                "Outbox notification cancelled for email {EmailId}.",
-                message.Id);
+            logger.LogDebug(ex, "Outbox notification cancelled for email {EmailId}.", message.Id);
 
             throw;
         }
@@ -155,35 +159,38 @@ public sealed class EmailQueue(
             logger.LogError(
                 ex,
                 "Failed to notify outbox worker for email {EmailId}. The email remains persisted and will be picked up by scheduled reconciliation.",
-                message.Id);
+                message.Id
+            );
         }
     }
 
     private async Task<EmailCampaignRecipientEntity?> GetCampaignRecipientAsync(
         EmailMessage message,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (message.CampaignRecipientId is null)
             return null;
 
         var recipient = await dbContext.EmailCampaignRecipients.SingleOrDefaultAsync(
             x => x.Id == message.CampaignRecipientId.Value,
-            cancellationToken);
+            cancellationToken
+        );
 
         switch (recipient)
         {
             case null:
-                throw new InvalidOperationException(
-                    $"Campaign recipient {message.CampaignRecipientId} was not found.");
+                throw new InvalidOperationException($"Campaign recipient {message.CampaignRecipientId} was not found.");
 
             case { CampaignId: var campaignId } when campaignId != message.CampaignId:
                 throw new InvalidOperationException(
-                    $"Campaign recipient {recipient.Id} does not belong to campaign {message.CampaignId}.");
+                    $"Campaign recipient {recipient.Id} does not belong to campaign {message.CampaignId}."
+                );
 
-            case { EmailMessageId: var emailId }
-                when emailId.HasValue && emailId != message.Id:
+            case { EmailMessageId: var emailId } when emailId.HasValue && emailId != message.Id:
                 throw new InvalidOperationException(
-                    $"Campaign recipient {recipient.Id} is already associated with another email.");
+                    $"Campaign recipient {recipient.Id} is already associated with another email."
+                );
 
             case { Status: EmailCampaignRecipientStatus.Pending }:
                 break;
@@ -195,7 +202,8 @@ public sealed class EmailQueue(
 
             default:
                 throw new InvalidOperationException(
-                    $"Campaign recipient {recipient.Id} cannot be queued from status {recipient.Status}.");
+                    $"Campaign recipient {recipient.Id} cannot be queued from status {recipient.Status}."
+                );
         }
 
         return recipient;

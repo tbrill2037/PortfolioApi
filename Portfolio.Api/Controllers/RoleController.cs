@@ -36,7 +36,9 @@ public class RoleController(IMediator mediator) : ControllerBase
     {
         var roleList = await mediator.Send(new GetRoleQuery());
 
-        return Ok(ApiResponseFactory.Success(roleList, "All roles retrieved successfully.", HttpContext.TraceIdentifier));
+        return Ok(
+            ApiResponseFactory.Success(roleList, "All roles retrieved successfully.", HttpContext.TraceIdentifier)
+        );
     }
 
     [HttpGet("{id}")]

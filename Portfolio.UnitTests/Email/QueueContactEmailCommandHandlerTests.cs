@@ -1,5 +1,4 @@
-﻿
-using AutoMapper;
+﻿using AutoMapper;
 using FluentAssertions;
 using Moq;
 using Portfolio.Application.Commands.Email.Contact;
@@ -23,7 +22,8 @@ public sealed class QueueContactEmailCommandHandlerTests
         _handler = new QueueContactEmailCommandHandler(
             _emailDispatcher.Object,
             _turnstileValidator.Object,
-            _mapper.Object);
+            _mapper.Object
+        );
     }
 
     [Fact]
@@ -36,31 +36,23 @@ public sealed class QueueContactEmailCommandHandlerTests
             Name = "Test User",
             Email = "test@example.com",
             Message = "Test message",
-            TurnstileToken = "test-token"
+            TurnstileToken = "test-token",
         };
 
         _turnstileValidator
-            .Setup(x => x.ValidateAsync(
-                command.TurnstileToken,
-                "contact",
-                cancellationToken))
+            .Setup(x => x.ValidateAsync(command.TurnstileToken, "contact", cancellationToken))
             .ThrowsAsync(new HttpRequestException("Cloudflare is unavailable."));
 
         var act = async () => await _handler.Handle(command, cancellationToken);
 
-        await act.Should()
-            .ThrowAsync<HttpRequestException>()
-            .WithMessage("Cloudflare is unavailable.");
+        await act.Should().ThrowAsync<HttpRequestException>().WithMessage("Cloudflare is unavailable.");
 
         _emailDispatcher.Verify(
-            x => x.QueueContactEmailAsync(
-                It.IsAny<ContactEmailRequest>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.QueueContactEmailAsync(It.IsAny<ContactEmailRequest>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
 
-        _mapper.Verify(
-            x => x.Map<ContactEmailRequest>(It.IsAny<QueueContactEmailCommand>()),
-            Times.Never);
+        _mapper.Verify(x => x.Map<ContactEmailRequest>(It.IsAny<QueueContactEmailCommand>()), Times.Never);
     }
 
     [Fact]
@@ -73,31 +65,24 @@ public sealed class QueueContactEmailCommandHandlerTests
             Name = "Test User",
             Email = "test@example.com",
             Message = "Test message",
-            TurnstileToken = "invalid-token"
+            TurnstileToken = "invalid-token",
         };
 
         _turnstileValidator
-            .Setup(x => x.ValidateAsync(
-                command.TurnstileToken,
-                "contact",
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.ValidateAsync(command.TurnstileToken, "contact", It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         var act = async () => await _handler.Handle(command, cancellationToken);
 
-        var exception = await act.Should()
-            .ThrowAsync<Portfolio.Application.Common.Exceptions.ValidationException>();
+        var exception = await act.Should().ThrowAsync<Portfolio.Application.Common.Exceptions.ValidationException>();
 
-        exception.Which.Errors.Should()
-            .ContainKey(nameof(command.TurnstileToken));
+        exception.Which.Errors.Should().ContainKey(nameof(command.TurnstileToken));
 
-        exception.Which.Errors[nameof(command.TurnstileToken)].Should()
-            .Contain("Invalid turnstile token.");
+        exception.Which.Errors[nameof(command.TurnstileToken)].Should().Contain("Invalid turnstile token.");
 
         _emailDispatcher.Verify(
-            x => x.QueueContactEmailAsync(
-                It.IsAny<ContactEmailRequest>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+            x => x.QueueContactEmailAsync(It.IsAny<ContactEmailRequest>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 }

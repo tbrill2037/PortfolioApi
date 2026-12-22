@@ -11,8 +11,8 @@ namespace Portfolio.Infra.AWS.Services.Lambda;
 /// </summary>
 public sealed class LambdaExecutionTimeoutProvider(
     IOptions<LambdaOptions> lambdaOptions,
-    IOptions<EnvironmentOptions> environmentOptions)
-    : IExecutionTimeoutProvider
+    IOptions<EnvironmentOptions> environmentOptions
+) : IExecutionTimeoutProvider
 {
     /// <summary>
     /// Creates a cancellation timeout based on the remaining Lambda execution time.

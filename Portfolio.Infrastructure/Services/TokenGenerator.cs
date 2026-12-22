@@ -9,12 +9,7 @@ namespace Portfolio.Infra.Services;
 /// <summary>
 /// Generates JWT authentication tokens for authenticated users.
 /// </summary>
-public class TokenGenerator(
-    string key,
-    string issuer,
-    string audience,
-    double expiryMinutes)
-    : ITokenGenerator
+public class TokenGenerator(string key, string issuer, string audience, double expiryMinutes) : ITokenGenerator
 {
     /// <summary>
     /// Generates a JWT token containing user identity and role claims.
@@ -30,7 +25,7 @@ public class TokenGenerator(
             new Claim(JwtRegisteredClaimNames.Sub, userName),
             new Claim(JwtRegisteredClaimNames.Jti, userId),
             new Claim(ClaimTypes.Name, userName),
-            new Claim("UserId", userId)
+            new Claim("UserId", userId),
         };
 
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
@@ -40,7 +35,8 @@ public class TokenGenerator(
             audience: audience,
             claims: claims,
             expires: DateTime.Now.AddMinutes(expiryMinutes),
-            signingCredentials: signingCredentials);
+            signingCredentials: signingCredentials
+        );
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }

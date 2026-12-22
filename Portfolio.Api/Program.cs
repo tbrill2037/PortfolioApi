@@ -1,4 +1,5 @@
 using Portfolio.Api;
+using Portfolio.Api.ExceptionHandling;
 using Portfolio.Api.Extensions;
 using Portfolio.Application;
 using Portfolio.Application.Common.Logging;
@@ -9,6 +10,10 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Exception handling
+builder.Services.AddApiProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+
 if (!builder.Environment.IsDevelopment())
 {
     // Load secrets from AWS Secrets Manager into the configuration.
@@ -17,12 +22,11 @@ if (!builder.Environment.IsDevelopment())
 
 // ASP.NET Core
 builder.Services.ConfigureForwardedHeaders();
-builder.Services.AddApiControllers();
 builder.Services.AddHealthChecks();
-builder.Services.AddApiProblemDetails();
 builder.Services.AddOpenAPIServices(builder.Configuration, builder.Environment);
 builder.Services.AddAWSLambdaHosting(LambdaEventSource.HttpApi);
 builder.Services.AddOpenTelemetryInstrumentation();
+builder.Services.AddApiControllers();
 
 // Cross-cutting
 builder.Services.AddApiCors(builder.Configuration);
@@ -49,9 +53,7 @@ app.MapScalarApiReference(options =>
     options
         .WithTitle("Portfolio API")
         .WithTheme(ScalarTheme.DeepSpace)
-        .WithDefaultHttpClient(
-            ScalarTarget.CSharp,
-            ScalarClient.HttpClient);
+        .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
 });
 
 app.Run();

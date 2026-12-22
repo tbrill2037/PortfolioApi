@@ -9,15 +9,14 @@ public static class ApplicationBuilderExtensions
 {
     public static WebApplication UseApiMiddleware(this WebApplication app)
     {
+        app.UseMiddleware<ApiRequestMetricsMiddleware>();
+        app.UseExceptionHandler();
         app.UseStatusCodePages();
 
         app.UseForwardedHeaders();
         app.UseHttpsRedirection();
 
         app.UseRouting();
-
-        app.UseMiddleware<ApiRequestMetricsMiddleware>();
-        app.UseMiddleware<ApiExceptionMiddleware>();
 
         app.UseCors("CorsPolicy");
         app.UseRateLimiter();

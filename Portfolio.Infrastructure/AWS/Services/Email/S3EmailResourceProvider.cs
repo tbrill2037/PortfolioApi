@@ -21,12 +21,9 @@ public sealed class S3EmailResourceProvider(IAmazonS3 s3, IOptions<S3Options> op
     public async Task<byte[]> GetAsync(EmailResource resource, CancellationToken cancellationToken)
     {
         using var response = await s3.GetObjectAsync(
-            new GetObjectRequest
-            {
-                BucketName = options.Value.BucketName,
-                Key = resource.ResourceKey
-            },
-            cancellationToken);
+            new GetObjectRequest { BucketName = options.Value.BucketName, Key = resource.ResourceKey },
+            cancellationToken
+        );
 
         using var memory = new MemoryStream();
 

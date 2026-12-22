@@ -1,6 +1,7 @@
 ﻿namespace Portfolio.Domain.Repositories.Query.Base;
 
-public interface IQueryRepository<T> where T : class
+public interface IQueryRepository<T>
+    where T : class
 {
     Task<T?> GetByIdAsync(object id, CancellationToken cancellationToken);
 

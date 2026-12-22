@@ -5,16 +5,11 @@
 /// </summary>
 public abstract class EmailException : Exception
 {
-    protected EmailException()
-    {
-    }
+    protected EmailException() { }
 
     protected EmailException(string message)
-        : base(message)
-    {
-    }
+        : base(message) { }
 
-    protected EmailException(string message, Exception innerException) : base(message, innerException)
-    {
-    }
+    protected EmailException(string message, Exception innerException)
+        : base(message, innerException) { }
 }

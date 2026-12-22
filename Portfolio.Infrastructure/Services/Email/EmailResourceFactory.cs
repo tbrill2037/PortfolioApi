@@ -22,7 +22,7 @@ public static class EmailResourceFactory
             ResourceKey = $"{ResourceRoot}.{fileName}",
             Type = EmailResourceType.Embedded,
             ContentId = contentId,
-            IsInline = true
+            IsInline = true,
         };
     }
 
@@ -34,7 +34,8 @@ public static class EmailResourceFactory
         string contentType,
         string key,
         bool isInline = false,
-        string? contentId = null)
+        string? contentId = null
+    )
     {
         return new EmailResource
         {
@@ -43,7 +44,7 @@ public static class EmailResourceFactory
             ResourceKey = key,
             Type = EmailResourceType.External,
             ContentId = contentId,
-            IsInline = isInline
+            IsInline = isInline,
         };
     }
 
@@ -60,7 +61,7 @@ public static class EmailResourceFactory
             ".jpg" => "image/jpeg",
             ".jpeg" => "image/jpeg",
             ".gif" => "image/gif",
-            _ => throw new NotSupportedException($"Unsupported email resource type: {fileName}")
+            _ => throw new NotSupportedException($"Unsupported email resource type: {fileName}"),
         };
     }
 }

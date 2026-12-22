@@ -9,13 +9,9 @@ public sealed class GetApiMonitoringOverviewQueryValidator : AbstractValidator<G
 {
     public GetApiMonitoringOverviewQueryValidator()
     {
-        RuleFor(x => x.StartUtc)
-            .Must(x => x.Kind == DateTimeKind.Utc)
-            .WithMessage("The start date must be UTC.");
+        RuleFor(x => x.StartUtc).Must(x => x.Kind == DateTimeKind.Utc).WithMessage("The start date must be UTC.");
 
-        RuleFor(x => x.EndUtc)
-            .Must(x => x.Kind == DateTimeKind.Utc)
-            .WithMessage("The end date must be UTC.");
+        RuleFor(x => x.EndUtc).Must(x => x.Kind == DateTimeKind.Utc).WithMessage("The end date must be UTC.");
 
         RuleFor(x => x.EndUtc)
             .GreaterThan(x => x.StartUtc)

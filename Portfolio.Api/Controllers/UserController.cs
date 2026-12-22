@@ -35,7 +35,9 @@ public class UserController(IMediator mediator) : ControllerBase
     {
         var userList = await mediator.Send(new GetUserQuery());
 
-        return Ok(ApiResponseFactory.Success(userList, "All users retrieved successfully.", HttpContext.TraceIdentifier));
+        return Ok(
+            ApiResponseFactory.Success(userList, "All users retrieved successfully.", HttpContext.TraceIdentifier)
+        );
     }
 
     [HttpDelete("Delete/{userId}")]
@@ -53,7 +55,9 @@ public class UserController(IMediator mediator) : ControllerBase
     {
         var userDetails = await mediator.Send(new GetUserDetailsQuery(userId));
 
-        return Ok(ApiResponseFactory.Success(userDetails, "User details retrieved successfully.", HttpContext.TraceIdentifier));
+        return Ok(
+            ApiResponseFactory.Success(userDetails, "User details retrieved successfully.", HttpContext.TraceIdentifier)
+        );
     }
 
     [HttpGet("GetUserDetailsByUserName/{userName}")]
@@ -62,7 +66,9 @@ public class UserController(IMediator mediator) : ControllerBase
     {
         var userDetails = await mediator.Send(new GetUserDetailsByUserNameQuery(userName));
 
-        return Ok(ApiResponseFactory.Success(userDetails, "User details retrieved successfully.", HttpContext.TraceIdentifier));
+        return Ok(
+            ApiResponseFactory.Success(userDetails, "User details retrieved successfully.", HttpContext.TraceIdentifier)
+        );
     }
 
     [HttpPost("AssignRoles")]
@@ -89,7 +95,13 @@ public class UserController(IMediator mediator) : ControllerBase
     {
         var userDetailsList = await mediator.Send(new GetAllUsersDetailsQuery());
 
-        return Ok(ApiResponseFactory.Success(userDetailsList, "All user details retrieved successfully.", HttpContext.TraceIdentifier));
+        return Ok(
+            ApiResponseFactory.Success(
+                userDetailsList,
+                "All user details retrieved successfully.",
+                HttpContext.TraceIdentifier
+            )
+        );
     }
 
     [HttpPut("EditUserProfile/{id}")]

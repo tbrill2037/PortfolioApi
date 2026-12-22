@@ -8,18 +8,12 @@ public interface IEmailViewRenderer
     /// <summary>
     /// Renders a full email template with the provided model.
     /// </summary>
-    Task<string> RenderAsync(
-        string templatePath,
-        object model,
-        CancellationToken cancellationToken);
+    Task<string> RenderAsync(string templatePath, object model, CancellationToken cancellationToken);
 
     /// <summary>
     /// Renders a partial email template with the provided model.
     /// </summary>
-    Task<string> RenderPartialAsync(
-        string templatePath,
-        object model,
-        CancellationToken cancellationToken);
+    Task<string> RenderPartialAsync(string templatePath, object model, CancellationToken cancellationToken);
 
     /// <summary>
     /// Renders an email layout using the provided content sections.
@@ -28,5 +22,6 @@ public interface IEmailViewRenderer
         string bodyContent,
         string header,
         string footer,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken
+    );
 }

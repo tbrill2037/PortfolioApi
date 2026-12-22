@@ -13,8 +13,7 @@ public sealed class SesEventParserTests
         // Arrange
         var timestamp = new DateTime(2026, 11, 25, 15, 30, 0, DateTimeKind.Utc);
 
-        const string sesPayload =
-            """
+        const string sesPayload = """
             {
                 "EventType": "Delivery",
                 "Mail": {
@@ -23,19 +22,21 @@ public sealed class SesEventParserTests
             }
             """;
 
-        var snsPayload = JsonSerializer.Serialize(new
-        {
-            Type = "Notification",
-            MessageId = "sns-message-123",
-            TopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
-            Subject = "Amazon SES Email Event",
-            Message = sesPayload,
-            Timestamp = timestamp,
-            SignatureVersion = "1",
-            Signature = "test-signature",
-            SigningCertURL = "https://example.com/certificate.pem",
-            UnsubscribeURL = "https://example.com/unsubscribe"
-        });
+        var snsPayload = JsonSerializer.Serialize(
+            new
+            {
+                Type = "Notification",
+                MessageId = "sns-message-123",
+                TopicArn = "arn:aws:sns:us-east-1:123456789012:TestEmailEvents",
+                Subject = "Amazon SES Email Event",
+                Message = sesPayload,
+                Timestamp = timestamp,
+                SignatureVersion = "1",
+                Signature = "test-signature",
+                SigningCertURL = "https://example.com/certificate.pem",
+                UnsubscribeURL = "https://example.com/unsubscribe",
+            }
+        );
 
         var parser = new SesEventParser();
 
@@ -61,21 +62,22 @@ public sealed class SesEventParserTests
         var act = () => parser.Parse(payload);
 
         // Assert
-        act.Should()
-            .Throw<JsonException>();
+        act.Should().Throw<JsonException>();
     }
 
     [Fact]
     public void Parse_ShouldThrowWhenSesPayloadIsInvalid()
     {
         // Arrange
-        var snsPayload = JsonSerializer.Serialize(new
-        {
-            Type = "Notification",
-            MessageId = "sns-message-123",
-            Message = "{ invalid json }",
-            Timestamp = DateTime.UtcNow
-        });
+        var snsPayload = JsonSerializer.Serialize(
+            new
+            {
+                Type = "Notification",
+                MessageId = "sns-message-123",
+                Message = "{ invalid json }",
+                Timestamp = DateTime.UtcNow,
+            }
+        );
 
         var parser = new SesEventParser();
 
@@ -83,31 +85,31 @@ public sealed class SesEventParserTests
         var act = () => parser.Parse(snsPayload);
 
         // Assert
-        act.Should()
-            .Throw<JsonException>();
+        act.Should().Throw<JsonException>();
     }
 
     [Fact]
     public void Parse_ShouldThrowWhenSesMessageIdIsMissing()
     {
         // Arrange
-        const string sesPayload =
-            """
-        {
-            "EventType": "Delivery",
-            "Mail": {
-                "MessageId": ""
+        const string sesPayload = """
+            {
+                "EventType": "Delivery",
+                "Mail": {
+                    "MessageId": ""
+                }
             }
-        }
-        """;
+            """;
 
-        var snsPayload = JsonSerializer.Serialize(new
-        {
-            Type = "Notification",
-            MessageId = "sns-message-123",
-            Message = sesPayload,
-            Timestamp = DateTime.UtcNow
-        });
+        var snsPayload = JsonSerializer.Serialize(
+            new
+            {
+                Type = "Notification",
+                MessageId = "sns-message-123",
+                Message = sesPayload,
+                Timestamp = DateTime.UtcNow,
+            }
+        );
 
         var parser = new SesEventParser();
 
@@ -115,32 +117,31 @@ public sealed class SesEventParserTests
         var act = () => parser.Parse(snsPayload);
 
         // Assert
-        act.Should()
-            .Throw<JsonException>()
-            .WithMessage("SES message ID is missing.");
+        act.Should().Throw<JsonException>().WithMessage("SES message ID is missing.");
     }
 
     [Fact]
     public void Parse_ShouldThrowWhenSesMessageIdIsWhitespace()
     {
         // Arrange
-        const string sesPayload =
-            """
-        {
-            "EventType": "Delivery",
-            "Mail": {
-                "MessageId": "   "
+        const string sesPayload = """
+            {
+                "EventType": "Delivery",
+                "Mail": {
+                    "MessageId": "   "
+                }
             }
-        }
-        """;
+            """;
 
-        var snsPayload = JsonSerializer.Serialize(new
-        {
-            Type = "Notification",
-            MessageId = "sns-message-123",
-            Message = sesPayload,
-            Timestamp = DateTime.UtcNow
-        });
+        var snsPayload = JsonSerializer.Serialize(
+            new
+            {
+                Type = "Notification",
+                MessageId = "sns-message-123",
+                Message = sesPayload,
+                Timestamp = DateTime.UtcNow,
+            }
+        );
 
         var parser = new SesEventParser();
 
@@ -148,32 +149,31 @@ public sealed class SesEventParserTests
         var act = () => parser.Parse(snsPayload);
 
         // Assert
-        act.Should()
-            .Throw<JsonException>()
-            .WithMessage("SES message ID is missing.");
+        act.Should().Throw<JsonException>().WithMessage("SES message ID is missing.");
     }
 
     [Fact]
     public void Parse_ShouldMapUnknownEventTypeToUnknown()
     {
         // Arrange
-        const string sesPayload =
-            """
-        {
-            "EventType": "UnknownEvent",
-            "Mail": {
-                "MessageId": "ses-message-123"
+        const string sesPayload = """
+            {
+                "EventType": "UnknownEvent",
+                "Mail": {
+                    "MessageId": "ses-message-123"
+                }
             }
-        }
-        """;
+            """;
 
-        var snsPayload = JsonSerializer.Serialize(new
-        {
-            Type = "Notification",
-            MessageId = "sns-message-123",
-            Message = sesPayload,
-            Timestamp = DateTime.UtcNow
-        });
+        var snsPayload = JsonSerializer.Serialize(
+            new
+            {
+                Type = "Notification",
+                MessageId = "sns-message-123",
+                Message = sesPayload,
+                Timestamp = DateTime.UtcNow,
+            }
+        );
 
         var parser = new SesEventParser();
 
@@ -195,27 +195,22 @@ public sealed class SesEventParserTests
     [InlineData("Click", EmailEventType.Click)]
     [InlineData("DeliveryDelay", EmailEventType.DeliveryDelay)]
     [InlineData("Subscription", EmailEventType.Subscription)]
-    public void Parse_ShouldMapSupportedEventTypes(
-    string eventType,
-    EmailEventType expectedEventType)
+    public void Parse_ShouldMapSupportedEventTypes(string eventType, EmailEventType expectedEventType)
     {
         // Arrange
-        var sesPayload = JsonSerializer.Serialize(new
-        {
-            EventType = eventType,
-            Mail = new
-            {
-                MessageId = "ses-message-123"
-            }
-        });
+        var sesPayload = JsonSerializer.Serialize(
+            new { EventType = eventType, Mail = new { MessageId = "ses-message-123" } }
+        );
 
-        var snsPayload = JsonSerializer.Serialize(new
-        {
-            Type = "Notification",
-            MessageId = "sns-message-123",
-            Message = sesPayload,
-            Timestamp = DateTime.UtcNow
-        });
+        var snsPayload = JsonSerializer.Serialize(
+            new
+            {
+                Type = "Notification",
+                MessageId = "sns-message-123",
+                Message = sesPayload,
+                Timestamp = DateTime.UtcNow,
+            }
+        );
 
         var parser = new SesEventParser();
 

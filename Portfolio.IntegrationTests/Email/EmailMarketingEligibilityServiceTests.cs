@@ -1,5 +1,4 @@
-﻿
-using FluentAssertions;
+﻿using FluentAssertions;
 using Portfolio.Domain.Entities.Email;
 using Portfolio.Domain.Enums.Email;
 using Portfolio.Infra.Data;
@@ -29,7 +28,8 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             user.Id,
             user.Email!,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeTrue();
@@ -42,10 +42,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            masterOptIn: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, masterOptIn: false);
 
         var service = CreateService(dbContext);
 
@@ -54,7 +51,8 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             user.Id,
             user.Email!,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeFalse();
@@ -67,10 +65,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            categoryOptIn: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, categoryOptIn: false);
 
         var service = CreateService(dbContext);
 
@@ -79,7 +74,8 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             user.Id,
             user.Email!,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeFalse();
@@ -94,11 +90,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         await using var dbContext = fixture.CreateDbContext();
         var user = await AddUserWithConsentAsync(dbContext, cancellationToken);
 
-        await AddSuppressionAsync(
-            dbContext,
-            user.Email!,
-            EmailSuppressionReason.HardBounce,
-            cancellationToken);
+        await AddSuppressionAsync(dbContext, user.Email!, EmailSuppressionReason.HardBounce, cancellationToken);
 
         var service = CreateService(dbContext);
 
@@ -107,7 +99,8 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             user.Id,
             user.Email!,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeFalse();
@@ -122,11 +115,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         await using var dbContext = fixture.CreateDbContext();
         var user = await AddUserWithConsentAsync(dbContext, cancellationToken);
 
-        await AddSuppressionAsync(
-            dbContext,
-            user.Email!,
-            EmailSuppressionReason.Complaint,
-            cancellationToken);
+        await AddSuppressionAsync(dbContext, user.Email!, EmailSuppressionReason.Complaint, cancellationToken);
 
         var service = CreateService(dbContext);
 
@@ -135,7 +124,8 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             user.Id,
             user.Email!,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeFalse();
@@ -148,10 +138,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            addCategoryPreference: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, addCategoryPreference: false);
 
         var service = CreateService(dbContext);
 
@@ -160,7 +147,8 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             user.Id,
             user.Email!,
             EmailMarketingCategory.ProductUpdates,
-            cancellationToken);
+            cancellationToken
+        );
 
         // Assert
         result.Should().BeFalse();
@@ -191,10 +179,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            masterOptIn: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, masterOptIn: false);
 
         var service = CreateService(dbContext);
 
@@ -212,10 +197,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            categoryOptIn: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, categoryOptIn: false);
 
         var service = CreateService(dbContext);
 
@@ -233,10 +215,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            addCategoryPreference: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, addCategoryPreference: false);
 
         var service = CreateService(dbContext);
 
@@ -256,11 +235,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         await using var dbContext = fixture.CreateDbContext();
         var user = await AddUserWithConsentAsync(dbContext, cancellationToken);
 
-        await AddSuppressionAsync(
-            dbContext,
-            user.Email!,
-            EmailSuppressionReason.HardBounce,
-            cancellationToken);
+        await AddSuppressionAsync(dbContext, user.Email!, EmailSuppressionReason.HardBounce, cancellationToken);
 
         var service = CreateService(dbContext);
 
@@ -280,11 +255,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         await using var dbContext = fixture.CreateDbContext();
         var user = await AddUserWithConsentAsync(dbContext, cancellationToken);
 
-        await AddSuppressionAsync(
-            dbContext,
-            user.Email!,
-            EmailSuppressionReason.Complaint,
-            cancellationToken);
+        await AddSuppressionAsync(dbContext, user.Email!, EmailSuppressionReason.Complaint, cancellationToken);
 
         var service = CreateService(dbContext);
 
@@ -302,10 +273,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            emailConfirmed: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, emailConfirmed: false);
 
         var service = CreateService(dbContext);
 
@@ -323,10 +291,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         var cancellationToken = TestContext.Current.CancellationToken;
 
         await using var dbContext = fixture.CreateDbContext();
-        var user = await AddUserWithConsentAsync(
-            dbContext,
-            cancellationToken,
-            includeEmail: false);
+        var user = await AddUserWithConsentAsync(dbContext, cancellationToken, includeEmail: false);
 
         var service = CreateService(dbContext);
 
@@ -354,7 +319,8 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         bool categoryOptIn = true,
         bool addCategoryPreference = true,
         bool emailConfirmed = true,
-        bool includeEmail = true)
+        bool includeEmail = true
+    )
     {
         var userId = Guid.NewGuid().ToString();
         var userName = $"eligibility-{Guid.NewGuid():N}";
@@ -370,14 +336,10 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             NormalizedUserName = userName.ToUpperInvariant(),
             Email = email,
             NormalizedEmail = email?.ToUpperInvariant(),
-            EmailConfirmed = emailConfirmed
+            EmailConfirmed = emailConfirmed,
         };
 
-        var preference = new UserEmailPreferenceEntity
-        {
-            UserId = user.Id,
-            MarketingOptIn = masterOptIn
-        };
+        var preference = new UserEmailPreferenceEntity { UserId = user.Id, MarketingOptIn = masterOptIn };
 
         await dbContext.Users.AddAsync(user, cancellationToken);
         await dbContext.UserEmailPreferences.AddAsync(preference, cancellationToken);
@@ -388,7 +350,7 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
             {
                 UserId = user.Id,
                 Category = EmailMarketingCategory.ProductUpdates,
-                IsOptedIn = categoryOptIn
+                IsOptedIn = categoryOptIn,
             };
 
             await dbContext.UserEmailCategoryPreferences.AddAsync(categoryPreference, cancellationToken);
@@ -403,14 +365,15 @@ public sealed class EmailMarketingEligibilityServiceTests(PostgreSqlFixtures fix
         ApplicationDbContext dbContext,
         string email,
         EmailSuppressionReason reason,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var suppression = new EmailSuppressionEntity
         {
             NormalizedEmailAddress = email.Trim().ToUpperInvariant(),
             Reason = reason,
             CreatedUtc = DateTime.UtcNow,
-            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}"
+            ProviderMessageId = $"provider-message-{Guid.NewGuid():N}",
         };
 
         await dbContext.EmailSuppressions.AddAsync(suppression, cancellationToken);

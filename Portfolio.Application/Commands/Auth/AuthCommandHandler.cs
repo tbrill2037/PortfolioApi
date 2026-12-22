@@ -33,7 +33,7 @@ public sealed class AuthCommandHandler(IIdentityService identityService, ITokenG
         {
             UserId = userId,
             Name = userName,
-            Token = token
+            Token = token,
         };
     }
 }

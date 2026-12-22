@@ -25,43 +25,38 @@ public sealed class SqsEmailQueuePublisherTests
 
         var sqs = new Mock<IAmazonSQS>();
 
-        var options = Options.Create(new SqsOptions
-        {
-            EmailQueueUrl = queueUrl,
-            OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
-            OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
-            EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
-            EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue"
-        });
+        var options = Options.Create(
+            new SqsOptions
+            {
+                EmailQueueUrl = queueUrl,
+                OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
+                OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
+                EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
+                EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue",
+            }
+        );
 
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "noreply@example.com",
-                DisplayName: "Portfolio Studio"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "noreply@example.com", DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         SendMessageRequest? capturedRequest = null;
 
-        sqs.Setup(x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                cancellationToken))
-            .Callback<SendMessageRequest, CancellationToken>((request, _) =>
-            {
-                capturedRequest = request;
-            })
-            .ReturnsAsync(new SendMessageResponse
-            {
-                MessageId = messageId
-            });
+        sqs.Setup(x => x.SendMessageAsync(It.IsAny<SendMessageRequest>(), cancellationToken))
+            .Callback<SendMessageRequest, CancellationToken>(
+                (request, _) =>
+                {
+                    capturedRequest = request;
+                }
+            )
+            .ReturnsAsync(new SendMessageResponse { MessageId = messageId });
 
         var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
@@ -75,7 +70,8 @@ public sealed class SqsEmailQueuePublisherTests
 
         var deserializedMessage = JsonSerializer.Deserialize<EmailMessage>(
             capturedRequest.MessageBody,
-            JsonSerializerOptionsDefaults.Default);
+            JsonSerializerOptionsDefaults.Default
+        );
 
         deserializedMessage.Should().NotBeNull();
         deserializedMessage!.Id.Should().Be(message.Id);
@@ -86,11 +82,7 @@ public sealed class SqsEmailQueuePublisherTests
         deserializedMessage.TemplateType.Should().Be(message.TemplateType);
         deserializedMessage.TemplatePath.Should().Be(message.TemplatePath);
 
-        sqs.Verify(
-            x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                cancellationToken),
-            Times.Once);
+        sqs.Verify(x => x.SendMessageAsync(It.IsAny<SendMessageRequest>(), cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -103,36 +95,31 @@ public sealed class SqsEmailQueuePublisherTests
 
         var sqs = new Mock<IAmazonSQS>();
 
-        var options = Options.Create(new SqsOptions
-        {
-            EmailQueueUrl = queueUrl,
-            OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
-            OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
-            EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
-            EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue"
-        });
+        var options = Options.Create(
+            new SqsOptions
+            {
+                EmailQueueUrl = queueUrl,
+                OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
+                OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
+                EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
+                EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue",
+            }
+        );
 
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "noreply@example.com",
-                DisplayName: "Portfolio Studio"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "noreply@example.com", DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var exception = new AmazonSQSException("SQS request failed.");
 
-        sqs.Setup(x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                cancellationToken))
-            .ThrowsAsync(exception);
+        sqs.Setup(x => x.SendMessageAsync(It.IsAny<SendMessageRequest>(), cancellationToken)).ThrowsAsync(exception);
 
         var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
@@ -140,16 +127,11 @@ public sealed class SqsEmailQueuePublisherTests
         var act = () => publisher.PublishAsync(message, cancellationToken);
 
         // Assert
-        var thrownException = await act.Should()
-            .ThrowAsync<AmazonSQSException>();
+        var thrownException = await act.Should().ThrowAsync<AmazonSQSException>();
 
         thrownException.Which.Should().BeSameAs(exception);
 
-        sqs.Verify(
-            x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                cancellationToken),
-            Times.Once);
+        sqs.Verify(x => x.SendMessageAsync(It.IsAny<SendMessageRequest>(), cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -162,36 +144,31 @@ public sealed class SqsEmailQueuePublisherTests
 
         var sqs = new Mock<IAmazonSQS>();
 
-        var options = Options.Create(new SqsOptions
-        {
-            EmailQueueUrl = queueUrl,
-            OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
-            OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
-            EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
-            EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue"
-        });
+        var options = Options.Create(
+            new SqsOptions
+            {
+                EmailQueueUrl = queueUrl,
+                OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
+                OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
+                EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
+                EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue",
+            }
+        );
 
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "noreply@example.com",
-                DisplayName: "Portfolio Studio"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "noreply@example.com", DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
         var exception = new OperationCanceledException("SQS request cancelled.");
 
-        sqs.Setup(x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                cancellationToken))
-            .ThrowsAsync(exception);
+        sqs.Setup(x => x.SendMessageAsync(It.IsAny<SendMessageRequest>(), cancellationToken)).ThrowsAsync(exception);
 
         var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
@@ -199,16 +176,11 @@ public sealed class SqsEmailQueuePublisherTests
         var act = () => publisher.PublishAsync(message, cancellationToken);
 
         // Assert
-        var thrownException = await act.Should()
-            .ThrowAsync<OperationCanceledException>();
+        var thrownException = await act.Should().ThrowAsync<OperationCanceledException>();
 
         thrownException.Which.Should().BeSameAs(exception);
 
-        sqs.Verify(
-            x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                cancellationToken),
-            Times.Once);
+        sqs.Verify(x => x.SendMessageAsync(It.IsAny<SendMessageRequest>(), cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -222,37 +194,30 @@ public sealed class SqsEmailQueuePublisherTests
 
         var sqs = new Mock<IAmazonSQS>();
 
-        var options = Options.Create(new SqsOptions
-        {
-            EmailQueueUrl = queueUrl,
-            OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
-            OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
-            EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
-            EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue"
-        });
+        var options = Options.Create(
+            new SqsOptions
+            {
+                EmailQueueUrl = queueUrl,
+                OutboxQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxQueue",
+                OutboxDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestOutboxDLQ",
+                EmailDeadLetterQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailDLQ",
+                EmailEventQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/TestEmailEventsQueue",
+            }
+        );
 
         var message = new EmailMessage
         {
             CorrelationId = Guid.NewGuid(),
-            RecipientEmail = new EmailAddress(
-                Address: "recipient@example.com",
-                DisplayName: "Recipient"),
-            SenderEmail = new EmailAddress(
-                Address: "noreply@example.com",
-                DisplayName: "Portfolio Studio"),
+            RecipientEmail = new EmailAddress(Address: "recipient@example.com", DisplayName: "Recipient"),
+            SenderEmail = new EmailAddress(Address: "noreply@example.com", DisplayName: "Portfolio Studio"),
             Subject = "Test email",
             TemplateType = EmailType.Contact,
             TemplatePath = "emails/contact.scriban",
-            Resources = []
+            Resources = [],
         };
 
-        sqs.Setup(x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                cancellationToken))
-            .ReturnsAsync(new SendMessageResponse
-            {
-                MessageId = "test-message-id"
-            });
+        sqs.Setup(x => x.SendMessageAsync(It.IsAny<SendMessageRequest>(), cancellationToken))
+            .ReturnsAsync(new SendMessageResponse { MessageId = "test-message-id" });
 
         var publisher = new SqsEmailQueuePublisher(sqs.Object, options);
 
@@ -263,9 +228,12 @@ public sealed class SqsEmailQueuePublisherTests
         result.Should().Be("test-message-id");
 
         sqs.Verify(
-            x => x.SendMessageAsync(
-                It.IsAny<SendMessageRequest>(),
-                It.Is<CancellationToken>(token => token == cancellationToken)),
-            Times.Once);
+            x =>
+                x.SendMessageAsync(
+                    It.IsAny<SendMessageRequest>(),
+                    It.Is<CancellationToken>(token => token == cancellationToken)
+                ),
+            Times.Once
+        );
     }
 }
