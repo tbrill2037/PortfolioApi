@@ -1,4 +1,4 @@
-﻿namespace Portfolio.Application.Common.Responses;
+﻿namespace Portfolio.Api.ExceptionHandling;
 
 /// <summary>
 /// Defines standardized error codes returned by the API.

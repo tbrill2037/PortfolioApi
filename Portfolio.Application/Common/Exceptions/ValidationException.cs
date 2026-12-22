@@ -8,7 +8,7 @@ namespace Portfolio.Application.Common.Exceptions;
 /// </summary>
 public sealed class ValidationException : Exception
 {
-    public ValidationException() : base("One or more validation failures have occurred.")
+    public ValidationException() : base("Refer to the errors field for details.")
     {
         Errors = new Dictionary<string, string[]>();
     }

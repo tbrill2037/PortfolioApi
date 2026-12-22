@@ -70,45 +70,6 @@ public static class DependencyInjection
 
                 return Task.CompletedTask;
             });
-
-            options.AddOperationTransformer(async (operation, context, cancellationToken) =>
-            {
-                if (context.Description.HttpMethod != "POST" ||
-                    context.Description.RelativePath != "Auth/Login" ||
-                    context.Document is null ||
-                    operation.Responses?.TryGetValue("400", out var response) != true ||
-                    response?.Content is null)
-                {
-                    return;
-                }
-
-                var problemDetailsSchema = await context.GetOrCreateSchemaAsync(
-                    typeof(ProblemDetails),
-                    null,
-                    cancellationToken);
-
-                var validationProblemDetailsSchema = await context.GetOrCreateSchemaAsync(
-                    typeof(ValidationProblemDetails),
-                    null,
-                    cancellationToken);
-
-                context.Document.AddComponent("ProblemDetails", problemDetailsSchema);
-                context.Document.AddComponent("ValidationProblemDetails", validationProblemDetailsSchema);
-
-                response.Content.Clear();
-
-                response.Content["application/problem+json"] = new OpenApiMediaType
-                {
-                    Schema = new OpenApiSchema
-                    {
-                        OneOf =
-                        [
-                            new OpenApiSchemaReference("ProblemDetails", context.Document),
-                            new OpenApiSchemaReference("ValidationProblemDetails", context.Document)
-                        ]
-                    }
-                };
-            });
         });
 
         return services;
